@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <style>
+      .src { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
+      .hot { fill:#ffe3bd; stroke:#c07820; stroke-width:1.5; }
+      .dst { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
+      .lbl { font:14px sans-serif; fill:#222; }
+      .dim { font:12px sans-serif; fill:#777; }
+      .num { font:12px sans-serif; fill:#333; }
+      .op { font:bold 15px sans-serif; fill:#fff; }
+    </style>
+  </defs>
+
+  <text x="150" y="34" text-anchor="middle" class="lbl">src（R×C）</text>
+  <rect class="src" x="40" y="46" width="220" height="250"/>
+  <path d="M 40 46 V 296 M 76 46 V 296 M 112 46 V 296 M 148 46 V 296 M 184 46 V 296 M 220 46 V 296" stroke="#4a6fa5" stroke-width="0.6" fill="none"/>
+  <path d="M 40 77 H 260 M 40 109 H 260 M 40 140 H 260 M 40 171 H 260 M 40 203 H 260 M 40 234 H 260 M 40 265 H 260" stroke="#4a6fa5" stroke-width="0.6" fill="none"/>
+  <rect class="hot" x="41" y="47" width="218" height="30" fill-opacity="0.85"/>
+  <g class="num" text-anchor="middle">
+    <text x="58" y="67">1</text><text x="94" y="67">2</text><text x="130" y="67">3</text>
+    <text x="166" y="67">4</text><text x="202" y="67">…</text><text x="246" y="67">C</text>
+  </g>
+  <text class="dim" x="150" y="320" text-anchor="middle">高亮行 = 该行参与求和的元素</text>
+
+  <line x1="272" y1="170" x2="330" y2="170" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="338" y="142" width="120" height="56" rx="8" fill="#0e7490"/>
+  <text class="op" x="398" y="176" text-anchor="middle">TROWSUM</text>
+  <line x1="466" y1="170" x2="510" y2="170" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text class="lbl" x="620" y="34" text-anchor="middle">dst（R×1）</text>
+  <rect class="dst" x="560" y="46" width="60" height="250"/>
+  <path d="M 560 77 H 620 M 560 109 H 620 M 560 140 H 620 M 560 171 H 620 M 560 203 H 620 M 560 234 H 620 M 560 265 H 620" stroke="#4a7c50" stroke-width="0.6" fill="none"/>
+  <rect class="hot" x="561" y="47" width="58" height="30" fill-opacity="0.85"/>
+  <text class="num" x="590" y="67" text-anchor="middle">1+2+…+C</text>
+  <text class="dim" x="620" y="320" text-anchor="middle">每行一个结果</text>
+</svg>

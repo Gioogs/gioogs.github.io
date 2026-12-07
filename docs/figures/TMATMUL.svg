@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="450" viewBox="0 0 780 450">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <style>
+      .a { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
+      .b { fill:#fde8e8; stroke:#b05a5a; stroke-width:1; }
+      .d { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
+      .lbl { font:14px sans-serif; fill:#222; }
+      .dim { font:12px sans-serif; fill:#777; }
+      .op { font:bold 15px sans-serif; fill:#fff; }
+      .tag { font:bold 12px sans-serif; }
+    </style>
+  </defs>
+
+  <!-- 数据流 -->
+  <text x="105" y="38" text-anchor="middle" class="lbl">A · Left（M×K）</text>
+  <rect x="30" y="50" width="150" height="110" class="a"/>
+  <path d="M 30 50 V 160 M 68 50 V 160 M 105 50 V 160 M 143 50 V 160" stroke="#4a6fa5" stroke-width="0.6" fill="none"/>
+  <path d="M 30 78 H 180 M 30 105 H 180 M 30 133 H 180" stroke="#4a6fa5" stroke-width="0.6" fill="none"/>
+
+  <text x="205" y="112" text-anchor="middle" font-size="22" fill="#222">×</text>
+
+  <text x="305" y="38" text-anchor="middle" class="lbl">B · Right（K×N）</text>
+  <rect x="230" y="50" width="150" height="110" class="b"/>
+  <path d="M 230 50 V 160 M 268 50 V 160 M 305 50 V 160 M 343 50 V 160" stroke="#b05a5a" stroke-width="0.6" fill="none"/>
+  <path d="M 230 78 H 380 M 230 105 H 380 M 230 133 H 380" stroke="#b05a5a" stroke-width="0.6" fill="none"/>
+
+  <line x1="386" y1="105" x2="424" y2="105" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="430" y="77" width="120" height="56" rx="8" fill="#7c3aed"/>
+  <text x="490" y="111" text-anchor="middle" class="op">CUBE 引擎</text>
+  <line x1="558" y1="105" x2="596" y2="105" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="668" y="38" text-anchor="middle" class="lbl">D · 本 PE 输出（M×N）</text>
+  <rect x="600" y="50" width="136" height="110" class="d"/>
+  <path d="M 600 50 V 160 M 634 50 V 160 M 668 50 V 160 M 702 50 V 160" stroke="#4a7c50" stroke-width="0.6" fill="none"/>
+  <path d="M 600 78 H 736 M 600 105 H 736 M 600 133 H 736" stroke="#4a7c50" stroke-width="0.6" fill="none"/>
+
+  <!-- K 轴分片 -->
+  <text x="30" y="216" class="lbl">K 轴分片</text>
+  <text x="30" y="240" class="dim">A（M×K），K 切两段</text>
+  <rect x="30" y="248" width="160" height="44" class="a"/>
+  <line x1="110" y1="248" x2="110" y2="292" stroke="#4a6fa5" stroke-width="1.4"/>
+  <text x="70" y="274" text-anchor="middle" class="tag" fill="#1a56b0">A₀</text>
+  <text x="150" y="274" text-anchor="middle" class="tag" fill="#1a56b0">A₁</text>
+
+  <text x="235" y="240" class="dim">B（K×N）</text>
+  <rect x="235" y="248" width="70" height="88" class="b"/>
+  <line x1="235" y1="292" x2="305" y2="292" stroke="#b05a5a" stroke-width="1.4"/>
+  <text x="270" y="274" text-anchor="middle" class="tag" fill="#8f3a3a">B₀</text>
+  <text x="270" y="316" text-anchor="middle" class="tag" fill="#8f3a3a">B₁</text>
+
+  <line x1="193" y1="270" x2="328" y2="290" stroke="#555" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="306" y1="292" x2="328" y2="292" stroke="#555" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <circle cx="346" cy="292" r="16" fill="none" stroke="#555" stroke-width="1.6"/>
+  <text x="346" y="298" text-anchor="middle" font-size="18" fill="#222">+</text>
+  <line x1="364" y1="292" x2="396" y2="292" stroke="#555" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="402" y="270" width="80" height="44" class="d"/>
+  <text x="442" y="297" text-anchor="middle" class="tag" fill="#2f6f2f">D</text>
+  <text x="30" y="336" class="dim">各片段的部分乘积相加，得到同一个 D</text>
+
+  <!-- 四 PE 协作 -->
+  <text x="545" y="216" class="lbl">四 PE 协作</text>
+  <text x="545" y="240" class="dim">D 的行在四个 PE 间分配</text>
+  <rect x="545" y="252" width="150" height="128" class="d"/>
+  <path d="M 545 284 H 695 M 545 316 H 695 M 545 348 H 695" stroke="#4a7c50" stroke-width="1.2" fill="none"/>
+  <g class="tag" text-anchor="middle">
+    <text x="620" y="273" fill="#2f6f2f">PE0</text>
+    <text x="620" y="305" fill="#2f6f2f">PE1</text>
+    <text x="620" y="337" fill="#2f6f2f">PE2</text>
+    <text x="620" y="369" fill="#2f6f2f">PE3</text>
+  </g>
+  <text x="620" y="402" text-anchor="middle" class="dim">groupM = 四个 PE 合计的行数</text>
+  <text x="620" y="420" text-anchor="middle" class="dim">每个 PE 产出连续的一段行</text>
+</svg>

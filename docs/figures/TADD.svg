@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="320" viewBox="0 0 620 320">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <style>
+      .tile { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
+      .dtile { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
+      .grid { stroke:#4a6fa5; stroke-width:0.7; fill:none; }
+      .dgrid { stroke:#4a7c50; stroke-width:0.7; fill:none; }
+      .lbl { font:14px sans-serif; fill:#222; }
+      .num { font:13px sans-serif; fill:#333; }
+      .opbox { font:bold 16px sans-serif; fill:#fff; }
+    </style>
+  </defs>
+
+  <text x="110" y="40" text-anchor="middle" class="lbl">src0（R×C）</text>
+  <rect class="tile" x="60" y="52" width="100" height="100"/>
+  <path class="grid" d="M 110 52 V 152 M 60 102 H 160"/>
+  <g class="num" text-anchor="middle">
+    <text x="85" y="81">1</text><text x="135" y="81">2</text>
+    <text x="85" y="131">3</text><text x="135" y="131">4</text>
+  </g>
+
+  <text x="110" y="182" text-anchor="middle" class="lbl">src1（R×C）</text>
+  <rect class="tile" x="60" y="194" width="100" height="100"/>
+  <path class="grid" d="M 110 194 V 294 M 60 244 H 160"/>
+  <g class="num" text-anchor="middle">
+    <text x="85" y="223">5</text><text x="135" y="223">6</text>
+    <text x="85" y="273">7</text><text x="135" y="273">8</text>
+  </g>
+
+  <line x1="163" y1="102" x2="296" y2="158" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="163" y1="244" x2="296" y2="182" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="302" y="143" width="108" height="54" rx="8" fill="#2563eb"/>
+  <text x="356" y="176" text-anchor="middle" class="opbox">TADD</text>
+  <line x1="414" y1="170" x2="454" y2="170" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="510" y="108" text-anchor="middle" class="lbl">dst = src0 + src1</text>
+  <rect class="dtile" x="460" y="120" width="100" height="100"/>
+  <path class="dgrid" d="M 510 120 V 220 M 460 170 H 560"/>
+  <g class="num" text-anchor="middle">
+    <text x="485" y="149">6</text><text x="535" y="149">8</text>
+    <text x="485" y="199">10</text><text x="535" y="199">12</text>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+title: PTO-C 操作页
+description: Linx TileOP 接口操作参考
+theme: jekyll-theme-primer
+markdown: kramdown
+kramdown:
+  input: GFM
+  auto_ids: true
+# 三个入口页（根 README 与两个文档索引页）在站点上使用目录地址
+defaults:
+  - scope:
+      path: README.md
+    values:
+      permalink: /
+  - scope:
+      path: docs/zh/README.md
+    values:
+      permalink: /docs/zh/
+  - scope:
+      path: docs/zh/isa/README.md
+    values:
+      permalink: /docs/zh/isa/

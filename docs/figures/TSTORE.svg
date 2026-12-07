@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <style>
+      .loc { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
+      .cube { fill:#e6ddf5; stroke:#7c3aed; stroke-width:1; }
+      .sh { fill:#cfe8cf; stroke:#2f6f2f; stroke-width:1; }
+      .gm { fill:#fde8e8; stroke:#b05a5a; stroke-width:1; }
+      .lbl { font:14px sans-serif; fill:#222; }
+      .dim { font:12px sans-serif; fill:#777; }
+      .op { font:bold 14px sans-serif; fill:#fff; }
+    </style>
+  </defs>
+
+  <text class="lbl" x="250" y="34" text-anchor="middle">src（已定义 Local / 已发布 Shared）</text>
+
+  <rect class="loc" x="40" y="46" width="120" height="100"/>
+  <path d="M 80 46 V 146 M 120 46 V 146" stroke="#4a6fa5" stroke-width="0.6" fill="none"/>
+  <rect x="40" y="46" width="90" height="75" fill="none" stroke="#1a56b0" stroke-width="2.5" rx="2"/>
+  <text class="dim" x="100" y="170" text-anchor="middle">Local RowMajor</text>
+
+  <rect class="cube" x="190" y="46" width="120" height="100"/>
+  <path d="M 230 46 V 146 M 270 46 V 146" stroke="#7c3aed" stroke-width="0.6" fill="none"/>
+  <text class="dim" x="250" y="170" text-anchor="middle">Local CUBE</text>
+
+  <rect class="sh" x="340" y="46" width="120" height="100"/>
+  <path d="M 380 46 V 146 M 420 46 V 146" stroke="#2f6f2f" stroke-width="0.6" fill="none"/>
+  <text class="dim" x="400" y="170" text-anchor="middle">Shared（已发布）</text>
+
+  <text class="dim" x="100" y="196" text-anchor="middle">蓝框 = 写入范围（源的有效矩形）</text>
+
+  <line x1="470" y1="96" x2="510" y2="96" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="518" y="68" width="130" height="56" rx="8" fill="#b05a5a"/>
+  <text class="op" x="583" y="102" text-anchor="middle">TSTORE</text>
+
+  <line x1="583" y1="130" x2="583" y2="230" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect class="gm" x="463" y="240" width="240" height="100"/>
+  <path d="M 463 240 V 340 M 511 240 V 340 M 559 240 V 340 M 607 240 V 340 M 655 240 V 340" stroke="#b05a5a" stroke-width="0.6" fill="none"/>
+  <path d="M 463 265 H 703 M 463 290 H 703 M 463 315 H 703" stroke="#b05a5a" stroke-width="0.6" fill="none"/>
+  <text class="dim" x="583" y="364" text-anchor="middle">GM 矩形</text>
+</svg>

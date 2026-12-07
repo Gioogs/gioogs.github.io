@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="430" viewBox="0 0 800 430">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <style>
+      .gm { fill:#fde8e8; stroke:#b05a5a; stroke-width:1; }
+      .loc { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
+      .cube { fill:#e6ddf5; stroke:#7c3aed; stroke-width:1; }
+      .sh { fill:#cfe8cf; stroke:#2f6f2f; stroke-width:1; }
+      .lbl { font:14px sans-serif; fill:#222; }
+      .dim { font:12px sans-serif; fill:#777; }
+      .num { font:11px sans-serif; fill:#555; }
+    </style>
+  </defs>
+
+  <!-- GM 源 -->
+  <text x="200" y="34" text-anchor="middle" class="lbl">GM 行主序矩形（global_tensor 视图）</text>
+  <rect x="60" y="46" width="280" height="140" class="gm"/>
+  <path d="M 116 46 V 186 M 172 46 V 186 M 228 46 V 186 M 284 46 V 186" stroke="#b05a5a" stroke-width="0.6" fill="none"/>
+  <path d="M 60 81 H 340 M 60 116 H 340 M 60 151 H 340" stroke="#b05a5a" stroke-width="0.6" fill="none"/>
+  <circle cx="62" cy="48" r="3" fill="#b05a5a"/>
+  <text x="70" y="62" class="num">base</text>
+  <line x1="48" y1="52" x2="48" y2="86" stroke="#555" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="42" y="72" text-anchor="end" class="num">row_stride</text>
+  <g class="num" text-anchor="start" fill="#2f6f2f">
+    <text x="346" y="67">区间 0</text>
+    <text x="346" y="102">区间 1</text>
+    <text x="346" y="137">区间 2</text>
+    <text x="346" y="172">区间 3</text>
+  </g>
+
+  <!-- ① Local RowMajor -->
+  <line x1="130" y1="192" x2="120" y2="288" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="60" y="294" width="140" height="80" class="loc"/>
+  <path d="M 95 294 V 374 M 130 294 V 374 M 165 294 V 374" stroke="#4a6fa5" stroke-width="0.6" fill="none"/>
+  <path d="M 60 314 H 200 M 60 334 H 200 M 60 354 H 200" stroke="#4a6fa5" stroke-width="0.6" fill="none"/>
+  <text x="130" y="396" text-anchor="middle" class="dim">① Local RowMajor（排列不变）</text>
+
+  <!-- ② Local CUBE：ND → CELL -->
+  <line x1="200" y1="192" x2="380" y2="288" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="310" y="294" width="72" height="80" fill="#f2f6fb" stroke="#333" stroke-width="1"/>
+  <rect x="310" y="294" width="36" height="40" fill="#f4b8b8"/>
+  <rect x="346" y="294" width="36" height="40" fill="#b8d8f4"/>
+  <rect x="310" y="334" width="36" height="40" fill="#cdebc7"/>
+  <rect x="346" y="334" width="36" height="40" fill="#e8d8f4"/>
+  <text x="346" y="396" text-anchor="middle" class="dim">ND（行主序）</text>
+  <line x1="390" y1="334" x2="420" y2="334" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="405" y="326" text-anchor="middle" class="num" fill="#7c3aed">重排</text>
+  <rect x="428" y="294" width="120" height="80" class="cube"/>
+  <rect x="434" y="300" width="24" height="68" fill="#f4b8b8"/>
+  <rect x="462" y="300" width="24" height="68" fill="#b8d8f4"/>
+  <rect x="490" y="300" width="24" height="68" fill="#cdebc7"/>
+  <rect x="518" y="300" width="24" height="68" fill="#e8d8f4"/>
+  <text x="488" y="396" text-anchor="middle" class="dim">② Local CUBE（元素按 CELL 重组）</text>
+
+  <!-- ③ Shared -->
+  <line x1="280" y1="192" x2="650" y2="288" stroke="#2f6f2f" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="600" y="294" width="150" height="80" class="sh"/>
+  <path d="M 600 314 H 750 M 600 334 H 750 M 600 354 H 750" stroke="#2f6f2f" stroke-width="0.8" fill="none"/>
+  <g class="num" text-anchor="middle" fill="#2f6f2f">
+    <text x="675" y="308">PE0 ← 区间 0</text>
+    <text x="675" y="328">PE1 ← 区间 1</text>
+    <text x="675" y="348">PE2 ← 区间 2</text>
+    <text x="675" y="368">PE3 ← 区间 3</text>
+  </g>
+  <text x="675" y="396" text-anchor="middle" class="dim">③ Shared（多 PE 组装）</text>
+
+  <text x="400" y="424" text-anchor="middle" class="dim">同色 = 同一批逻辑元素；区间编号 = 四 PE 协作时的源区间四等分</text>
+</svg>
