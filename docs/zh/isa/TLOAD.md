@@ -2,7 +2,7 @@
 
 ## 简介
 
-将 GM 数据加载到 Local 或 Shared Tile；目标为 Local CUBE 时同时完成 ND→CELL 布局转换，由 TLSU 引擎执行。
+将 GM 数据加载到 Local 或 Shared Tile；目标为 Local CUBE 时同时完成 ND→CELL 布局转换。
 
 ## 示意图
 
@@ -10,13 +10,18 @@
 
 ## 数学语义
 
-普通 RowMajor、非 packed 元素的地址关系：
+对普通 RowMajor 布局、非 packed 的元素类型，`dst` 第 r 行、第 c 列的元素从 GM 的下面这个地址读取：
 
 ```
 dst[r,c] = load(src.base + r * row_stride_bytes + c * sizeof(element))
 ```
 
-Local 的 R/C 来自目标计算视图；Shared 的 R/C 来自 parent 有效区域，物理列距也由 parent 提供。CUBE 重载保持逻辑元素坐标，同时改变物理排列。加载不读取旧 dst，不修改 GM。
+- `src.base` 是 GM 视图的起始地址，`row_stride_bytes` 是相邻两行起点之间的字节距离，`sizeof(element)` 是单个元素的字节数。
+- GM 必须覆盖按上式实际访问到的全部地址。
+- 目标是 Local Tile 时，要加载的行数 R 和列数 C 由目标 Tile 的计算视图决定。
+- 目标是 Shared Tile 时，R 和 C 由 parent 的有效区域决定，物理列距同样由 parent 提供。
+- 目标是 Local CUBE 时，元素的逻辑坐标 `[r,c]` 不变，只是元素在 Tile 内的物理排列方式改变。
+- 加载不使用 `dst` 中原有的值，对 GM 只读不写。
 
 ## C++ 接口
 
@@ -146,13 +151,17 @@ input 指向 100 个连续可读 FP32 值，结果有效 20×5 逐元素相等�
 | stride | `global_tensor` 构造器的 stride 按元素表达，wrapper 的 `GetStrideBytes(3)` 换算为汇编所需的字节跨度；传入 pitched 子矩阵时不能提前再乘一次元素字节数。packed 类型的地址关系按其存储格式计算，不能套用 `sizeof(element)` 公式 |
 | 容量 | Local 活动容量 128 B..64 KiB，Shared 为 128 B..256 KiB；CUBE CELL 存储必须装入目标容量 |
 | 有效区域 | 正行列数且不超过物理形状，GM 对应地址可访问；普通加载的有效区外数据不作为已定义结果使用 |
-| Local CUBE | CubeM16→ND2M16，CubeM32→ND2M32，CubeN8→ND2N8。普通 CUBE 加载使用 Zero padding；`TLOAD<Pad>` 可指定 Zero、Max、Min 或 Null，Max/Min 使用 dtype 对应的填充值，Null 尾部保持未定义 |
+| Local CUBE | CubeM16→ND2M16，CubeM32→ND2M32，CubeN8→ND2N8。普通 CUBE 加载使用 Zero padding；`TLOAD<Pad>` 可指定 Zero、Max、Min 或 Null，Max/Min 使用 dtype 对应的填充值，Null 尾部保持未定义。CUBE 有效区按目标坐标加载、尾部按 Pad；普通模式的 padding 不作为有效输入 |
 | CUBE 类型域 | HiF4X2 排除；M16 排除 b64，M32 的 FP64/S64/U64 使用双 CELL；N8 的 U64 只用于 ND2N8 加载参数载体 |
 | Shared PEMask | 完整 Shared 目标与返回值形式由一个显式选择的 PE 发布整个 parent，mask 为单 bit：1、2、4、8。Shared Writer 的 mask 为 1、2、4、8、12、14、15，多 PE 写入由 Writer 提供 B.ASSEMBLE 的范围和阶段。权重重载仅接受单 bit：1、2、4、8 |
-| Shared Writer 源区间 | LB0/LB1/LB2 分别绑定 parent 有效列数、有效行数、物理列数；Part 的容量绑定 WriterSizeCode，cell_offset 定位 Shared 目标，Part 的有效行列不覆盖 parent 维度。Shared 组装按 parent 的物理元素容量分成四个源区间：多 PE 时，PE i 从自己的 GM 基址读取第 i 个四分之一区间与 parent 有效域的交集；单 PE 时源地址按整个 parent 有效矩形探测 |
-| 权重模式 | OHWI 源为 `[Cout,Kh,Kw,Cin]`，OIHW 源为 `[Cout,Cin,Kh,Kw]`；输出为非 boxed、非 CUBE 的 RowMajor Shared `[N,K]`，K 的规范顺序为 `[kh,kw,c1,c0]`，c0 最快，补齐通道写 raw zero 且不读取 GM。cin/cout 为正通道数，kernel_h/kernel_w 为 1..255；`C1=ceil(cin/C0)`，完整 K 为 `kernel_h*kernel_w*C1*C0`；要求 n_start+有效N≤cout、k_start+有效K≤完整K，物理列数为非零二次幂。不提供 grouped/depthwise、batch>1 或 OHWI2KN/OIHW2KN |
+| Shared Writer 源区间 | LB0/LB1/LB2 分别绑定 parent 有效列数、有效行数、物理列数；Part 的容量绑定 WriterSizeCode，cell_offset 定位 Shared 目标，Part 的有效行列不覆盖 parent 维度。Shared 组装按 parent 的物理元素容量分成四个源区间：多 PE 时，PE i 从自己的 GM 基址读取第 i 个四分之一区间与 parent 有效域的交集，并受 Writer payload 容量限制；单 PE 时源地址按整个 parent 有效矩形探测。源在候选片段内从零放置，再按目标 cell_offset 提交 |
+| 权重模式 | OHWI 源为 `[Cout,Kh,Kw,Cin]`，OIHW 源为 `[Cout,Cin,Kh,Kw]`；输出为非 boxed、非 CUBE 的 RowMajor Shared `[N,K]`，K 的规范顺序为 `[kh,kw,c1,c0]`，c0 最快，补齐通道写 raw zero 且不读取 GM。cin/cout 为正通道数，kernel_h/kernel_w 为 1..255；`C1=ceil(cin/C0)`，完整 K 为 `kernel_h*kernel_w*C1*C0`。n_start/k_start 分别是 N/K 元素窗口起点；要求 n_start+有效N≤cout、k_start+有效K≤完整K，物理列数为非零二次幂。不提供 grouped/depthwise、batch>1 或 OHWI2KN/OIHW2KN |
 | 权重 C0 对齐 | K 起点和有效 K 必须按 dtype 的 C0 对齐。C0 为 32 字节中的元素数，不以 128 B CELL 对齐代替 |
-| 发布与故障 | Shared generation 必须完成发布才能被消费者使用。分片加载的每次 GM 起点由调用者传入，Writer 的 CELL 偏移只定位目标，不会自动推进 GM 指针。普通加载在首个 GM 故障处停止，先前完成的读取事件及部分目标数据可能保留，部分 Local 结果或 Shared generation 尚未构成完整就绪结果 |
+| 发布与故障 | Shared generation 必须完成发布才能被消费者使用。分片加载的每次 GM 起点由调用者传入，Writer 的 CELL 偏移只定位目标，不会自动推进 GM 指针。普通加载在首个 GM 故障处停止，先前完成的读取事件及部分目标数据可能保留，部分 Local 结果或 Shared generation 尚未构成完整就绪结果。Shared 首次 producer 建立 generation，后续阶段引用它；Shared mask 及物理范围须满足发布合同 |
+
+“Shared Writer 源区间”一行的例子：FP32 parent 32×8、1024 B，四个 PE、Part 8×8/256 B，各 PE 使用同一个 32×8 GM 基址及 32 B 行距；源行区间分别为 [0,8)、[8,16)、[16,24)、[24,32)，目标偏移 0/2/4/6 CELL。若调用者再把每 PE 基址前移 8*i 行，实际源地址将被重复前移。
+
+约束表“权重模式”和“权重 C0 对齐”两行中的 C0，是 32 字节所能容纳的该 dtype 的元素个数，按 dtype 取值如下。权重加载时，`k_start` 和有效 K 都必须是 C0 的整数倍；是否对齐按 C0 判断，不能用 128 B CELL 对齐代替。
 
 | dtype | C0（元素） |
 | --- | --- |
@@ -160,15 +169,15 @@ input 指向 100 个连续可读 FP32 值，结果有效 20×5 逐元素相等�
 | FP16/BF16/S16/U16 | 16 |
 | HiF8/E4M3/E5M2/E8M0/S8/U8 | 32 |
 
-其余 dtype 不属于该权重加载模式。例：FP16、Cin=20、3×3 kernel 得 C0=16、C1=2、K=288；k_start=32、有效 K=64 合法，k_start=40 不合法。
+其余 dtype 不属于该权重加载模式。例：FP16 的 C0=16；Cin=20、3×3 kernel 时 C1=2、完整 K=288。k_start=32、有效 K=64 合法，k_start=40 不合法（32 是 16 的整数倍，40 不是）。
 
 ## Bundle 对照
 
 ISA 操作 `TLOAD`：`BSTART.TLOAD`，引擎 `TLSU`、Function `0`。
 
-普通输出绑定完整目标；参数角色允许 Writer 时，`B.ASSEMBLE` 绑定 Parent 身份及容量、Part 的 WriterSizeCode、CELL 偏移及阶段。
+普通输出绑定完整目标；参数角色允许 Writer 时，`B.ASSEMBLE` 绑定 Parent 身份及容量、Part 的 WriterSizeCode、CELL 偏移及阶段。按操作选择实际计算维度；Shared 结果还须满足发布和同步条件。
 
-| 重载 | 参数及指令绑定 |
+| 重载（按声明顺序） | 参数及指令绑定 |
 | --- | --- |
 | 1 | B.DIM 取目标有效 R/C 及物理 Col；CUBE 省略 LB2，B.IOR 为 base/字节 stride；Pad 为 CUBE 默认 Zero；普通模式默认合同 |
 | 2 | B.DIM 取目标有效 R/C 及物理 Col；CUBE 省略 LB2，B.IOR 为 base/字节 stride；Pad 为显式 Zero/Max/Min/Null，默认 Zero |
