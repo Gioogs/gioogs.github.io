@@ -20,29 +20,22 @@ dst[r,c] = src0[r,c] + src1[r,c]
 
 ## C++ 接口
 
+声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
+
 ```cpp
-using AddTile = Tile<Location::Vec, float, 32, 32, BLayout::RowMajor>;
-AddTile x, y, z;
-unsigned UserValidCol = 0, UserValidRow = 0, UserPhysicalCol = 0;
-TADD(z, x, y, UserValidCol, UserValidRow, UserPhysicalCol);
+template <Writable D, Readable A, Readable B>
+void TADD(D &&dst, A &&src0, B &&src1,
+          unsigned UserValidCol = 0, unsigned UserValidRow = 0,
+          unsigned UserPhysicalCol = 0);
 ```
 
-`x`、`y` 是输入，`z` 是输出。普通 [Tile](../README.md#公共概念) 可以直接传给 `TADD`：[`Readable`](../README.md#公共概念) 接受已定义普通 Tile，[`Writable`](../README.md#公共概念) 接受普通目标 Tile。普通 Tile 可在不同调用中扮演输入或输出。
+| 参数 | 协议或存储角色 | 普通 Tile |
+| --- | --- | --- |
+| `dst` | `Writable` | 支持 |
+| `src0` | `Readable` | 支持 |
+| `src1` | `Readable` | 支持 |
 
-| 参数 | 实参 | 方向 | 含义及单位 | 默认值 |
-| --- | --- | --- | --- | --- |
-| `dst` | `z` | 输出 | 目标，结果存储与布局按本页合同 | 必填 |
-| `src0` | `x` | 输入 | 第一数值输入 | 必填 |
-| `src1` | `y` | 输入 | 第二数值输入 | 必填 |
-| `UserValidCol` | `UserValidCol` | 输入 | 本次计算列数，元素单位；0 使用该操作默认维度来源 | 0 |
-| `UserValidRow` | `UserValidRow` | 输入 | 本次计算行数，元素单位；0 使用该操作默认维度来源 | 0 |
-| `UserPhysicalCol` | `UserPhysicalCol` | 输入 | 本次物理列数，元素单位；0 保留计算视图物理列 | 0 |
-
-| 参数 | 协议或存储角色 | 普通 Tile | [Reader 片段](../README.md#公共概念) | [Writer 输出描述](../README.md#公共概念) |
-| --- | --- | --- | --- | --- |
-| `dst` | `Writable` | 支持 | 不接受 | 支持 |
-| `src0` | `Readable` | 支持 | 支持 | 不接受 |
-| `src1` | `Readable` | 支持 | 支持 | 不接受 |
+`UserValidCol`、`UserValidRow` 为本次计算的列数、行数（元素单位），`0` 取第一数值输入 `src0` 计算视图的有效维度。`UserPhysicalCol` 为本次物理列数（元素单位），`0` 保留计算视图的物理列描述。三个参数按轴独立选择。
 
 维度选择、计算区域校验及输出元数据遵守[公共有效维度规则](https://linxisa.github.io/PTO-C/#CommonTypes--有效维度与输出元数据)。
 
@@ -95,47 +88,6 @@ U32 输入 `UINT32_MAX` 与 `1`，结果为 0。这些结果由固定规范推�
 | `dst` | 输出有效区域为本次结果形状，物理容量须容纳结果 |
 | `UserPhysicalCol` | 非零值以元素为单位，须覆盖本次有效列且不超过类型 `Cols`，并满足布局及容量规则。它改变本次操作的[寻址几何](https://linxisa.github.io/PTO-C/#CommonTypes--物理列覆写)，不执行裁剪或布局转换 |
 | 同名或重复的源 | 同一调用重复使用一个已定义源合法。普通目标与源同名时执行 read-old/write-new |
-| Reader 描述借用的旧 parent | 必须在本次读取完成前保持有效 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
 输入合法性、definedness、维度、容量和分配检查在发布前完成。[静态非法调用应诊断，动态非法绑定按架构 fault 处理](https://linxisa.github.io/PTO-C/#ElementwiseRules--readerwriter-与别名)。
-
-## 分片
-
-允许普通 Tile 与片段混用；三者计算视图具有相同 dtype 和布局，输入有效区域须覆盖本次计算区域，输出有效区域为本次结果形状。Writer 取 Part 的几何，不取 Parent 总容量。完整接口见 [TileReader](https://linxisa.github.io/PTO-C/#Reader) 和 [TileWriter](https://linxisa.github.io/PTO-C/#Writer)。
-
-- 两个读取片段和写入片段须有相同 dtype、布局和计算形状。
-- CELL 偏移可以不同，位置不决定阶段。
-- 操作几何由 Part 决定，不由 Writer Parent 的总容量决定。
-- Writer 输出描述不能放到任何输入位置。
-- Local Writer 的 OPEN parent 只能作为组装目标。Writer 输出范围独立满足覆盖规则，`finish` 后才交出完成的 parent。
-
-### 读取片段
-
-```cpp
-using Parent = VecTileM32<float, 32, 8>;
-using Part = VecTileM32<float, 32, 4>;
-void read_twice(Part &dst, Parent &src) {
-  TileReader<Parent> reader(src);
-  TADD(dst, reader.read<Part>(0), reader.read<Part>(0));
-}
-```
-
-`src` 已定义，`dst` 为独立输出。两次读取同一个起始片段合法；该片段全为 3 时，输出全为 6。Reader 不消耗或修改源。
-
-### 写入片段
-
-```cpp
-using Parent = VecTileM32<float, 32, 8>;
-using Large = VecTileM32<float, 32, 4>;
-using Small = VecTileM32<float, 32, 2>;
-// x/y 是已定义 Parent；以下使用新接口。
-TileReader<Parent> xr(x), yr(y);
-TileWriter<Parent> output;
-TADD(output.first<Large>(4), xr.read<Large>(4), yr.read<Large>(4));
-TADD(output.middle<Small>(0), xr.read<Small>(0), yr.read<Small>(0));
-TADD(output.last<Small>(2), xr.read<Small>(2), yr.read<Small>(2));
-auto result = output.finish();
-```
-
-三次写入覆盖 [4,8)、[0,2)、[2,4) CELL，阶段不由位置决定。FIRST 不必位于零，LAST 不必位于物理末端。范围须不重叠、在 parent 内并满足最终合法前缀覆盖；片段 dtype、布局、容量和更强对齐按架构校验。

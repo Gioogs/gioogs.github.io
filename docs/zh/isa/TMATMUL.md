@@ -19,28 +19,37 @@ D = selected_postprocess(acc)
 
 ## C++ 接口
 
+声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
+
 ```cpp
-using D = CubeAccumulatorM16<float, 16, 8, 16, 8>;
-using A16 = CubeTileM16<__half, 16, 64, 16, 35>;
-using B16 = CubeTileN8<__half, 64, 8, 35, 8>;
-D by_attr;
-A16 a;
-B16 b;
-TMATMUL(by_attr, a, b);
+template <FixpAttr Attr = FixpAttr{}, is_tile_data_v tile_shape_c,
+          is_local_or_shared_left tile_shape_a,
+          is_local_or_shared_right tile_shape_b>
+void TMATMUL(tile_shape_c &c, tile_shape_a &a,
+                              tile_shape_b &b);
+
+template <FixpAttr Attr = FixpAttr{}, is_tile_data_v tile_shape_c,
+          is_local_or_shared_left tile_shape_a,
+          is_local_or_shared_right tile_shape_b>
+void TMATMUL(tile_shape_c &c, tile_shape_a &a,
+                              tile_shape_b &b, size_t groupM);
+
+template <is_tile_data_v tile_shape_d,
+          is_local_or_shared_left tile_shape_a,
+          is_local_or_shared_right tile_shape_b, fixp::is_options_v Options>
+void TMATMUL(tile_shape_d &d, tile_shape_a &a,
+                               tile_shape_b &b, const Options &options,
+                               size_t groupM);
+
+template <is_tile_data_v tile_shape_d, is_local_or_shared_left tile_shape_a,
+          is_local_or_shared_right tile_shape_b, fixp::is_options_v Options>
+void TMATMUL(tile_shape_d &d, tile_shape_a &a,
+                                    tile_shape_b &b, const Options &options);
 ```
 
-`a`、`b` 是输入，`by_attr` 是输出。普通 [Tile](../README.md#公共概念) 可以直接传给 `TMATMUL`：本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见接口规范的[三类参数](https://linxisa.github.io/PTO-C/#OperandRoles--三类参数)。
+无 options 重载使用 Attr；需额外后处理操作数时选择 options 重载。带 groupM 重载用于 Local-A/Shared-B 的核级行分配。同名 options 和无 options 形式是不同重载。
 
-无 options 重载使用 Attr；需额外后处理操作数时选择 options 重载。带 groupM 重载用于 Local-A/Shared-B 的核级行分配。
-
-| 调用形式 | 选择条件 | 示例 |
-| --- | --- | --- |
-| `TMATMUL(c, a, b)` | 无 options 重载使用 `Attr` | [示例](#示例)和[推导 groupM](#shared-a-与-shared-b推导-groupm)中的 `by_attr` 调用 |
-| `TMATMUL(c, a, b, groupM)` | 带 groupM 重载用于 Local-A/Shared-B 的核级行分配 | [显式 groupM](#local-a-与-shared-b显式-groupm)中的 `by_attr` 调用 |
-| `TMATMUL(d, a, b, options)` | 需额外后处理操作数时选择 options 重载 | [示例](#示例)和[推导 groupM](#shared-a-与-shared-b推导-groupm)中的 `by_options` 调用 |
-| `TMATMUL(d, a, b, options, groupM)` | 显式传 `groupM`；有 options 时先 options、后 `groupM` | [显式 groupM](#local-a-与-shared-b显式-groupm)中的 `by_options` 调用 |
-
-同名 options 和无 options 形式是不同重载。
+本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见接口规范的[三类参数](https://linxisa.github.io/PTO-C/#OperandRoles--三类参数)。
 
 两个 `Attr` 重载的输出参数名为 `c`，两个 options 重载的输出参数名为 `d`。`d` / `dst` / 基础 `TMATMUL` 的 `c` 是输出，不读取旧结果。`TMATMUL_ACC` 的 `c` 是输入，AccType、M×N，与 `d` 不同 Tile 索引。
 
@@ -51,27 +60,12 @@ TMATMUL(by_attr, a, b);
 | Shared | Shared | 从 Shared A 推导整个核的 M；可追加 options |
 | Shared | Local | 不支持 |
 
-| 参数 | 实参 | 方向 | 含义及单位 | 默认值 |
-| --- | --- | --- | --- | --- |
-| `c` | `by_attr` | 输出 | 新矩阵结果输出 | 必填 |
-| `a` | `a` | 输入 | 矩阵 Left 输入，逻辑 M×K | 必填 |
-| `b` | `b` | 输入 | 矩阵 Right 输入，逻辑 K×N；Shared 物理排列见[布局](#布局) | 必填 |
-| `groupM` | `size_t{20}`，见[显式 groupM](#local-a-与-shared-b显式-groupm) | 输入 | 四 PE 核级行数，非单 PE 行数；单位为行，范围 1..128 | 必填 |
-| `d` | `by_options` | 输出 | 新结果输出 | 必填 |
-| `options` | `fixp::keep_acc().row_max(row)` | 输入 | 后处理及累加选项，字段见 [Options](https://linxisa.github.io/PTO-C/#Options) | 必填 |
-
-表中“必填”适用于包含该参数的重载；按选中重载的参数列表提供实参。
-
-| 模板参数 | 含义或约束 | 默认值 / 推导 |
+| 参数 | 协议或存储角色 | 普通 Tile |
 | --- | --- | --- |
-| `Attr` | 不需额外 operand 的 FixpAttr 后处理配置 | `FixpAttr{}` |
-
-| 参数 | 协议或存储角色 | 普通 Tile | [Reader 片段](../README.md#公共概念) | [Writer 输出描述](../README.md#公共概念) |
-| --- | --- | --- | --- | --- |
-| `c` | 完整矩阵角色 Tile | 支持，按重载角色 | 不接受 | 不接受 |
-| `a` | 完整矩阵角色 Tile | 支持，按重载角色 | 不接受 | 不接受 |
-| `b` | 完整矩阵角色 Tile | 支持，按重载角色 | 不接受 | 不接受 |
-| `d` | 完整矩阵角色 Tile | 支持，按重载角色 | 不接受 | 不接受 |
+| `c` | 完整矩阵角色 Tile | 支持，按重载角色 |
+| `a` | 完整矩阵角色 Tile | 支持，按重载角色 |
+| `b` | 完整矩阵角色 Tile | 支持，按重载角色 |
+| `d` | 完整矩阵角色 Tile | 支持，按重载角色 |
 
 ### Attr
 
@@ -290,7 +284,6 @@ REQ/DEQ/SHIFT 和 QS322 类接受 S32 accumulator；QF322 类接受 FP32。U32 �
 | Shared Matrix 有任一 4 位 primary | K 及该 packed parent 的物理列距均为偶数；TransA/TransB 保持此条件。此条件作用于 Shared packed primary，Local packed A 搭配非 packed Shared B 按原 Local 几何校验 |
 | 容量 | A/D 的容量及输入有效区域须覆盖本 PE 实际参与的计算区域 |
 | 输出 | 不读取旧结果；各输出与数学输入、另一个输出分配独立对象 |
-| 参数形式 | 完整矩阵角色 Tile：支持，按重载角色；Reader 片段：不接受；Writer 输出描述：不接受 |
 | `Attr` | 只能选择不需额外 operand 的设置 |
 | `options` 借用的对象 | 可借用参数及辅助输出，必须存活到调用结束 |
 | RowMax/GroupMax | 基于最终编码后的 D，输入/输出 dtype 必须等于 D，且 D 只允许 FP32/FP16/BF16。RowMax carrier 使用与 primary 相同的 M16/M32 布局及输出 dtype，有效形状 M×1；物理列数和 CELL 容量按该 dtype 的合法 CUBE 几何推导。辅助输出也须满足最小 CELL 容量，不可只按有效元素字节数分配。禁止与数学输入或 D 非法 alias |
@@ -516,12 +509,3 @@ void ordinary(D &dst, A &a, B &b) {
 两侧 primary 均按转置后的存储轴准备：A 有效 K×groupM=35×20，B 有效 K×N=35×8；运算仍为 20×35 乘 35×8。所有 Shared 输入已经发布；四 PE 协作，D 按本 PE 的 16/4/0/0 有效行构造，零行 PE 无结果可读。primary 全部为 1；`ordinary` 每个有效结果为 35。
 
 完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见接口规范的 [Options 组合示例](https://linxisa.github.io/PTO-C/#Options--完整组合示例)。
-
-## 分片
-
-矩阵公开重载按声明使用完整 Left/Right/Acc/Bias/Scale 对象，逐角色满足 M/N/K、N8/M16/M32、scale 配对和 Shared 发布要求。Reader 片段：不接受；Writer 输出描述：不接受。规则见接口规范的[矩阵角色](https://linxisa.github.io/PTO-C/#StorageBoundaries--矩阵角色)。
-
-- K 分片通过完整 C→D 累加链表达：前一调用的 D 作为下一调用的 C。每次调用独立遵守 Shared 发布和 scale 配对规则。示例见[K 分块累加](#k-分块累加)。
-- K tiling 使用已完成 C 输入和独立 D 输出，raw_acc、acc_hint 仍由 Options 指定。raw_acc 结果为完整可读 Tile；raw D 仍是可读的真实 Tile，可以作为下一次 C，也可以用于合法的其他计算。
-- 源 A/B 的分块可通过分别加载或受支持的 Shared 转换产生，不能用未完成 Writer 作为 C。
-- C 与 D 必须绑定不同 Tile 索引；不要写 `TMATMUL_ACC(c,c,a,b)`。

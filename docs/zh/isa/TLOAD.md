@@ -18,48 +18,49 @@ Local 的 R/C 来自目标计算视图；Shared 的 R/C 来自 parent 有效区�
 
 ## C++ 接口
 
+声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
+
 ```cpp
-using Matrix = VecTileM32<float, 32, 32>;
-using GMInput = global_tensor<const float, RowMajor<32, 32>>;
-Matrix dst;
-const float *input;
-GMInput src(input);
-TLOAD(dst, src);
+template <Writable D, GlobalMemoryView G>
+void TLOAD(D &&dst, const G &src);
+
+template <TmaPadValue Pad, Writable D, GlobalMemoryView G>
+  requires is_cube_layout_v<D>
+void TLOAD(D &&dst, const G &src);
+
+template <is_tile_data_v shp, int PEMask, GlobalMemoryView gm_shape>
+SharedTile<shp> TLOAD(const gm_shape &src);
+
+template <WeightLayoutEnum WeightLayout, int PEMask = 1,
+          is_tile_data_v shp, GlobalMemoryView gm_shape>
+void TLOAD(SharedTile<shp> &dst, const gm_shape &src,
+           WeightTLOADParams params);
 ```
 
-`dst` 是输出，`src` 是输入。普通 [Tile](../README.md#公共概念) 可以直接作为 `TLOAD` 的目标：[`Writable`](../README.md#公共概念) 接受普通目标 Tile。`src` 是 [GM 视图](../README.md#公共概念)：[`GlobalMemoryView`](https://linxisa.github.io/PTO-C/#CommonTypes--globalmemoryview) 是 GM 内存视图的模板约束，`global_tensor<Element, Layout>` 属于该协议。
+```cpp
+template <int PEMask, SharedWritable D, GlobalMemoryView G>
+void TLOAD(D &&dst, const G &src);
+
+```
 
 实参类型、显式模板参数与参数列表共同决定重载选择。
 
-| 调用形式 | 选择条件 | 默认行为 | 示例 |
-| --- | --- | --- | --- |
-| `TLOAD(dst, src)` | Local Writable 目标 | CUBE 目标使用 Zero padding | [`load_matrix`](#示例) |
-| `TLOAD<Pad>(dst, src)` | Local CUBE Writable 目标 | Pad 显式指定 | [`load_tail`](#cube-padding-与尾片) |
-| `TLOAD<shp, PEMask>(src)` | 返回完整 SharedTile | shp、PEMask 显式指定 | [`load_shared`](#shared-返回值指定目标与权重) |
-| `TLOAD<WeightLayout, PEMask>(dst, src, params)` | 完整 Shared 权重目标 | PEMask 默认 1 | [`load_weights`](#shared-返回值指定目标与权重) |
-| `TLOAD<PEMask>(dst, src)` | SharedWritable 目标 | PEMask 显式指定 | [`load_into_shared`](#shared-返回值指定目标与权重) |
-
-| 参数 | 适用重载 | 实参 | 方向 | 含义及单位 | 默认值 |
-| --- | --- | --- | --- | --- | --- |
-| `dst` | Local、Shared 目标、权重加载 | `dst` | 输出 | 目标，存储与布局按对应重载确定 | 必填 |
-| `src` | 全部加载重载 | `src` 或 `source` | 输入 | 可读 GM 视图 | 必填 |
-| `params` | 权重加载 | `params`（[`load_weights`](#shared-返回值指定目标与权重)） | 输入 | `WeightTLOADParams` 权重形状与 N/K 元素窗口参数 | 必填 |
-
-| 模板参数 | 含义或约束 | 默认值 / 推导 |
+| 调用形式 | 选择条件 | 默认行为 |
 | --- | --- | --- |
-| `Pad` | Local CUBE 尾部填充值：Zero、Max、Min、Null | 显式指定；仅 CUBE 重载 |
-| `shp` | Shared 形状类型 | 返回值形式须显式指定；目标实参形式可推导 |
-| `PEMask` | 编译期参与 PE 位掩码 | 普通 Shared 显式指定；权重重载为 1 |
-| `WeightLayout` | 权重源布局 | 显式指定 |
+| `TLOAD(dst, src)` | Local Writable 目标 | CUBE 目标使用 Zero padding |
+| `TLOAD<Pad>(dst, src)` | Local CUBE Writable 目标 | Pad 显式指定 |
+| `TLOAD<shp, PEMask>(src)` | 返回完整 SharedTile | shp、PEMask 显式指定 |
+| `TLOAD<WeightLayout, PEMask>(dst, src, params)` | 完整 Shared 权重目标 | PEMask 默认 1 |
+| `TLOAD<PEMask>(dst, src)` | SharedWritable 目标 | PEMask 显式指定 |
 
-| 重载 | 参数 | 协议或存储角色 | 普通 Tile | [Reader 片段](../README.md#公共概念) | [Writer 输出描述](../README.md#公共概念) |
-| --- | --- | --- | --- | --- | --- |
-| Local TLOAD | `dst` | `Writable` | Local | — | Local Writer |
-| 显式 Pad 的 Local CUBE TLOAD | `dst` | `Writable` | Local CUBE | — | Local CUBE Writer |
-| Shared 目标形式 | `dst` | `SharedWritable` | Shared | — | Shared Writer |
-| 权重加载 | `dst` | `SharedTile<shp>` | 完整 Shared | — | — |
+| 重载 | `dst` 的协议 | 普通 Tile |
+| --- | --- | --- |
+| Local TLOAD | `Writable` | Local |
+| 显式 Pad 的 Local CUBE TLOAD | `Writable` | Local CUBE |
+| Shared 目标形式 | `SharedWritable` | Shared |
+| 权重加载 | `SharedTile<shp>` | 完整 Shared |
 
-表中“—”表示该参数角色不适用。返回值形式 `TLOAD<shp, PEMask>(src)` 直接返回完整 SharedTile。
+`Pad` 为 Local CUBE 尾部填充值，取 Zero、Max、Min 或 Null，仅 CUBE 重载有效。`PEMask` 为编译期参与 PE 位掩码：普通 Shared 重载显式指定，权重重载为 1。返回值形式 `TLOAD<shp, PEMask>(src)` 直接返回完整 SharedTile。
 
 ### PEMask 与 PE 的对应
 
@@ -75,7 +76,7 @@ TLOAD(dst, src);
 | 重载 | `PEMask` 的合法取值 |
 | --- | --- |
 | Shared 完整目标、返回值形式 | 显式单 bit：1、2、4、8 |
-| Shared Writer | 显式 1、2、4、8、12、14、15，按组装阶段及覆盖规则使用 |
+| Shared 目标形式 | 显式 1、2、4、8、12、14、15，按组装阶段及覆盖规则使用 |
 | Shared 权重 | 仅接受单 bit：1、2、4、8 |
 
 ## 示例
@@ -146,7 +147,7 @@ void load_weights(Shared &dst, const __half *weights) {
 }
 ```
 
-这些函数按内联设备代码使用。每个 input/weights 指向 256 B 连续可读 FP16 数据，元素初始化为其线性下标。仅 PE0 执行整块 Shared 发布，结果逻辑值为 r*16+c。权重例的 C0=16、C1=1、K=16、N=8，OHWI 地址与输出 NK 一致。单 bit mask 为 1/2/4/8 时分别选择对应 PE 完成整块发布；多 PE 的组装另按 Writer 分支调用。
+这些函数按内联设备代码使用。每个 input/weights 指向 256 B 连续可读 FP16 数据，元素初始化为其线性下标。仅 PE0 执行整块 Shared 发布，结果逻辑值为 r*16+c。权重例的 C0=16、C1=1、K=16、N=8，OHWI 地址与输出 NK 一致。单 bit mask 为 1/2/4/8 时分别选择对应 PE 完成整块发布。
 
 ### 卷积权重加载
 
@@ -210,14 +211,3 @@ void load_tail(Tail &dst, const float *input) {
 CUBE 有效区按目标坐标加载、尾部按 Pad。普通加载的有效区外数据不作为已定义结果使用。普通模式的 padding 不作为有效输入。
 
 以上示例及边界按规范推导，尚未编译或运行硬件。
-
-## 分片
-
-返回 SharedTile 的重载直接返回完整 Tile，没有 Writer 参数。每次分片的 GM 起点由调用者给出，`cell_offset` 只定位目标。完整接口见接口规范中的 [TileReader](https://linxisa.github.io/PTO-C/#Reader) 和 [TileWriter](https://linxisa.github.io/PTO-C/#Writer)。
-
-- Local `TLOAD` 等按目标选择区域的操作使用输出描述的 Part 有效维度。例如 `Part = VecTileM16<float,16,2>`，`first<Part>(0,4,2)` 保存有效形状 4×2。换成按目标选区的 Local `TLOAD` 时，输出描述提供 4×2 的目标区域。
-- 完整 Shared 目标与返回值形式由一个显式选择的 PE 发布整个 parent；多 PE 写入由 Shared Writer 提供 B.ASSEMBLE 范围和阶段。默认调用不会隐式重叠写同一个 parent。Shared 首次 producer 建立 generation，后续阶段引用它。
-- Shared `TLOAD` 按 parent 有效形状和列距绑定维度，Part 提供输出范围容量；Shared `TLOAD` 的 LB0/LB1/LB2 分别绑定 parent 有效列数、有效行数、物理列数。Part 的容量绑定 WriterSizeCode，`cell_offset` 定位 Shared 目标；Part 的有效行列不覆盖上述 parent 维度。
-- Shared 组装按 parent 的物理元素容量分成四个源区间。多 PE 时，PE i 从其自己的 GM 基址读取第 i 个四分之一区间与 parent 有效域的交集，并受 writer payload 容量限制；单 PE 时源地址按整个 parent 有效矩形探测。源在候选片段内从零放置，再按目标 `cell_offset` 提交。
-- 例：FP32 parent 32×8、1024 B，四 PE、Part 8×8/256 B，各 PE 使用同一个 32×8 GM 基址及 32 B 行距；源行区间分别为 [0,8)、[8,16)、[16,24)、[24,32)，目标偏移 0/2/4/6 CELL。若调用者再把每 PE 基址前移 8*i 行，实际源地址将被重复前移。
-- 普通 Shared TLSU 的跨调用点 first/middle/last 映射仍在接口设计核对范围中。

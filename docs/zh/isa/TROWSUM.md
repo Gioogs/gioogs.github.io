@@ -20,27 +20,17 @@ dst[r,0] = sum(src[r,c], c = 0..C-1),  r = 0..R-1
 
 ## C++ 接口
 
+声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
+
 ```cpp
-using Input = Tile<Location::Vec, float, 32, 32, BLayout::RowMajor>;
-using Output = Tile<Location::Vec, float, 32, 1, BLayout::RowMajor>;
-Input x;
-Output y;
-TROWSUM(y, x);
+template <Writable tile_shape_out, Readable tile_shape_in>
+void TROWSUM(tile_shape_out &&dst, tile_shape_in &&src);
 ```
 
-`x` 是输入，`y` 是输出。普通 [Tile](../README.md#公共概念) 可以直接传给 `TROWSUM`：[`Readable`](../README.md#公共概念) 接受已定义普通 Tile，[`Writable`](../README.md#公共概念) 接受普通目标 Tile。普通 Tile 可在不同调用中扮演输入或输出。
-
-| 参数 | 实参 | 方向 | 含义及单位 | 默认值 |
-| --- | --- | --- | --- | --- |
-| `dst` | `y` | 输出 | 能容纳 R 个归约结果；普通结果描述有效列为 1 | 必填 |
-| `src` | `x` | 输入 | 已定义的 R×C 区域；R、C 均为正且不超过物理形状 | 必填 |
-
-| 参数 | 协议或存储角色 | 普通 Tile | [Reader 片段](../README.md#公共概念) | [Writer 输出描述](../README.md#公共概念) |
-| --- | --- | --- | --- | --- |
-| `dst` | `Writable` | 支持 | 不接受 | 支持 |
-| `src` | `Readable` | 支持 | 支持 | 不接受 |
-
-普通 Tile 输出与 Writer 输出描述统一使用 `TROWSUM`。
+| 参数 | 协议或存储角色 | 普通 Tile |
+| --- | --- | --- |
+| `dst` | `Writable` | 支持 |
+| `src` | `Readable` | 支持 |
 
 ## 示例
 
@@ -92,24 +82,3 @@ void row_sum(float *out, const float *in) {
 | `dst` 与 `src` | 目标与源使用不同 Tile |
 | 输出 padding | 不应读取。默认 Null padding 未定义；其他 padding 按操作 dtype 确定 |
 | 结果发布 | 预检完整输入 definedness、编码、形状、目标容量和分配；失败发生在发布前。完成时将有效结果、所选 padding 和累计数值状态一并发布 |
-
-## 分片
-
-Part 表示输出结果几何，不能复用输入的大小。Reader 选择范围会改变归约域；部分列的行归约、部分行的列归约不会自动合并为完整结果。完整接口见接口规范中的 [TileReader](https://linxisa.github.io/PTO-C/#Reader) 和 [TileWriter](https://linxisa.github.io/PTO-C/#Writer)。
-
-以 2 行 4 列的输入为例：
-
-```
-输入：[[1, 2, 3, 4], [5, 6, 7, 8]]
-整行求和：[10, 26]
-只取前两列求和：[3, 11]
-只取后两列求和：[7, 15]
-按行切分且每段保留完整有效列：两段分别得到 [10] 和 [26]
-```
-
-- Reader 输入以选中 Part 作为完整归约域。使用 Reader 输入时，选中列范围会改变求和范围：两段分别归约不会自动合并为整行结果。仅按行切分且每段保留完整有效列，才保持原来每行的完整归约。
-- 按列切分的两组结果是局部和；接口规范没有给出把局部和合并为整行结果的方式。合并局部和会改变逐项加法的顺序，浮点逐步舍入的结果可能不同。
-- 不能将逐元素 `TADD` 的分片等价性直接套在归约上。
-- 使用 Reader 选取归约结果时，还需满足消费算子对片段布局和有效形状的要求。
-- Writer 的输出 Part 可以有比逻辑 R×1 更宽的物理形状。写入范围由 Part 的物理大小决定，不能用 Parent 总容量代替；`first` 分配 Parent，`middle` / `last` 复用同一 Parent。
-- Local Writer 只改变输出范围和发布阶段，归约域仍是所选输入 Part。

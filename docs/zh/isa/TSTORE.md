@@ -23,36 +23,28 @@ GM[dst.base + r * row_stride_bytes + c * sizeof(element)] = src[r,c]
 
 ## C++ 接口
 
+声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
+
 ```cpp
-using V = Tile<Location::Vec, float, 32, 32>;
-using G = global_tensor<float, RowMajor<32, 32>>;
-V src;
-float *output;
-G dst(output);
-TSTORE(dst, src);
+template <GlobalMemoryView G, Readable S>
+void TSTORE(G &dst, S &&src);
+
+// Shared 形式见下方带 PEMask 的重载。
 ```
 
-`src` 是输入，`dst` 是输出。普通 [Tile](../README.md#公共概念) 可以直接作为 `TSTORE` 的源：[`Readable`](../README.md#公共概念) 接受已定义普通 Tile。`dst` 是 [GM 视图](../README.md#公共概念)：[`GlobalMemoryView`](https://linxisa.github.io/PTO-C/#CommonTypes--globalmemoryview) 是 GM 内存视图的模板约束，`global_tensor<Element, Layout>` 属于该协议。目标 GM 必须可写，元素类型与存储源匹配。
+```cpp
+template <int PEMask = 15, GlobalMemoryView G, SharedReadable S>
+void TSTORE(G &dst, S &&src);
+```
 
 实参类型与参数列表共同决定选择。
 
-| 调用形式 | 源的类型 | `PEMask` 默认值 | 示例 |
-| --- | --- | --- | --- |
-| `TSTORE(dst, src)` | Local 源，协议为 `Readable` | 无此模板参数 | [`example`](#示例) |
-| `TSTORE<PEMask>(dst, src)` | 已发布的 Shared 源，协议为 `SharedReadable` | 15 | [`store_shared`](#参与写回的-pe) |
-
-| 模板参数 | 含义或约束 | 默认值 / 推导 |
+| 参数 | 协议或存储角色 | 普通 Tile |
 | --- | --- | --- |
-| `PEMask` | 编译期参与 PE 位掩码，含义及可用集合按本操作合同 | 15 |
+| `src`（Local） | `Readable` | 支持 |
+| `src`（Shared） | `SharedReadable` | 支持 |
 
-| 参数 | 实参 | 方向 | 含义及单位 | 默认值 |
-| --- | --- | --- | --- | --- |
-| `dst` | `dst` | 输出（GM 内存） | 可写 GlobalMemoryView；其指向的 GM 内存接收结果 | 必填 |
-| `src` | `src` | 输入 | 已定义的输入计算视图 | 必填 |
-
-| 参数 | 协议或存储角色 | 普通 Tile | [Reader 片段](../README.md#公共概念) | [Writer 输出描述](../README.md#公共概念) |
-| --- | --- | --- | --- | --- |
-| `src` | `Readable`/`SharedReadable` | 支持 | 支持 | 不接受 |
+第一个重载接收 Local 源；第二个重载接收已发布 Shared 源，`PEMask` 为编译期参与 PE 位掩码，默认 15。
 
 ### 参与写回的 PE
 
@@ -70,7 +62,7 @@ void store_shared(uint32_t *output, Published &src) {
 }
 ```
 
-`src` 为已发布 512 B Shared 值，有效元素均为 7；`output` 为可写且 U32 对齐的 128 元素数组。仅 PE0 写出 128 个 7。Shared Reader 的 CELL 偏移选择源，GM 视图基址单独选择目标。此例按规范推导。
+`src` 为已发布 512 B Shared 值，有效元素均为 7；`output` 为可写且 U32 对齐的 128 元素数组。仅 PE0 写出 128 个 7。此例按规范推导。
 
 ## 示例
 
@@ -107,7 +99,6 @@ void example(float *output, V &src) {
 | `dst` | 可写 GlobalMemoryView。目标 GM 必须可写，元素类型与存储源匹配 |
 | GM 范围 | GM dtype、可访问范围与源有效矩形必须匹配。GM 形状和步长约束仍按本页传输规则检查，不能仅凭满足类型协议省略地址、范围和权限要求 |
 | GM 视图 | 运行时构造的 rows/cols 必须与 Layout 的非 DYNAMIC 维度相等；行距不得小于 cols，视图跨度须有底层存储覆盖。`subview` 的矩形必须在父视图内 |
-| Local Reader 片段 | 以 Part 有效形状写 GM，CELL 偏移不自动移动 GM 目标；调用者通过 GM `subview` 选择目标区域 |
 | Shared 源 | 已发布、非 boxed RowMajor Shared，容量 128 B～256 KiB；dtype 与 GM 一致 |
 | `PEMask` | Shared 重载的 `PEMask` 可为 0、1、2、4、8、12、14、15；0 为严格 no-op |
 | 内存故障 | 普通 `TSTORE` 在首个内存故障处停止，先前完成的写入和事件可保留；Shared 未发布时等待且无内存效果 |
@@ -132,8 +123,7 @@ INC/DEC 的 `src` 表示 limit。
 - 整数 ADD 按目标位宽取模，MIN/MAX 按 dtype 符号比较，位运算仅使用目标有效位。
 - INC 以 `src` 为 limit，`old≥limit` 时写 0；DEC 在 `old=0` 或 `old>limit` 时写 limit，否则写 `old−1`。INC 的 limit0 始终写 0，DEC 的 old0 写 limit。
 - 浮点 ADD 逐次 RMW 按自身 dtype 使用 RN-even 并保留 subnormal；NaN 或异号无穷相加为 canonical NaN，同为负零得负零，其余精确抵消得正零；不产生数值状态写入。
-- 每个 GM 元素独立提交原子更新；重复地址执行多次更新，先后次序不作 lane 顺序保证。输出 `void`，不产生 old Tile，不参与 Writer 组装。
-- Reader 的偏移只选择源，GM 子区域由调用者另行指定。
+- 每个 GM 元素独立提交原子更新；重复地址执行多次更新，先后次序不作 lane 顺序保证。输出 `void`，不产生 old Tile。
 
 ### 重载
 
@@ -165,12 +155,12 @@ void TSTORE_ATOMIC_ADD(G &dst, S &&src, P &&active);
 | `PredInv` | 谓词形式：是否反选 active | false |
 | `P` | 对应函数参数的计算视图类型，约束见声明 | 由实参推导 |
 
-| 参数 | 协议或存储角色 | 普通 Tile | [Reader 片段](../README.md#公共概念) | [Writer 输出描述](../README.md#公共概念) |
-| --- | --- | --- | --- | --- |
-| `src`（Local） | `Readable` | Local | Local Reader | 不接受 |
-| `src`（Shared） | `SharedReadable` | Shared | Shared Reader | 不接受 |
-| `src`（谓词形式） | `Readable` | Local CUBE | Local CUBE Reader | 不接受 |
-| `active`（谓词形式） | `PredicateReadable` | Local CUBE Predicate | 对应 Predicate Reader | 不接受 |
+| 参数 | 协议或存储角色 | 普通 Tile |
+| --- | --- | --- |
+| `src`（Local） | `Readable` | Local |
+| `src`（Shared） | `SharedReadable` | Shared |
+| `src`（谓词形式） | `Readable` | Local CUBE |
+| `active`（谓词形式） | `PredicateReadable` | Local CUBE Predicate |
 
 | 参数 | 方向 | 含义及单位 | 默认值 |
 | --- | --- | --- | --- |
@@ -231,12 +221,3 @@ void inverted_rows(uint32_t *memory, Cube &source, Cube &gate) {
 ```
 
 每个函数独立调用前将可读写且元素对齐的 `memory[128]` 初始化为 5，`source` 全部有效元素为 1；Shared 版本的 `source` 已完整发布。`gate` 在偶数行全 1、奇数行全 0。仅 PE0 参与：`shared_source` 全部更新为 6；`selected_rows` 仅偶数行变为 6，奇数行保持 5；`inverted_rows` 反转所选行。载体容量：Shared 和 U32 M32 均 512 B，谓词按 PredicateCell 独立推导。结果按固定规范推导，编译及硬件运行未执行。
-
-## 分片
-
-Shared 分片与发布的完整要求见接口规范的 [Shared 存储合同](https://linxisa.github.io/PTO-C/#StorageBoundaries)。完整接口见接口规范中的 [TileReader](https://linxisa.github.io/PTO-C/#Reader) 和 [TileWriter](https://linxisa.github.io/PTO-C/#Writer)。
-
-- Local Reader 以 Part 有效形状写 GM，CELL 偏移不自动移动 GM 目标；调用者通过 GM `subview` 选择目标区域。
-- `TileReader<SharedTile<Shape>>` 借用已发布的 Shared generation，`read<Part>(cell_offset)` 使用 128 B 单位，Part 描述 ND 子区域的物理容量和有效形状。范围不得越界，保持 parent 行距；不能通过改变 Part 列数伪装紧密排列的子列。
-- `TSTORE` 按视图与 parent 有效区域的交集写 GM，GM 地址由调用者另行选择；PEMask 不自动分段或移动 GM 地址。
-- Shared Reader 保持 parent 物理行距，GM 起点及元素行距由目标视图独立提供。Shared 源的 payload 和发布状态保持。
