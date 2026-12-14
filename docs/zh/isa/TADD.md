@@ -20,13 +20,11 @@ dst[r,c] = src0[r,c] + src1[r,c]
 
 ## C++ 接口
 
-声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
-
 ```cpp
-template <Writable D, Readable A, Readable B>
-void TADD(D &&dst, A &&src0, B &&src1,
-          unsigned UserValidCol = 0, unsigned UserValidRow = 0,
-          unsigned UserPhysicalCol = 0);
+using AddTile = Tile<Location::Vec, float, 32, 32, BLayout::RowMajor>;
+AddTile x, y, z;
+unsigned UserValidCol = 0, UserValidRow = 0, UserPhysicalCol = 0;
+TADD(z, x, y, UserValidCol, UserValidRow, UserPhysicalCol);
 ```
 
 | 参数 | 协议或存储角色 | 普通 Tile |

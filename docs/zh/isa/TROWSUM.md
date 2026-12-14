@@ -20,11 +20,12 @@ dst[r,0] = sum(src[r,c], c = 0..C-1),  r = 0..R-1
 
 ## C++ 接口
 
-声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
-
 ```cpp
-template <Writable tile_shape_out, Readable tile_shape_in>
-void TROWSUM(tile_shape_out &&dst, tile_shape_in &&src);
+using Input = Tile<Location::Vec, float, 32, 32, BLayout::RowMajor>;
+using Output = Tile<Location::Vec, float, 32, 1, BLayout::RowMajor>;
+Input x;
+Output y;
+TROWSUM(y, x);
 ```
 
 | 参数 | 协议或存储角色 | 普通 Tile |

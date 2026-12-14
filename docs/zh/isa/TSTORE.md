@@ -23,18 +23,13 @@ GM[dst.base + r * row_stride_bytes + c * sizeof(element)] = src[r,c]
 
 ## C++ 接口
 
-声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
-
 ```cpp
-template <GlobalMemoryView G, Readable S>
-void TSTORE(G &dst, S &&src);
-
-// Shared 形式见下方带 PEMask 的重载。
-```
-
-```cpp
-template <int PEMask = 15, GlobalMemoryView G, SharedReadable S>
-void TSTORE(G &dst, S &&src);
+using V = Tile<Location::Vec, float, 32, 32>;
+using G = global_tensor<float, RowMajor<32, 32>>;
+V src;
+float *output;
+G dst(output);
+TSTORE(dst, src);
 ```
 
 实参类型与参数列表共同决定选择。
@@ -44,7 +39,7 @@ void TSTORE(G &dst, S &&src);
 | `src`（Local） | `Readable` | 支持 |
 | `src`（Shared） | `SharedReadable` | 支持 |
 
-第一个重载接收 Local 源；第二个重载接收已发布 Shared 源，`PEMask` 为编译期参与 PE 位掩码，默认 15。
+`TSTORE(dst, src)` 接收 Local 源；`TSTORE<PEMask>(dst, src)` 接收已发布 Shared 源，`PEMask` 为编译期参与 PE 位掩码，默认 15。
 
 ### 参与写回的 PE
 
