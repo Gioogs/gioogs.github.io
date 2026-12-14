@@ -18,29 +18,13 @@ Local 的 R/C 来自目标计算视图；Shared 的 R/C 来自 parent 有效区�
 
 ## C++ 接口
 
-声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
-
 ```cpp
-template <Writable D, GlobalMemoryView G>
-void TLOAD(D &&dst, const G &src);
-
-template <TmaPadValue Pad, Writable D, GlobalMemoryView G>
-  requires is_cube_layout_v<D>
-void TLOAD(D &&dst, const G &src);
-
-template <is_tile_data_v shp, int PEMask, GlobalMemoryView gm_shape>
-SharedTile<shp> TLOAD(const gm_shape &src);
-
-template <WeightLayoutEnum WeightLayout, int PEMask = 1,
-          is_tile_data_v shp, GlobalMemoryView gm_shape>
-void TLOAD(SharedTile<shp> &dst, const gm_shape &src,
-           WeightTLOADParams params);
-```
-
-```cpp
-template <int PEMask, SharedWritable D, GlobalMemoryView G>
-void TLOAD(D &&dst, const G &src);
-
+using Matrix = VecTileM32<float, 32, 32>;
+using GMInput = global_tensor<const float, RowMajor<32, 32>>;
+Matrix dst;
+const float *input;
+GMInput src(input);
+TLOAD(dst, src);
 ```
 
 实参类型、显式模板参数与参数列表共同决定重载选择。

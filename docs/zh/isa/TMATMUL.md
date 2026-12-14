@@ -19,32 +19,14 @@ D = selected_postprocess(acc)
 
 ## C++ 接口
 
-声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
-
 ```cpp
-template <FixpAttr Attr = FixpAttr{}, is_tile_data_v tile_shape_c,
-          is_local_or_shared_left tile_shape_a,
-          is_local_or_shared_right tile_shape_b>
-void TMATMUL(tile_shape_c &c, tile_shape_a &a,
-                              tile_shape_b &b);
-
-template <FixpAttr Attr = FixpAttr{}, is_tile_data_v tile_shape_c,
-          is_local_or_shared_left tile_shape_a,
-          is_local_or_shared_right tile_shape_b>
-void TMATMUL(tile_shape_c &c, tile_shape_a &a,
-                              tile_shape_b &b, size_t groupM);
-
-template <is_tile_data_v tile_shape_d,
-          is_local_or_shared_left tile_shape_a,
-          is_local_or_shared_right tile_shape_b, fixp::is_options_v Options>
-void TMATMUL(tile_shape_d &d, tile_shape_a &a,
-                               tile_shape_b &b, const Options &options,
-                               size_t groupM);
-
-template <is_tile_data_v tile_shape_d, is_local_or_shared_left tile_shape_a,
-          is_local_or_shared_right tile_shape_b, fixp::is_options_v Options>
-void TMATMUL(tile_shape_d &d, tile_shape_a &a,
-                                    tile_shape_b &b, const Options &options);
+using D = CubeAccumulatorM16<float, 16, 8, 16, 8>;
+using A16 = CubeTileM16<__half, 16, 64, 16, 35>;
+using B16 = CubeTileN8<__half, 64, 8, 35, 8>;
+D by_attr;
+A16 a;
+B16 b;
+TMATMUL(by_attr, a, b);
 ```
 
 无 options 重载使用 Attr；需额外后处理操作数时选择 options 重载。带 groupM 重载用于 Local-A/Shared-B 的核级行分配。同名 options 和无 options 形式是不同重载。
