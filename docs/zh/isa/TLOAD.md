@@ -116,6 +116,8 @@ void load_matrix(Matrix &dst, const float *input) {
 
 ## 类型、布局与容量
 
+Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见接口规范的[公共类型与单位](https://linxisa.github.io/PTO-C/#CommonTypes--公共类型与单位)。
+
 | 传输形式 | 元素类型 | 要求 |
 | --- | --- | --- |
 | 非 CUBE 重载 | FP64/32、TF32、HF32、FP16、BF16、HiF8、E4M3、E5M2、E3M2、E2M3、E8M0；E2M1X2、E1M2X2、HiF4X2、S4X2、U4X2；S/U 8、16、32、64（实现待验证） | 同类型传输；普通 RowMajor 传输按普通 TLSU 类型域检查。源 GM 必须可读，元素类型与加载目标匹配 |
@@ -137,6 +139,8 @@ void load_matrix(Matrix &dst, const float *input) {
 | `Pad` | 仅对 CUBE 转换重载有效 |
 | Shared 结果 | generation 必须完成发布才能被消费者使用 |
 | GM 故障 | 普通加载在首个 GM 故障处停止；先前完成的读取事件及部分目标数据可能保留，部分 Local 结果或 Shared generation 尚未构成完整就绪结果 |
+
+编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](https://linxisa.github.io/PTO-C/#CommonTypes--类型与调用检查)。
 
 ## 特殊用法
 

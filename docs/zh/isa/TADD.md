@@ -84,6 +84,8 @@ U32 输入 `UINT32_MAX` 与 `1`，结果为 0。这些结果由固定规范推�
 
 ## 类型、布局与容量
 
+Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见接口规范的[公共类型与单位](https://linxisa.github.io/PTO-C/#CommonTypes--公共类型与单位)。
+
 | 元素类型 | 布局 |
 | --- | --- |
 | FP64、FP32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M16/M32，三个参数必须一致 |
@@ -106,3 +108,5 @@ U32 输入 `UINT32_MAX` 与 `1`，结果为 0。这些结果由固定规范推�
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
 输入合法性、definedness、维度、容量和分配检查在发布前完成。[静态非法调用应诊断，动态非法绑定按架构 fault 处理](https://linxisa.github.io/PTO-C/#ElementwiseRules--readerwriter-与别名)。
+
+编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](https://linxisa.github.io/PTO-C/#CommonTypes--类型与调用检查)。

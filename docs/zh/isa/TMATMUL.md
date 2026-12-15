@@ -220,6 +220,8 @@ void product(D &by_attr, D &by_options, Row &row, A16 &a, B16 &b) {
 
 ## 类型、布局与容量
 
+Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见接口规范的[公共类型与单位](https://linxisa.github.io/PTO-C/#CommonTypes--公共类型与单位)。
+
 ### dtype 配对
 
 | A/B 数值类 | 各自可选 dtype | 累加类型 | 无转换 D |
