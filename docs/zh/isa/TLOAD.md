@@ -112,11 +112,11 @@ void load_matrix(Matrix &dst, const float *input) {
 
 若 `input[r*32+c]` 为 `r*32+c`，`dst` 的逻辑元素 `[r,c]` 具有相同值；其物理存储已经变为 CUBE_M32。调用方须保证 GM 生命周期与访问同步；`TLOAD` 不等于对任意其他生产者完成同步。
 
-`Matrix` 的类型别名 `VecTileM32` 对应 `CubeM32` 布局，见接口规范的[常用 CUBE 别名](https://linxisa.github.io/PTO-C/#CommonTypes--常用-cube-别名)。`GMInput` 的类型 `global_tensor<Element, RowMajor<Rows,Cols>>` 用 GM 指针建立外部矩阵视图，不分配内存。
+`Matrix` 的类型别名 `VecTileM32` 对应 `CubeM32` 布局，见[常用 CUBE 别名](../types.md#常用-cube-别名)。`GMInput` 的类型 `global_tensor<Element, RowMajor<Rows,Cols>>` 用 GM 指针建立外部矩阵视图，不分配内存。
 
 ## 类型、布局与容量
 
-Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见接口规范的[公共类型与单位](https://linxisa.github.io/PTO-C/#CommonTypes--公共类型与单位)。
+Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见[公共类型与单位](../types.md)。
 
 | 传输形式 | 元素类型 | 要求 |
 | --- | --- | --- |
@@ -140,7 +140,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | Shared 结果 | generation 必须完成发布才能被消费者使用 |
 | GM 故障 | 普通加载在首个 GM 故障处停止；先前完成的读取事件及部分目标数据可能保留，部分 Local 结果或 Shared generation 尚未构成完整就绪结果 |
 
-编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](https://linxisa.github.io/PTO-C/#CommonTypes--类型与调用检查)。
+编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。
 
 ## 特殊用法
 

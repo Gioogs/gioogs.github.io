@@ -71,7 +71,7 @@ void row_sum(float *out, const float *in) {
 
 ## 类型、布局与容量
 
-Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见接口规范的[公共类型与单位](https://linxisa.github.io/PTO-C/#CommonTypes--公共类型与单位)。
+Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见[公共类型与单位](../types.md)。
 
 | 源的布局 | 元素类型（输入输出相同） | 结果的布局 |
 | --- | --- | --- |
@@ -94,4 +94,4 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 输出 padding | 不应读取。默认 Null padding 未定义；其他 padding 按操作 dtype 确定 |
 | 结果发布 | 预检完整输入 definedness、编码、形状、目标容量和分配；失败发生在发布前。完成时将有效结果、所选 padding 和累计数值状态一并发布 |
 
-编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](https://linxisa.github.io/PTO-C/#CommonTypes--类型与调用检查)。
+编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

@@ -7,7 +7,7 @@ description: 将 PTO-C TileOP 接口规范（https://linxisa.github.io/PTO-C/ �
 
 ## 任务
 
-把根页规范的一个操作页改写为 `D:\PTO-C-docs\docs\zh\isa\<OP>.md`。读者是按根页规范编写 kernel 的工程师。页面只写根页规范给出的内容：声明、示例代码和原句逐字照搬，不改写措辞；根页没有的推导、补充数值表、自编例子和对比段落一律不写。读者照文档写代码能直接对上接口。
+把根页规范的一个操作页改写为 `D:\PTO-C-docs\docs\zh\isa\<OP>.md`。读者是按根页规范编写 kernel 的工程师。页面只写根页规范给出的内容：示例代码和原句逐字照搬，不改写措辞；操作声明按"C++ 接口"条的规程收录（typename 基础写法）；根页没有的推导、补充数值表、自编例子和对比段落一律不写。读者照文档写代码能直接对上接口。
 
 成品样板：`D:\PTO-C-docs\docs\zh\isa\TADD.md`（单重载）和 `D:\PTO-C-docs\docs\zh\isa\TMATMUL.md`（多重载，含 Options 与特殊用法）。节顺序与它们对齐，见"页面骨架"。
 
@@ -25,22 +25,22 @@ description: 将 PTO-C TileOP 接口规范（https://linxisa.github.io/PTO-C/ �
 ## 素材获取
 
 - 源文：仓库 `linxisa/PTO-C`（分支 `main`）的 `reference/TileOpReference/<OP>.md`，raw 地址 `https://raw.githubusercontent.com/linxisa/PTO-C/<commit>/reference/TileOpReference/<OP>.md`。先把 commit 固定到站点当前部署的提交，一次改写的全部素材取自同一提交。
-- 本地缓存：`C:\Users\huang\AppData\Local\Temp\opencode\rootref\`（操作页、`TSTORE_ATOMIC_*` 页与公共规则页的 Markdown）、`C:\Users\huang\AppData\Local\Temp\opencode\root_live.html`（根页站点单页 HTML 存档，用于核对线上某节的实际文字）和 `C:\Users\huang\AppData\Local\Temp\opencode\anchors_full.txt`（上游站点各页与小节的锚点）。缓存丢失时按 raw 地址重新下载；github.com 与 raw.githubusercontent.com 不可达时用 `https://cdn.jsdelivr.net/gh/linxisa/PTO-C@<commit>/<path>` 镜像。
-- 本机 PowerShell 5.1 的 `Invoke-RestMethod` / `Invoke-WebRequest` 会把 UTF-8 中文解码成乱码：下载一律加 `-OutFile` 存成文件，再用 read 工具读取。命令输出里的中文同样是乱码，需要看中文时先用 `[System.IO.File]::WriteAllLines(..., UTF8)` 写入 `C:\Users\huang\AppData\Local\Temp\opencode\` 下的文件再读。
+- 本地缓存：当前用户 Temp 下的 opencode 目录（本机现为 `C:\Users\l00586133\AppData\Local\Temp\opencode\`）：`rootref\`（操作页、`TSTORE_ATOMIC_*` 页与公共规则页的 Markdown）、`root_live.html`（根页站点单页 HTML 存档，用于核对线上某节的实际文字和锚点）和 `anchors_full.txt`（上游站点各页与小节的锚点，可由线上 HTML 的 id 属性重建）。Temp 会被系统清空，缓存丢失属常态，按 raw 地址重新下载即可。本机 shell 出网受限：curl 直连 github.com 与 raw.githubusercontent.com 常失败，jsdelivr 镜像（`https://cdn.jsdelivr.net/gh/linxisa/PTO-C@<commit>/<path>`）和线上站点用 webfetch 抓取最稳。
+- 本机 PowerShell 5.1 的 `Invoke-RestMethod` / `Invoke-WebRequest` 会把 UTF-8 中文解码成乱码：下载一律加 `-OutFile` 存成文件，再用 read 工具读取。命令输出里的中文同样是乱码，需要看中文时先用 `[System.IO.File]::WriteAllLines(..., UTF8)` 写入当前用户 Temp 的 opencode 目录再读；webfetch 抓取的中文无此问题。
 - 操作页源文结构：声明与重载 / 参数与操作数角色 / 操作语义 / 合法组合与限制 / 示例 / 公共规则与相关接口。线上站点由 `reference/render.py` 把操作页重组为 `简介 / 数学语义 / C++ 接口 > 参数与操作数角色 / 约束与默认值 / 示例 / Bundle 对照 / 参考`，所以线上锚点与源文的小节标题不对应。线上另有 Bundle 对照节，本站不收录。
 - 操作页的大量条款通过链接放在公共规则页（`OperandRoles`、`CommonTypes`、`StorageBoundaries`、`LayoutRules`、`Numerics`、`ElementwiseRules`、`ReductionRules`、`TransportRules`、`MatrixRules`、`Options`、`ProgrammingModel`、`Reader`、`Writer`、`FragmentGeometry`、`AtomicsRules`、`Predicate` 等），改页前必须读与本操作相关的那些页。
-- 公共概念的既有定义在 `D:\PTO-C-docs\docs\zh\README.md` 的"公共概念"一节（锚点 `#公共概念`）。操作页用到那里已有的概念时直接链接，不重新定义；需要新增概念时在该节加一行并给出上游链接。
+- 公共概念的既有定义在 `D:\PTO-C-docs\docs\zh\README.md` 的"公共概念"一节（锚点 `#公共概念`）；公共类型与单位的全文收录在本站公共类型页 `docs/zh/types.md`（见"公共类型页"节）。操作页用到那里已有的概念时直接链接，不重新定义；Tile、布局、别名、`SharedTile`、`global_tensor` 的定义链接 `../types.md` 对应小节；需要新增概念时在该节加一行并给出链接。
 
 ## 页面骨架
 
-- 顺序固定（五个操作页一致，布局由用户以 TADD 定型）：首句 → 指令示意图 → 数学语义（公式与操作语义）→ C++ 接口 → 示例 → 类型、布局与容量 → 约束 → 特殊用法。按操作特点增设的小节放在相邻位置（TSTORE 的"原子更新"在"约束"之后，TLOAD 的"PEMask 与 PE 的对应"在"C++ 接口"内）。页面不设"完整声明"和"参数与默认值"节；操作本身的 template 声明收录在"C++ 接口"开头，类型类模板参数一律写 `typename` 基础形式。
-- "特殊用法"只在根页给出本操作的示例时设立，每个示例一个 h3。
+- 顺序固定（五个操作页一致，布局由用户以 TADD 定型）：首句 → 指令示意图 → 数学语义（公式与操作语义）→ C++ 接口 → 示例 → 类型、布局与容量 → 约束 → 特殊用法。按操作特点增设的小节放在相邻位置（TSTORE 的"参与写回的 PE"在"C++ 接口"内、"原子更新"在"约束"之后，TLOAD 的"PEMask 与 PE 的对应"在"C++ 接口"内）。页面不设"完整声明"和"参数与默认值"节；操作本身的 template 声明收录在"C++ 接口"开头，类型类模板参数一律写 `typename` 基础形式。
+- "特殊用法"只在根页给出本操作的示例时设立，每个示例一个 h3。根页示例节内部自带的小节（如 TSTORE 的"Shared 写回与故障边界"）不挪到"特殊用法"，作为"示例"节内的 h3 原位保留，标题与说明逐字。
 - H1 下第一句是根页首句，逐字。其后接固定的出处句"声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#<OP>)）。"
 - 首句之后依次是 h2"指令示意图"和 h2"数学语义"，两个标题都要有，不并入页首段落。"指令示意图"下只放示意图；"数学语义"下放公式和根页操作语义的原句。公式用裸代码块；根页对公式的限定语（如"未启用 CScale 时"）随公式保留。
 - "示例"节放根页对本操作最简单的示例，直接从完整代码块开始（含 `#include` 和 `using namespace pto;`，逐字），前面不再重复调用片段。代码之后用根页对该示例的说明写明输入、输出、数据怎么变和结果。根页示例自带的预期声明（如"以上为库数学合同的预期；示例的声明选择与数值执行验证分别记录。"）照搬。最后用一两句解释例子里的类型，公共概念链接 `../README.md#公共概念`。参数协议不写在本节，写在"C++ 接口"。示例代码中的标识符保持根页原样，不为对齐参数名而改名。
 - "C++ 接口"（样式由用户以 2026-12-15 轮定型，五页现存内容即基准，版式对标 cplusplus.com 参考页）：以引导句"声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`："开头，随后收录操作声明（根页"声明与重载"的全部 cpp 块，多块不合并、块内注释保留）。声明用最基础的 C++ 写法：类型类模板参数一律 `typename`，不使用 `Writable` / `Readable` / `is_tile_data_v` 等 concepts 约束和 `requires` 子句（`int PEMask`、`TmaPadValue Pad`、`FixpAttr Attr` 等非类型参数保持原样），根页用概念表达的约束移入表格文字。函数签名逐字相同、仅模板参数头不同的同名重载（如 TLOAD 的三条 `void TLOAD(D &&dst, const G &src);`），在每条声明上方加一行注释标注对应调用形式，注释措辞取本页调用形式表（如 `// TLOAD<Pad>(dst, src)：Local CUBE 目标，Pad 显式指定`）；根页自带的块内注释保留。之后设 h3"模板参数"（含义或约束、默认值 / 推导）和 h3"参数"（方向、含义及单位、默认值；多重载页可加"适用重载"列），两表取自根页"参数与操作数角色"，"约束见声明""满足 X 约束"类措辞改写为基础类型描述（如"`dst` 的类型，Local Tile"）。页内不放调用示例（用法由"示例"节承担），不设"操作数角色"表；输入输出方向与类型要求由两表承担。操作特有的参数语义与重载区分用说明段写（TADD 的 UserValid* 段、TSTORE 的重载区分段、TLOAD 的 Pad/PEMask 段、TMATMUL 的 c/d 段与存储选择表），说明段优先用根页原句，站内补写的措辞以五页现存内容为基准，不新增。根页的调用形式表（TLOAD）逐字收录，"选择条件"列的 `Writable` / `SharedWritable` 字样删去。专有参数和类型各设 h3 放在本节内，声明同样用基础写法。
-- "类型、布局与容量"：按接口分别列表，表不设"设计允许""当前实现可用"两列，在元素类型后用括号标注"实现待验证"；不在本页元素类型列表内的类型不写（用户指定，操作页中本站添加的此类行和句已全部删除）。其后是布局限制和容量。节首一句给出类型的编写查阅链接："Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见接口规范的[公共类型与单位](https://linxisa.github.io/PTO-C/#CommonTypes--公共类型与单位)。"（用户 2026-12-15 检视意见 1）
-- "约束"：两列表，列名"约束的对象"和"条件"，每行一条可以逐字检查的条件。表后收录 CommonTypes"类型与调用检查"的通用句"编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同"，链接 `#CommonTypes--类型与调用检查`（用户 2026-12-15 检视意见 2：不满足约束的行为）；页内已有等价条款（TMATMUL 的"检查方式"行）时不重复。逐条标注"编译报错/运行报错/UB"根页没有素材，不做。
+- "类型、布局与容量"：按接口分别列表，表不设"设计允许""当前实现可用"两列，在元素类型后用括号标注"实现待验证"；不在本页元素类型列表内的类型不写（用户指定，操作页中本站添加的此类行和句已全部删除）。其后是布局限制和容量。节首一句给出类型的编写查阅链接："Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见[公共类型与单位](../types.md)。"（用户 2026-12-15 检视意见 1；CommonTypes 已全文收录本站，链接指向本地页）
+- "约束"：两列表，列名"约束的对象"和"条件"，每行一条可以逐字检查的条件。表后收录 CommonTypes"类型与调用检查"的通用句"编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同"，链接本站公共类型页对应小节（`../types.md#类型与调用检查`）（用户 2026-12-15 检视意见 2：不满足约束的行为）；页内已有等价条款（TMATMUL 的"检查方式"行）时不重复。逐条标注"编译报错/运行报错/UB"根页没有素材，不做。
 - 声明：操作本身的 template 声明收录在"C++ 接口"开头，类型类模板参数一律写 `typename`，concepts 约束与 `requires` 子句不出现。本页用到的相关类型声明（如 `FixpAttr`、options 的构造函数和成员）在"C++ 接口"的 h3 中给出，同样用基础写法；页面单独介绍的专有接口（TSTORE 页"原子更新"一节的 `TSTORE_ATOMIC_ADD` 重载）保留自己的声明块和完整模板参数表，是否改基础写法由用户另行定夺。
 - 分片：操作页不设该节。Reader 片段与 Writer 输出描述的介绍、各操作的片段规则和公共规则页的 Reader/Writer 示例均不收入操作页（用户 2026-12-14 指定），由规划中的专门章节统一介绍；素材存档见抽出时的删除记录。参数角色表不收 Reader/Writer 两列，正文不写涉及 Reader/Writer 的句子和约束行。
 
@@ -82,6 +82,12 @@ description: 将 PTO-C TileOP 接口规范（https://linxisa.github.io/PTO-C/ �
 
 ````
 
+## 公共类型页
+
+- `docs/zh/types.md` 收录根页 CommonTypes（公共类型与单位）全文（用户 2026-12-15 指示迁移）。结构与源文逐节对应，正文逐字；仅有的改动：`reinterpret_tile` 声明的 `Readable S` 写 `typename S`（typename 基础写法，源文的非 concept 写法如 `template <class Shape>` 原样保留）；源文的相对链接改写为绝对链接——指向其他公共规则页/操作页的改为线上锚点（操作页链接用线上重组后标题，如 `[TCVT](https://linxisa.github.io/PTO-C/#TCVT--约束与默认值)`），页内自链（如 `#形状与容量`）保留本地锚点，指向 PTO-ISA 仓库的外部依据链接原样。逐字校验法：把源文另存为参照文件，与本地页做逐行 diff，预期差异只有 typename 行与链接行。
+- 站内引用一律指向本地页，不再链接 `https://linxisa.github.io/PTO-C/#CommonTypes*`：操作页写 `../types.md#<小节锚点>`，`docs/zh/README.md` 写 `types.md#<小节锚点>`；小节锚点按 kramdown 规则生成，与上游 `#CommonTypes--` 后缀一致（如"Local 与 Shared 分配容量"对应 `#local-与-shared-分配容量`）。
+- 上游 CommonTypes 更新时须重新同步：重抓源文与本地页逐行 diff，逐字核对后更新。
+
 ## 内容取舍表（根页源文 → 目标页处理）
 
 | 根页内容 | 处理 |
@@ -97,7 +103,7 @@ description: 将 PTO-C TileOP 接口规范（https://linxisa.github.io/PTO-C/ �
 | 同一示例里调用多个操作的函数 | 只保留调用本页操作的函数，保留的行逐字；只被删去函数使用的类型别名一并删去；说明文字只保留适用于本操作的分句，保留部分不改写 |
 | 示例自带的声明（"以上为库数学合同的预期…"等） | 照搬 |
 | 根页一句同时讲本操作和同族操作 | 只保留适用于本操作的分句，保留部分不改写 |
-| 公共概念（Tile、GM、PE、Local、Shared、CELL、`Readable` / `Writable`、完整 Tile、Reader 片段、Writer 输出描述、有效形状 / 物理形状 / 容量、PEMask、padding、操作数角色） | 不在操作页重复定义。`docs/zh/README.md#公共概念`定义一次，操作页首次出现处给一句话解释并链接 |
+| 公共概念（Tile、GM、PE、Local、Shared、CELL、`Readable` / `Writable`、完整 Tile、Reader 片段、Writer 输出描述、有效形状 / 物理形状 / 容量、PEMask、padding、操作数角色） | 不在操作页重复定义。`docs/zh/README.md#公共概念`定义一次；类型与布局的完整定义在 `docs/zh/types.md`。操作页首次出现处给一句话解释并链接 |
 | 页面特有术语（如 TMATMUL 的 primary） | 首次出现处用一句话解释，解释须与根页对该词的用法一致 |
 | 公共规则页中调用本页操作的 Reader/Writer 示例 | 不收。Reader/Writer 由规划中的专门章节统一介绍，操作页不设分片节、不收角色表 Reader/Writer 列和相关散句 |
 | 与本操作无关的变体说明 | 不收。本页示例用到同族操作时（如 TMATMUL 页的 K 分块累加用到 `TMATMUL_ACC`），收根页的"选择操作"表 |
@@ -114,12 +120,12 @@ description: 将 PTO-C TileOP 接口规范（https://linxisa.github.io/PTO-C/ �
 4. 表格单元格内的 `|` 必须转义为 `\|`。
 5. 无 emoji、无口语、无"值得注意的是"式填充，不写不提供信息的句子，不为回应审阅意见在页面上加强调或说明性文字。
 6. 标题只用中文和普通大小写的标识符，不写反引号行内代码。
-7. 术语首次出现即解释。公共概念链接 `../README.md#公共概念`，上游规则链接到对应小节；同一公共概念只定义一次。
+7. 术语首次出现即解释。公共概念链接 `../README.md#公共概念`，Tile、布局、别名、`SharedTile`、`global_tensor` 的定义链接 `../types.md` 对应小节，上游规则链接到对应小节；同一公共概念只定义一次。
 8. "0.59"只允许出现在根 `README.md` 开头的规范状态声明中。
 9. 页面不设规范状态引用块、`> 说明：` 引用块和页末的示例声明，不标注"本站推导"。页面不宣称对应已发布 SDK。
 10. 示意图放在 h2"指令示意图"之下，位于首句之后、"数学语义"之前。图中文字与根页语义不一致时只改文字，缺失时告知用户，不自造。
 11. 锚点：作为链接目标的标题优先只用中文、字母、数字和空格。站点由 kramdown 生成 id：转为小写，删去字母、数字、空格、`-`、`_` 以外的字符，再把每个空格换成一个 `-`，中文保留；标题里的 `、`、`：` 等标点在 id 中直接删去，不补 `-`（本站线上样本：`类型、布局与容量` 对应 `#类型布局与容量`，`Shared Tile：由一个 PE 发布完整目标` 对应 `#shared-tile由一个-pe-发布完整目标`）。同一页内不出现重复的标题。
-12. 上游链接只能用 `anchors_full.txt` 中列出的锚点。规则页的锚点与源文标题一致（形如 `#MatrixRules--公共参数`）；操作页的锚点按线上重组后的标题（形如 `#TMATMUL--约束与默认值`），不能用源文的小节标题拼接。
+12. 上游链接只能用 `anchors_full.txt` 中列出的锚点；清单丢失时抓线上站点 HTML，由其中 id 属性重建。规则页的锚点与源文标题一致（形如 `#MatrixRules--公共参数`）；操作页的锚点按线上重组后的标题（形如 `#TMATMUL--约束与默认值`），不能用源文的小节标题拼接。
 13. 相对链接按源文件所在目录计算。操作页在 `docs/zh/isa/` 下，指向根 `README.md` 写 `../../../README.md`，指向文档导航写 `../README.md`，指向示意图写 `../../figures/<OP>.svg`。GitHub Pages 按源文件位置改写 `.md` 链接，写错层级时线上链接会指向不存在的地址。
 
 ## 工作流程
@@ -131,8 +137,8 @@ description: 将 PTO-C TileOP 接口规范（https://linxisa.github.io/PTO-C/ �
 5. 用户质疑某段内容是否凭空编造时，回到根页源文逐字核对后再回答；确属自写的内容要承认，并删去或换成根页原句。
 6. 用户反馈后修正；每轮编辑前重读文件。用户自行删除的内容视为决定，不恢复。
 7. 只做用户要求的修改，不顺手改其他内容或其他文件。入口页（根 `README.md`、`docs/zh/README.md`、`docs/zh/isa/README.md`、`_config.yml`）和本文件只在用户要求同步，或整改意见涉及它们时修改。
-8. `D:\PTO-C-docs` 是 git 仓库（远程 `Gioogs/gioogs.github.io`）。提交与推送必须等用户明确指示，审阅期间只改本地文件。提交说明用英文标题加要点正文，写入文件后用 `git commit -F <文件>`；提交沿用仓库已有的 git 配置，不改作者信息；推送被拒时报告用户，不自行更换邮箱或绕过。用户在对话中给出的账号凭据不得写入任何文件、命令或提交。
-9. 交付前运行 `C:\Users\huang\AppData\Local\Temp\opencode\check_pages.ps1`（输出 `check_report.txt`，检查标题、表格列数、`$$`、站内与上游锚点）；改动涉及线上链接时再运行 `verify_live.ps1`。
+8. `D:\PTO-C-docs` 是 git 仓库（远程 `Gioogs/gioogs.github.io`）。提交与推送必须等用户明确指示，审阅期间只改本地文件。提交说明用英文标题加要点正文，写入文件后用 `git commit -F <文件>`；提交沿用仓库已有的 git 配置，不改作者信息；推送被拒时报告用户，不自行更换邮箱或绕过。用户在对话中给出的账号凭据不得写入任何文件、命令或提交。git 环境注意：shell 执行用户与仓库属主不同时触发 dubious ownership，每条 git 命令加 `-c safe.directory=D:/PTO-C-docs`；全局代理（127.0.0.1:7897）失效时 push 加 `-c http.proxy= -c https.proxy=` 直连；凭据管理器弹窗由用户完成认证，被取消时重试。
+9. 交付前运行当前用户 Temp 下的 `check_pages.ps1`（本机现为 `C:\Users\l00586133\AppData\Local\Temp\opencode\check_pages.ps1`；输出 `check_report.txt`，检查标题、表格列数、`$$`、站内与上游锚点；脚本随 Temp 丢失时重建）。报告中的固定良性项全部来自本文件自身的文本：骨架模板与规程引用的占位符（`#<OP>` 链接、`<OP>.svg` 示意图路径）报 MISSING upstream anchor、MISSING file 或触发 GetFullPath 异常（异常后变量残留，figures 占位符会被连带多报一条 MISSING file，条数随本文件提及次数变化）；规程示例句中的 `../types.md` 报 MISSING file（示例按操作页目录写的相对路径，相对仓库根不存在）；规则文字中的 `$$` 报 `[] line` 行。均为本文件文本所致，不是页面问题；操作页、README 与公共类型页的告警才是真问题。改动涉及线上链接时再运行 `verify_live.ps1`。
 
 ## 质检清单（交付前逐项过）
 
@@ -140,7 +146,7 @@ description: 将 PTO-C TileOP 接口规范（https://linxisa.github.io/PTO-C/ �
 - [ ] 页内前后表述一致：参数名、方向、取值范围、容量数字在各节相同，并与根页该操作的参数表和约束一致
 - [ ] 节顺序符合"页面骨架"，没有 Bundle 对照节；首句之后有 h2"指令示意图"和 h2"数学语义"；"C++ 接口"在"示例"之前，页面没有"完整声明"和"参数与默认值"
 - [ ] H1 下有根页首句和出处句；页面没有规范状态引用块、`> 说明：` 块和页末示例声明；"0.59"只出现在根 `README.md` 开头
-- [ ] 术语首次出现处有解释和链接；公共概念只在 `docs/zh/README.md#公共概念` 定义一次
+- [ ] 术语首次出现处有解释和链接；公共概念只在 `docs/zh/README.md#公共概念` 定义一次，公共类型全文只在 `docs/zh/types.md` 收录一次
 - [ ] 声明与根页"声明与重载"逐字一致，仅类型类模板参数改为 `typename`、concepts 约束与 requires 子句移入表格文字，函数名、参数名、顺序、默认实参、返回类型不变；"模板参数"与"参数"两表与根页一致且"约束见声明"类措辞已改写；参数说明段与根页原句一致，站内措辞不超过五页现存内容；函数签名相同的同名重载每条声明上方有调用形式注释
 - [ ] 示例代码与保留的说明文字逐字一致；多函数示例只保留了调用本操作的函数
 - [ ] "C++ 接口"以"声明于"引导句和声明 cpp 块开头，声明为 typename 基础写法，页内无 concepts 约束与 requires 子句，节内无调用示例；"示例"直接放最简单示例的完整代码；页内没有指向已删小节的链接
@@ -151,6 +157,7 @@ description: 将 PTO-C TileOP 接口规范（https://linxisa.github.io/PTO-C/ �
 - [ ] 所有 cpp 块有语言标注；标题不含反引号
 - [ ] 表格内 `|` 已转义，各行列数一致
 - [ ] 页内锚点与标题按 kramdown 规则生成的 id 一致；上游锚点存在于 `anchors_full.txt`；站内链接的目标文件和锚点存在，相对链接的目录层级正确
+- [ ] 指向 CommonTypes 的链接指向本站 `types.md`（操作页 `../types.md#…`、README `types.md#…`），无 `#CommonTypes` 上游链接残留
 - [ ] 示意图文字与根页语义一致
 - [ ] 文末及其余位置无手改残留的空标题（`# `）
 - [ ] 编辑前重读过目标文件

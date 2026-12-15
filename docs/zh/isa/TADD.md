@@ -52,7 +52,7 @@ void TADD(D &&dst, A &&src0, B &&src1,
 
 `UserValidCol`、`UserValidRow` 为本次计算的列数、行数（元素单位），`0` 取第一数值输入 `src0` 计算视图的有效维度。`UserPhysicalCol` 为本次物理列数（元素单位），`0` 保留计算视图的物理列描述。三个参数按轴独立选择。
 
-维度选择、计算区域校验及输出元数据遵守[公共有效维度规则](https://linxisa.github.io/PTO-C/#CommonTypes--有效维度与输出元数据)。
+维度选择、计算区域校验及输出元数据遵守[公共有效维度规则](../types.md#有效维度与输出元数据)。
 
 ## 示例
 
@@ -84,7 +84,7 @@ U32 输入 `UINT32_MAX` 与 `1`，结果为 0。这些结果由固定规范推�
 
 ## 类型、布局与容量
 
-Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见接口规范的[公共类型与单位](https://linxisa.github.io/PTO-C/#CommonTypes--公共类型与单位)。
+Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见[公共类型与单位](../types.md)。
 
 | 元素类型 | 布局 |
 | --- | --- |
@@ -93,7 +93,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 - [M16 使用非 b64 backing，M32 的 b64 每逻辑列占两个 CELL](https://linxisa.github.io/PTO-C/#ElementwiseRules--readerwriter-与别名)。
 - 三个操作数为独立类型；计算视图的 dtype、物理形状、布局和容量匹配。
 - 存储为 Local；不接受 Shared 作为普通逐元素输入。
-- 有效区域装入物理载体；Local 活动[分配容量](https://linxisa.github.io/PTO-C/#CommonTypes--local-与-shared-分配容量) 128 B～64 KiB。
+- 有效区域装入物理载体；Local 活动[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 
 ## 约束
 
@@ -103,10 +103,10 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 本次计算区域 | 两轴均须为正，不超过各计算视图的物理行列 |
 | `src0`、`src1` | 输入必须已定义。有效区域须覆盖本次计算区域 |
 | `dst` | 输出有效区域为本次结果形状，物理容量须容纳结果 |
-| `UserPhysicalCol` | 非零值以元素为单位，须覆盖本次有效列且不超过类型 `Cols`，并满足布局及容量规则。它改变本次操作的[寻址几何](https://linxisa.github.io/PTO-C/#CommonTypes--物理列覆写)，不执行裁剪或布局转换 |
+| `UserPhysicalCol` | 非零值以元素为单位，须覆盖本次有效列且不超过类型 `Cols`，并满足布局及容量规则。它改变本次操作的[寻址几何](../types.md#物理列覆写)，不执行裁剪或布局转换 |
 | 同名或重复的源 | 同一调用重复使用一个已定义源合法。普通目标与源同名时执行 read-old/write-new |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
 输入合法性、definedness、维度、容量和分配检查在发布前完成。[静态非法调用应诊断，动态非法绑定按架构 fault 处理](https://linxisa.github.io/PTO-C/#ElementwiseRules--readerwriter-与别名)。
 
-编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](https://linxisa.github.io/PTO-C/#CommonTypes--类型与调用检查)。
+编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。
