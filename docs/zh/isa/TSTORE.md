@@ -23,41 +23,44 @@ GM[dst.base + r * row_stride_bytes + c * sizeof(element)] = src[r,c]
 
 ## C++ 接口
 
+声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
+
 ```cpp
-using V = Tile<Location::Vec, float, 32, 32>;
-using G = global_tensor<float, RowMajor<32, 32>>;
-V src;
-float *output;
-G dst(output);
-TSTORE(dst, src);
+// TSTORE(dst, src)：接收 Local 源
+template <typename G, typename S>
+void TSTORE(G &dst, S &&src);
+
+// Shared 形式见下方带 PEMask 的重载。
+```
+
+```cpp
+// TSTORE<PEMask>(dst, src)：接收已发布 Shared 源
+template <int PEMask = 15, typename G, typename S>
+void TSTORE(G &dst, S &&src);
 ```
 
 实参类型与参数列表共同决定选择。
 
-| 参数 | 协议或存储角色 | 普通 Tile |
-| --- | --- | --- |
-| `src`（Local） | `Readable` | 支持 |
-| `src`（Shared） | `SharedReadable` | 支持 |
+### 模板参数
 
-`TSTORE(dst, src)` 接收 Local 源；`TSTORE<PEMask>(dst, src)` 接收已发布 Shared 源，`PEMask` 为编译期参与 PE 位掩码，默认 15。
+| 模板参数 | 含义或约束 | 默认值 / 推导 |
+| --- | --- | --- |
+| `G` | `dst` 的类型，GM 视图（元素类型、基址和访问属性） | 由实参推导 |
+| `S` | `src` 的类型，Local Tile 或已发布 Shared 源 | 由实参推导 |
+| `PEMask` | 编译期参与 PE 位掩码，含义及可用集合按本操作合同 | 15 |
+
+### 参数
+
+| 参数 | 方向 | 含义及单位 | 默认值 |
+| --- | --- | --- | --- |
+| `dst` | out（GM 内存） | 可写 GM 视图；其指向的 GM 内存接收结果 | 必填 |
+| `src` | in | 已定义的输入计算视图 | 必填 |
+
+第一个重载接收 Local 源；第二个重载接收已发布 Shared 源，`PEMask` 为编译期参与 PE 位掩码，默认 15。
 
 ### 参与写回的 PE
 
 Shared 重载的 [PEMask](../README.md#公共概念) 为编译期参与 PE 选择，默认 15；各参与者使用自己的 GM 基址和行距。Shared 重载的 `PEMask` 可为 0、1、2、4、8、12、14、15；0 为严格 no-op。每个参与 PE 写所选源视图，mask 不自动切分源。
-
-```cpp
-#include <common/pto_tileop.hpp>
-using namespace pto;
-using Shape = Tile<Location::Vec, uint32_t, 16, 8>;
-using Published = SharedTile<Shape>;
-using GM = global_tensor<uint32_t, RowMajor<16, 8>>;
-void store_shared(uint32_t *output, Published &src) {
-  GM dst(output);
-  TSTORE<8>(dst, src);
-}
-```
-
-`src` 为已发布 512 B Shared 值，有效元素均为 7；`output` 为可写且 U32 对齐的 128 元素数组。仅 PE0 写出 128 个 7。此例按规范推导。
 
 ## 示例
 
@@ -75,6 +78,22 @@ void example(float *output, V &src) {
 `output` 指向可写的 32×32 连续 float 区域，`src` 已定义。`src` 全为 3 时，GM 的 1024 个元素均写为 3。
 
 `V` 是 [Tile](../README.md#公共概念) 类型。`G` 是可写目标使用的 [GM 视图](../README.md#公共概念)。
+
+### Shared 写回与故障边界
+
+```cpp
+#include <common/pto_tileop.hpp>
+using namespace pto;
+using Shape = Tile<Location::Vec, uint32_t, 16, 8>;
+using Published = SharedTile<Shape>;
+using GM = global_tensor<uint32_t, RowMajor<16, 8>>;
+void store_shared(uint32_t *output, Published &src) {
+  GM dst(output);
+  TSTORE<8>(dst, src);
+}
+```
+
+`src` 为已发布 512 B Shared 值，有效元素均为 7；`output` 为可写且 U32 对齐的 128 元素数组。仅 PE0 写出 128 个 7。此例按规范推导。
 
 ## 类型、布局与容量
 

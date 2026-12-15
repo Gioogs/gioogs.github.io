@@ -20,18 +20,35 @@ dst[r,c] = src0[r,c] + src1[r,c]
 
 ## C++ 接口
 
+声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
+
 ```cpp
-using AddTile = Tile<Location::Vec, float, 32, 32, BLayout::RowMajor>;
-AddTile x, y, z;
-unsigned UserValidCol = 0, UserValidRow = 0, UserPhysicalCol = 0;
-TADD(z, x, y, UserValidCol, UserValidRow, UserPhysicalCol);
+template <typename D, typename A, typename B>
+void TADD(D &&dst, A &&src0, B &&src1,
+          unsigned UserValidCol = 0, unsigned UserValidRow = 0,
+          unsigned UserPhysicalCol = 0);
 ```
 
-| 参数 | 协议或存储角色 | 普通 Tile |
+### 模板参数
+
+| 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `dst` | `Writable` | 支持 |
-| `src0` | `Readable` | 支持 |
-| `src1` | `Readable` | 支持 |
+| `D` | `dst` 的类型，Local Tile | 由实参推导 |
+| `A` | `src0` 的类型，Local Tile | 由实参推导 |
+| `B` | `src1` 的类型，Local Tile | 由实参推导 |
+
+三个操作数为独立类型；计算视图的 dtype、物理形状、布局和容量匹配。
+
+### 参数
+
+| 参数 | 方向 | 含义及单位 | 默认值 |
+| --- | --- | --- | --- |
+| `dst` | out | 目标，结果存储与布局按本页合同 | 必填 |
+| `src0` | in | 第一数值输入 | 必填 |
+| `src1` | in | 第二数值输入 | 必填 |
+| `UserValidCol` | in | 本次计算列数，元素单位；0 使用该操作默认维度来源 | 0 |
+| `UserValidRow` | in | 本次计算行数，元素单位；0 使用该操作默认维度来源 | 0 |
+| `UserPhysicalCol` | in | 本次物理列数，元素单位；0 保留计算视图物理列 | 0 |
 
 `UserValidCol`、`UserValidRow` 为本次计算的列数、行数（元素单位），`0` 取第一数值输入 `src0` 计算视图的有效维度。`UserPhysicalCol` 为本次物理列数（元素单位），`0` 保留计算视图的物理列描述。三个参数按轴独立选择。
 
