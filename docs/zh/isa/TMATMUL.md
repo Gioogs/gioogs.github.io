@@ -19,15 +19,54 @@ D = selected_postprocess(acc)
 
 ## C++ 接口
 
+声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
+
 ```cpp
-using D = CubeAccumulatorM16<float, 16, 8, 16, 8>;
-using A16 = CubeTileM16<__half, 16, 64, 16, 35>;
-using B16 = CubeTileN8<__half, 64, 8, 35, 8>;
-D by_attr;
-A16 a;
-B16 b;
-TMATMUL(by_attr, a, b);
+template <FixpAttr Attr = FixpAttr{}, typename tile_shape_c,
+          typename tile_shape_a, typename tile_shape_b>
+void TMATMUL(tile_shape_c &c, tile_shape_a &a,
+                              tile_shape_b &b);
+
+template <FixpAttr Attr = FixpAttr{}, typename tile_shape_c,
+          typename tile_shape_a, typename tile_shape_b>
+void TMATMUL(tile_shape_c &c, tile_shape_a &a,
+                              tile_shape_b &b, size_t groupM);
+
+template <typename tile_shape_d,
+          typename tile_shape_a, typename tile_shape_b, typename Options>
+void TMATMUL(tile_shape_d &d, tile_shape_a &a,
+                               tile_shape_b &b, const Options &options,
+                               size_t groupM);
+
+template <typename tile_shape_d, typename tile_shape_a,
+          typename tile_shape_b, typename Options>
+void TMATMUL(tile_shape_d &d, tile_shape_a &a,
+                                    tile_shape_b &b, const Options &options);
 ```
+
+### 模板参数
+
+| 模板参数 | 含义或约束 | 默认值 / 推导 |
+| --- | --- | --- |
+| `Attr` | 不需额外 operand 的 FixpAttr 后处理配置 | `FixpAttr{}` |
+| `tile_shape_c` | `c` 的类型，Local 或 Shared 矩阵 Tile | 由实参推导 |
+| `tile_shape_a` | `a` 的类型，Local 或 Shared 矩阵 Tile（Left 输入） | 由实参推导 |
+| `tile_shape_b` | `b` 的类型，Local 或 Shared 矩阵 Tile（Right 输入） | 由实参推导 |
+| `tile_shape_d` | `d` 的类型，Local 或 Shared 矩阵 Tile | 由实参推导 |
+| `Options` | 后处理与累加选项类型 | 由实参推导 |
+
+### 参数
+
+| 参数 | 方向 | 含义及单位 | 默认值 |
+| --- | --- | --- | --- |
+| `c` | out | 新矩阵结果输出 | 必填 |
+| `a` | in | 矩阵 Left 输入，逻辑 M×K | 必填 |
+| `b` | in | 矩阵 Right 输入，逻辑 K×N；Shared 物理排列见矩阵合同 | 必填 |
+| `groupM` | in | 四 PE 核级行数，非单 PE 行数 | 必填 |
+| `d` | out | 新结果输出 | 必填 |
+| `options` | in | 后处理及累加选项，字段见 Options | 必填 |
+
+表中“必填”适用于包含该参数的重载；按选中重载的参数列表提供实参。
 
 无 options 重载使用 Attr；需额外后处理操作数时选择 options 重载。带 groupM 重载用于 Local-A/Shared-B 的核级行分配。同名 options 和无 options 形式是不同重载。
 
@@ -41,13 +80,6 @@ TMATMUL(by_attr, a, b);
 | Local | Shared | 显式传 `groupM`；有 options 时先 options、后 `groupM` |
 | Shared | Shared | 从 Shared A 推导整个核的 M；可追加 options |
 | Shared | Local | 不支持 |
-
-| 参数 | 协议或存储角色 | 普通 Tile |
-| --- | --- | --- |
-| `c` | 完整矩阵角色 Tile | 支持，按重载角色 |
-| `a` | 完整矩阵角色 Tile | 支持，按重载角色 |
-| `b` | 完整矩阵角色 Tile | 支持，按重载角色 |
-| `d` | 完整矩阵角色 Tile | 支持，按重载角色 |
 
 ### Attr
 
@@ -89,10 +121,10 @@ template <FixpPreQuantMode Mode = FixpPreQuantMode::None>
 constexpr auto convert();
 template <FixpPreQuantMode Mode>
 constexpr auto scalar(uint64_t descriptor);
-template <FixpPreQuantMode Mode, is_local_tile_v T>
+template <FixpPreQuantMode Mode, typename T>
 constexpr auto vector(T &parameter);
 constexpr auto s8(uint64_t descriptor);
-template <is_local_tile_v T> constexpr auto s8(T &parameter);
+template <typename T> constexpr auto s8(T &parameter);
 }
 ```
 
@@ -103,16 +135,16 @@ keep_acc 保留 FP32/S32/U32 accumulator；f16/bf16 要求 FP32 accumulator 并�
 ```cpp
 constexpr auto relu() const;
 constexpr auto lrelu(uint64_t descriptor) const;
-template <is_local_tile_v T> constexpr auto prelu(T &parameter) const;
-template <is_local_tile_v T> constexpr auto row_max(T &output) const;
-template <is_local_tile_v I, is_local_tile_v O>
+template <typename T> constexpr auto prelu(T &parameter) const;
+template <typename T> constexpr auto row_max(T &output) const;
+template <typename I, typename O>
 constexpr auto row_max(I &input, O &output) const;
-template <int GroupN, is_local_tile_v T>
+template <int GroupN, typename T>
 constexpr auto group_max(T &output) const;
 constexpr auto max_abs() const;
 template <bool Enable = true> constexpr auto transpose_a() const;
 template <bool Enable = true> constexpr auto transpose_b() const;
-template <is_local_tile_v T> constexpr auto cscale(T &scale) const;
+template <typename T> constexpr auto cscale(T &scale) const;
 template <bool Enable = true> constexpr auto cscale_enable() const;
 constexpr auto raw_acc() const;
 constexpr auto acc_hint() const;

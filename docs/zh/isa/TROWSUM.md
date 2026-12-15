@@ -20,18 +20,26 @@ dst[r,0] = sum(src[r,c], c = 0..C-1),  r = 0..R-1
 
 ## C++ 接口
 
+声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
+
 ```cpp
-using Input = Tile<Location::Vec, float, 32, 32, BLayout::RowMajor>;
-using Output = Tile<Location::Vec, float, 32, 1, BLayout::RowMajor>;
-Input x;
-Output y;
-TROWSUM(y, x);
+template <typename tile_shape_out, typename tile_shape_in>
+void TROWSUM(tile_shape_out &&dst, tile_shape_in &&src);
 ```
 
-| 参数 | 协议或存储角色 | 普通 Tile |
+### 模板参数
+
+| 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `dst` | `Writable` | 支持 |
-| `src` | `Readable` | 支持 |
+| `tile_shape_out` | `dst` 的类型，Local Tile | 由实参推导 |
+| `tile_shape_in` | `src` 的类型，Local Tile | 由实参推导 |
+
+### 参数
+
+| 参数 | 方向 | 含义及单位 | 默认值 |
+| --- | --- | --- | --- |
+| `dst` | out | 能容纳 R 个归约结果；普通结果描述有效列为 1 | 必填 |
+| `src` | in | 已定义的 R×C 区域；R、C 均为正且不超过物理形状 | 必填 |
 
 ## 示例
 

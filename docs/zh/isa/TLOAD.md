@@ -18,31 +18,63 @@ Local 的 R/C 来自目标计算视图；Shared 的 R/C 来自 parent 有效区�
 
 ## C++ 接口
 
+声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
+
 ```cpp
-using Matrix = VecTileM32<float, 32, 32>;
-using GMInput = global_tensor<const float, RowMajor<32, 32>>;
-Matrix dst;
-const float *input;
-GMInput src(input);
-TLOAD(dst, src);
+// TLOAD(dst, src)：Local 目标；CUBE 目标使用 Zero padding
+template <typename D, typename G>
+void TLOAD(D &&dst, const G &src);
+
+// TLOAD<Pad>(dst, src)：Local CUBE 目标，Pad 显式指定
+template <TmaPadValue Pad, typename D, typename G>
+void TLOAD(D &&dst, const G &src);
+
+// TLOAD<shp, PEMask>(src)：返回完整 SharedTile
+template <typename shp, int PEMask, typename gm_shape>
+SharedTile<shp> TLOAD(const gm_shape &src);
+
+// TLOAD<WeightLayout, PEMask>(dst, src, params)：完整 Shared 权重目标
+template <WeightLayoutEnum WeightLayout, int PEMask = 1,
+          typename shp, typename gm_shape>
+void TLOAD(SharedTile<shp> &dst, const gm_shape &src,
+           WeightTLOADParams params);
+```
+
+```cpp
+// TLOAD<PEMask>(dst, src)：Shared 目标
+template <int PEMask, typename D, typename G>
+void TLOAD(D &&dst, const G &src);
 ```
 
 实参类型、显式模板参数与参数列表共同决定重载选择。
 
 | 调用形式 | 选择条件 | 默认行为 |
 | --- | --- | --- |
-| `TLOAD(dst, src)` | Local Writable 目标 | CUBE 目标使用 Zero padding |
-| `TLOAD<Pad>(dst, src)` | Local CUBE Writable 目标 | Pad 显式指定 |
+| `TLOAD(dst, src)` | Local 目标 | CUBE 目标使用 Zero padding |
+| `TLOAD<Pad>(dst, src)` | Local CUBE 目标 | Pad 显式指定 |
 | `TLOAD<shp, PEMask>(src)` | 返回完整 SharedTile | shp、PEMask 显式指定 |
 | `TLOAD<WeightLayout, PEMask>(dst, src, params)` | 完整 Shared 权重目标 | PEMask 默认 1 |
-| `TLOAD<PEMask>(dst, src)` | SharedWritable 目标 | PEMask 显式指定 |
+| `TLOAD<PEMask>(dst, src)` | Shared 目标 | PEMask 显式指定 |
 
-| 重载 | `dst` 的协议 | 普通 Tile |
+### 模板参数
+
+| 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| Local TLOAD | `Writable` | Local |
-| 显式 Pad 的 Local CUBE TLOAD | `Writable` | Local CUBE |
-| Shared 目标形式 | `SharedWritable` | Shared |
-| 权重加载 | `SharedTile<shp>` | 完整 Shared |
+| `Pad` | Local CUBE 尾部填充值：Zero、Max、Min、Null | 显式指定；仅 CUBE 重载 |
+| `D` | `dst` 的类型，Local Tile 或 Shared Tile | 由实参推导 |
+| `G` | GM 视图的元素类型、基址和访问属性 | 由实参推导 |
+| `shp` | Shared 形状类型 | 返回值形式须显式指定；目标实参形式可推导 |
+| `PEMask` | 编译期参与 PE 位掩码 | 普通 Shared 显式指定；权重重载为 1 |
+| `gm_shape` | GM 视图类型 | 由实参推导 |
+| `WeightLayout` | 权重源布局 | 显式指定 |
+
+### 参数
+
+| 参数 | 适用重载 | 方向 | 含义及单位 | 默认值 |
+| --- | --- | --- | --- | --- |
+| `dst` | Local、Shared 目标、权重加载 | out | 目标，存储与布局按对应重载确定 | 必填 |
+| `src` | 全部加载重载 | in | 可读 GM 视图 | 必填 |
+| `params` | 权重加载 | in | WeightTLOADParams 权重形状与 N/K 元素窗口参数 | 必填 |
 
 `Pad` 为 Local CUBE 尾部填充值，取 Zero、Max、Min 或 Null，仅 CUBE 重载有效。`PEMask` 为编译期参与 PE 位掩码：普通 Shared 重载显式指定，权重重载为 1。返回值形式 `TLOAD<shp, PEMask>(src)` 直接返回完整 SharedTile。
 
