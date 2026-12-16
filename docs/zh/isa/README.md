@@ -2,7 +2,7 @@
 
 本目录是 PTO-C TileOP 接口的操作参考，每个操作一页。各页内容以 [PTO-C TileOP 接口规范](https://linxisa.github.io/PTO-C/)为准。
 
-目前收录 123 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
+目前收录 131 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
 
 ## 逐元素
 
@@ -150,6 +150,17 @@
 
 - [TLEA](TLEA.md) - 将元素索引转换为 64 位字节位移，不访问 GM。
 - [TIMG2COL](TIMG2COL.md) - 从 GM feature-map 提取卷积窗口，输出 Local CUBE 或 Shared ND。
+
+## 规则地址原子写回
+
+- [TSTORE_ATOMIC_ADD](TSTORE_ATOMIC_ADD.md) - 规则地址原子加：new = old + src；支持浮点与整数，无 Local 返回值。
+- [TSTORE_ATOMIC_AND](TSTORE_ATOMIC_AND.md) - 规则地址原子按位与：new = old & src。
+- [TSTORE_ATOMIC_DEC](TSTORE_ATOMIC_DEC.md) - 规则地址原子回绕递减：new = (old == 0 \|\| old > limit) ? limit : old-1，src 表示 limit。
+- [TSTORE_ATOMIC_INC](TSTORE_ATOMIC_INC.md) - 规则地址原子回绕递增：new = old >= limit ? 0 : old+1，src 表示 limit。
+- [TSTORE_ATOMIC_MAX](TSTORE_ATOMIC_MAX.md) - 规则地址原子取最大：new = max(old, src)。
+- [TSTORE_ATOMIC_MIN](TSTORE_ATOMIC_MIN.md) - 规则地址原子取最小：new = min(old, src)。
+- [TSTORE_ATOMIC_OR](TSTORE_ATOMIC_OR.md) - 规则地址原子按位或：new = old \| src。
+- [TSTORE_ATOMIC_XOR](TSTORE_ATOMIC_XOR.md) - 规则地址原子按位异或：new = old ^ src。
 
 ## 矩阵乘
 
