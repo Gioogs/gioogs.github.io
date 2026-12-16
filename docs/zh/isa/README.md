@@ -2,7 +2,7 @@
 
 本目录是 PTO-C TileOP 接口的操作参考，每个操作一页。各页内容以 [PTO-C TileOP 接口规范](https://linxisa.github.io/PTO-C/)为准。
 
-目前收录 69 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
+目前收录 72 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
 
 ## 逐元素
 
@@ -81,6 +81,12 @@
 - [TROWEXPANDMIN](TROWEXPANDMIN.md) - 逐元素取与行广播值的较小值：dst[r,c] = min(x,v)。
 - [TROWEXPANDMUL](TROWEXPANDMUL.md) - 逐元素乘行广播值：dst[r,c] = x×v，v=src1[r,slot]。
 - [TROWEXPANDSUB](TROWEXPANDSUB.md) - 逐元素减行广播值：dst[r,c] = x−v，v=src1[r,slot]。
+
+## 比较与转换
+
+- [TCMP](TCMP.md) - 按 Mode 逐元素比较两个数值源，布尔结果写入 Predicate 输出。
+- [TCMPS](TCMPS.md) - 按 Mode 逐元素比较数值源与标量；谓词 Tile 输出或返回 uint64_t GPR 掩码。
+- [TCVT](TCVT.md) - 按 RMode 将元素数值转换为目标 dtype；含 E8M0/E6M2/RCPE6M2 与 packed 格式配对。
 
 ## 内存（GM <-> Tile）
 
