@@ -1,0 +1,155 @@
+# TMOV
+
+复制源 payload 及 definedness 到新目标；Local 与 Shared 方向按对应重载执行布局转换及发布。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TMOV)）。
+
+## 指令示意图
+
+![TMOV](../../figures/TMOV.svg)
+
+## 数学语义
+
+dst(out)、src(in) 独立推导，计算视图匹配，复制 payload 和 definedness。location、dtype、物理形状、有效形状、布局和容量一致。复制不把未定义 padding 变成可读数据。不要通过引用别名假设一定免分配。
+
+本章接口返回 void，传输保留 dtype，不执行算术转换。
+
+### Local CUBE / Shared ND 转换
+
+两种形式都要求 dtype 相同；Local 为 M16/M32，Shared 为 unboxed RowMajor。转换保持逻辑坐标及元素原始编码。N8、RCPE6M2 不支持。
+
+| 方向 | 容量/形状 | 参与规则 |
+| --- | --- | --- |
+| CUBE→ND | 整块输出：源容量等于 Shared parent；Writer 输出：源容量等于 Part 容量。两者的目标列距均等于源精确物理列数 | 普通单次形式必须显式指定单 bit mask；组装形式也显式指定，无默认值 |
+| ND→CUBE | 完整源物理行数为 16/32，源容量等于目标 | 默认 15；每个参与 PE 获得独立完整 Local 结果，不自动按 PE 切片 |
+
+ND→CUBE 不支持 M16 b64；M32 b64 使用双 CELL 映射。Shared 源必须已发布。目标有效形状按源描述符及转换规则确定。输出 padding 写原始零，但仍不属于有效区域。该方向 mask=0 为严格 no-op。
+
+## C++ 接口
+
+声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
+
+| 重载方向 | 选择条件 | `PEMask` |
+| --- | --- | --- |
+| Local→Local | Local 输入与输出 | 无此参数 |
+| Local→Shared | Shared 目标 | 显式指定 |
+| Shared→Local ND | Shared 源、非 CUBE Local 目标 | 默认 `15` |
+| Shared→Local CUBE | Shared 源、完整 Local CUBE 目标 | 默认 `15` |
+
+```cpp
+template <typename D, typename S>
+void TMOV(D &&dst, S &&src);
+```
+
+```cpp
+template <int PEMask, typename D, typename S>
+void TMOV(D &&dst, S &&src);
+```
+
+```cpp
+template <int PEMask = 15, typename D, typename S>
+void TMOV(D &&dst, S &&src);
+```
+
+```cpp
+template <int PEMask = 15, typename D, typename S>
+void TMOV(D &dst, S &&src);
+```
+
+### 模板参数
+
+| 模板参数 | 含义或约束 | 默认值 / 推导 |
+| --- | --- | --- |
+| `D` | `dst` 的目标计算视图类型 | 由实参推导 |
+| `S` | `src` 的源计算视图类型 | 由实参推导 |
+| `PEMask` | 编译期参与 PE 位掩码，含义及可用集合按本操作合同 | Local→Shared 显式指定；Shared→Local 默认 `15` |
+
+### 参数
+
+| 参数 | 方向 | 含义及单位 | 默认值 |
+| --- | --- | --- | --- |
+| `dst` | out | 目标，结果存储与布局按本页合同 | 必填 |
+| `src` | in | 已定义的输入计算视图 | 必填 |
+
+### Local→Local
+
+源与目标类型分别推导，location、dtype、物理形状、有效形状、布局和容量一致。支持 unboxed RowMajor、CUBE_M16/M32。复制保留 padding 的 definedness。
+
+### Shared 方向
+
+整块发布显式指定单 bit PEMask；组装调用显式指定参与集合。源/目标布局决定 RowMajor 复制、CUBE→ND 或 ND→CUBE，源与目标 dtype 保持一致。`is_cube_layout_v<D>` 查询计算视图是否为 CUBE 布局；Shared→Local CUBE 的目标使用完整 Local M16/M32 Tile。
+
+维度选择、计算区域校验及输出元数据遵守[公共有效维度规则](../types.md#有效维度与输出元数据)。
+
+## 示例
+
+```cpp
+#include <common/pto_tileop.hpp>
+using namespace pto;
+using V = Tile<Location::Vec, float, 32, 32>;
+void example(V &dst, V &src) {
+  TMOV(dst, src);
+}
+```
+
+输入 Tile 已初始化，输出与输入使用不同对象。 src 有效元素全为 3 时，dst 有效元素全为 3；padding 的 definedness 按复制合同保持。
+
+`V` 是[Local Tile](../README.md#公共概念)类型。
+
+### Shared→Local CUBE
+
+```cpp
+#include <common/pto_tileop.hpp>
+using namespace pto;
+using ND = Tile<Location::Vec, float, 16, 8>;
+using Cube = VecTileM16<float, 16, 8>;
+void shared_to_cube(Cube &dst, SharedTile<ND> &src) {
+  TMOV<8>(dst, src);
+}
+```
+
+src已发布、512B、有效16×8且全为3，PE0得到相同逻辑元素的独立M16结果。
+
+`ND` 是[Local Tile](../README.md#公共概念)类型，`Cube` 是 [M16 CUBE Tile](../README.md#公共概念)别名。
+
+### Local CUBE→Shared ND
+
+```cpp
+#include <common/pto_tileop.hpp>
+using namespace pto;
+using C = VecTileM16<float, 16, 8>;
+using N = Tile<Location::Vec, float, 16, 8>;
+using S = SharedTile<N>;
+void example(S &dst, C &src) {
+  TMOV<8>(dst, src);
+}
+```
+
+src 已定义且容量为 512B，Shared 目标也是 512B；仅 PE0 由掩码 8 参与。 PE0 将 16×8 的 Local CUBE 结果转换为 Shared ND 并发布。
+
+## 类型、布局与容量
+
+Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见[公共类型与单位](../types.md)。
+
+| 方向 | 载体与容量 | 布局 |
+| --- | --- | --- |
+| Local→Local | location、dtype、物理形状、有效形状、布局和容量一致 | [unboxed RowMajor、CUBE_M16/M32](https://linxisa.github.io/PTO-C/#TransportRules--tmov)；本 Local→Local 重载不接受 N8、ColumnMajor、boxed |
+| CUBE→ND | 整块输出：源容量等于 Shared parent；Writer 输出：源容量等于 Part 容量 | 目标列距等于源精确物理列数 |
+| ND→CUBE | 完整源物理行数为 16/32，源容量等于目标 | 默认 15；每个参与 PE 获得独立完整 Local 结果 |
+
+- ND→CUBE 不支持 M16 b64；M32 b64 使用双 CELL 映射。
+- 转换保持逻辑坐标及元素原始编码；N8、RCPE6M2 不支持。输出 padding 写原始零，但仍不属于有效区域。
+- 完整输出要求源和 Shared parent 容量相等；cell_offset 使用 128B 单位，插入范围须完全落在 parent 内。
+- Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
+
+## 约束
+
+| 约束的对象 | 条件 |
+| --- | --- |
+| `dst`、`src`（Local→Local） | location、dtype、物理形状、有效形状、布局和容量一致；复制不把未定义 padding 变成可读数据 |
+| `dst`、`src`（Shared 方向） | dtype 保持一致；Shared 源必须已发布 |
+| `PEMask` | 整块发布必须显式指定单 bit mask；组装形式也显式指定，无默认值；mask=0 为严格 no-op |
+| CUBE→ND 放置 | 源物理列数必须等于由源容量和 dtype 推导的精确列数；插入范围须完全落在 parent 内 |
+| 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
+
+本接口同时遵守[Transport 公共规则](https://linxisa.github.io/PTO-C/#TransportRules--tmov)。该页中的规则与本页声明共同构成调用合同。
+
+编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。
