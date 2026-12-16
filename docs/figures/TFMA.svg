@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="320" viewBox="0 0 620 320">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <style>
+      .tile { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
+      .dtile { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
+      .grid { stroke:#4a6fa5; stroke-width:0.7; fill:none; }
+      .dgrid { stroke:#4a7c50; stroke-width:0.7; fill:none; }
+      .lbl { font:14px sans-serif; fill:#222; }
+      .num { font:13px sans-serif; fill:#333; }
+      .opbox { font:bold 16px sans-serif; fill:#fff; }
+    </style>
+  </defs>
+  <text x="90" y="30" text-anchor="middle" class="lbl">src0（R×C）</text>
+  <rect class="tile" x="50" y="36" width="80" height="80"/>
+  <path class="grid" d="M 90 36 V 116 M 50 76 H 130"/>
+  <g class="num" text-anchor="middle">
+    <text x="70" y="65">2</text><text x="110" y="65">2</text><text x="70" y="105">2</text><text x="110" y="105">2</text>
+  </g>
+
+  <text x="90" y="126" text-anchor="middle" class="lbl">src1（R×C）</text>
+  <rect class="tile" x="50" y="132" width="80" height="80"/>
+  <path class="grid" d="M 90 132 V 212 M 50 172 H 130"/>
+  <g class="num" text-anchor="middle">
+    <text x="70" y="161">3</text><text x="110" y="161">3</text><text x="70" y="201">3</text><text x="110" y="201">3</text>
+  </g>
+
+  <text x="90" y="222" text-anchor="middle" class="lbl">src2（R×C）</text>
+  <rect class="tile" x="50" y="228" width="80" height="80"/>
+  <path class="grid" d="M 90 228 V 308 M 50 268 H 130"/>
+  <g class="num" text-anchor="middle">
+    <text x="70" y="257">4</text><text x="110" y="257">4</text><text x="70" y="297">4</text><text x="110" y="297">4</text>
+  </g>
+
+  <line x1="132" y1="76" x2="296" y2="158" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="132" y1="172" x2="296" y2="170" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="132" y1="268" x2="296" y2="182" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="302" y="143" width="108" height="54" rx="8" fill="#2563eb"/>
+  <text x="356" y="176" text-anchor="middle" class="opbox">TFMA</text>
+  <line x1="414" y1="170" x2="454" y2="170" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="510" y="108" text-anchor="middle" class="lbl">dst = src0 × src1 + src2</text>
+  <rect class="dtile" x="460" y="120" width="100" height="100"/>
+  <path class="dgrid" d="M 510 120 V 220 M 460 170 H 560"/>
+  <g class="num" text-anchor="middle">
+    <text x="485" y="149">10</text><text x="535" y="149">10</text><text x="485" y="199">10</text><text x="535" y="199">10</text>
+  </g>
+</svg>
