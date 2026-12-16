@@ -145,7 +145,7 @@ INC/DEC 的 `src` 表示 limit。
 
 ### 重载
 
-规则地址原子写回见接口规范的 [TSTORE_ATOMIC_ADD](https://linxisa.github.io/PTO-C/#TSTORE_ATOMIC_ADD) 及其同族入口：[TSTORE_ATOMIC_MIN](https://linxisa.github.io/PTO-C/#TSTORE_ATOMIC_MIN)、[TSTORE_ATOMIC_MAX](https://linxisa.github.io/PTO-C/#TSTORE_ATOMIC_MAX)、[TSTORE_ATOMIC_AND](https://linxisa.github.io/PTO-C/#TSTORE_ATOMIC_AND)、[TSTORE_ATOMIC_OR](https://linxisa.github.io/PTO-C/#TSTORE_ATOMIC_OR)、[TSTORE_ATOMIC_XOR](https://linxisa.github.io/PTO-C/#TSTORE_ATOMIC_XOR)、[TSTORE_ATOMIC_INC](https://linxisa.github.io/PTO-C/#TSTORE_ATOMIC_INC)、[TSTORE_ATOMIC_DEC](https://linxisa.github.io/PTO-C/#TSTORE_ATOMIC_DEC)。
+规则地址原子写回见 [TSTORE_ATOMIC_ADD](TSTORE_ATOMIC_ADD.md) 及其同族入口：[TSTORE_ATOMIC_MIN](TSTORE_ATOMIC_MIN.md)、[TSTORE_ATOMIC_MAX](TSTORE_ATOMIC_MAX.md)、[TSTORE_ATOMIC_AND](TSTORE_ATOMIC_AND.md)、[TSTORE_ATOMIC_OR](TSTORE_ATOMIC_OR.md)、[TSTORE_ATOMIC_XOR](TSTORE_ATOMIC_XOR.md)、[TSTORE_ATOMIC_INC](TSTORE_ATOMIC_INC.md)、[TSTORE_ATOMIC_DEC](TSTORE_ATOMIC_DEC.md)。
 
 ```cpp
 template <int PEMask = 15, GlobalMemoryView G, Readable S>
