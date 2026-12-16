@@ -19,6 +19,7 @@
 
 - [在线文档](https://gioogs.github.io/)：GitHub Pages 发布的文档站点
 - [文档导航](docs/zh/README.md)：操作页用到的公共概念
+- [公共类型与单位](docs/zh/types.md)、[TileReader](docs/zh/reader.md) 与 [TileWriter](docs/zh/writer.md)：操作页共用的类型系统与 Reader/Writer 片段接口
 - [操作列表](docs/zh/isa/README.md)：按类别查看已收录的操作页
 
 ## 目录结构
@@ -27,6 +28,9 @@
 ├── docs/                        # 文档源文件与示意图
 │   ├── zh/
 │   │   ├── README.md            # 文档导航
+│   │   ├── types.md             # 公共类型与单位
+│   │   ├── reader.md            # TileReader 片段接口
+│   │   ├── writer.md            # TileWriter 片段接口
 │   │   └── isa/                 # 操作参考，每个操作一页
 │   │       ├── README.md        # 操作列表
 │   │       ├── TADD.md

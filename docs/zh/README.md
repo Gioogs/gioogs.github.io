@@ -4,7 +4,7 @@
 
 ## 公共概念
 
-操作页反复使用的概念在本节定义一次。各操作页在首次使用处给出简短解释，并链接到这里。完整定义：公共类型见本站[公共类型与单位](types.md)页，操作数协议与存储边界见接口规范的[操作数协议](https://linxisa.github.io/PTO-C/#OperandRoles)和[存储边界](https://linxisa.github.io/PTO-C/#StorageBoundaries)。下表的概念名链接到本站公共类型页或接口规范中的对应说明。
+操作页反复使用的概念在本节定义一次。各操作页在首次使用处给出简短解释，并链接到这里。完整定义：公共类型见本站[公共类型与单位](types.md)页，Reader/Writer 片段接口见本站 [TileReader](reader.md) 与 [TileWriter](writer.md) 页，操作数协议与存储边界见接口规范的[操作数协议](https://linxisa.github.io/PTO-C/#OperandRoles)和[存储边界](https://linxisa.github.io/PTO-C/#StorageBoundaries)。下表的概念名链接到本站公共类型页、Reader/Writer 页或接口规范中的对应说明。
 
 ### 存储位置
 
@@ -50,8 +50,8 @@ using V = pto::Tile<pto::Location::Vec, float, 85, 12,
 | [`Writable`](https://linxisa.github.io/PTO-C/#OperandRoles--三类参数) | 操作数协议。接受的值：普通目标 Tile；该操作支持的 Writer 输出描述。不接受的值：Reader、Reader 片段 |
 | [普通 Tile](https://linxisa.github.io/PTO-C/#OperandRoles--三类参数) | 普通 Tile 可在不同调用中扮演输入或输出 |
 | [完整 Tile](https://linxisa.github.io/PTO-C/#OperandRoles--三类参数) | 接受的值：满足角色、存储、发布和形状合同的实际 Tile。不接受的值：未明确开放的片段描述。[TMATMUL](isa/TMATMUL.md) 的参数属于这一类 |
-| [Reader 片段](https://linxisa.github.io/PTO-C/#Reader--输入输出角色) | Reader.read 返回描述。Reader 只借用已完成 parent；read 不复制数据，可重读、重叠读取，借用不可超出 parent 生命周期。Readable 输入：是；Writable 输出：否 |
-| [Writer 输出描述](https://linxisa.github.io/PTO-C/#Writer--声明) | Writer.first/middle/last/single 返回描述。Writer 的方法只产生输出描述，计算消费描述时才执行对应阶段。Readable 输入：否；Writable 输出：是。对 Local Writer，finish 只能在 LAST 或 SINGLE 完成后交出这个 parent |
+| [Reader 片段](reader.md#输入输出角色) | Reader.read 返回描述。Reader 只借用已完成 parent；read 不复制数据，可重读、重叠读取，借用不可超出 parent 生命周期。Readable 输入：是；Writable 输出：否 |
+| [Writer 输出描述](writer.md#声明) | Writer.first/middle/last/single 返回描述。Writer 的方法只产生输出描述，计算消费描述时才执行对应阶段。Readable 输入：否；Writable 输出：是。对 Local Writer，finish 只能在 LAST 或 SINGLE 完成后交出这个 parent |
 
 `GlobalMemoryView` 与 Local Tile 的 `Readable` / `Writable` 是不同协议。GM 视图不接受 Reader 片段或 Writer 输出描述，也不参与 Writer 的组装生命周期。
 
