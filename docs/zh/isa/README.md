@@ -2,7 +2,7 @@
 
 本目录是 PTO-C TileOP 接口的操作参考，每个操作一页。各页内容以 [PTO-C TileOP 接口规范](https://linxisa.github.io/PTO-C/)为准。
 
-目前收录 79 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
+目前收录 84 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
 
 ## 逐元素
 
@@ -97,6 +97,14 @@
 - [TGATHER](TGATHER.md) - 按行索引重排：dst[r,c] = src[off[r,c],c]，off 为 Local 逻辑行号。
 - [TSCATTER](TSCATTER.md) - 按行索引散布：目标先写全零位，再 dst[off[r,c],c] = src[r,c]。
 - [TTRI](TTRI.md) - 生成下三角矩阵 dst[r,c] = (c <= r ? 1 : 0)，对角线偏移 0。
+
+## CUBE 字节与 word 重排
+
+- [TGPR2T](TGPR2T.md) - 将四个 GPR 的谓词位按行打包为 U8 Tile（M32 32×4 或 M16 16×8）。
+- [TPACK](TPACK.md) - 每个 raw word 从两源低 W0/W1 字节拼接，其余高位清零（control 控制）。
+- [TPERMUTE](TPERMUTE.md) - 按逐字节局部表索引从两个 CUBE 输入选字节组成输出。
+- [TSHUF](TSHUF.md) - 按 controls/control 在行 segment 内选择来源行（UP/DOWN/BFLY/IDX，越界 SELF/ZERO）。
+- [TUNPACK](TUNPACK.md) - 从每个源 raw word 的 byte offset 取 byte count 字节，右对齐零扩展。
 
 ## 内存（GM <-> Tile）
 
