@@ -73,8 +73,8 @@ CUBE 的物理几何按布局独立推导。M16/M32 使用其 CELL 映射和容�
 | 操作数角色 | Local、Shared、Predicate、矩阵输入和累加器采用该参数接受的类型 | 操作页的参数角色表 |
 | 操作组合 | dtype 配对、布局组合、源目标几何关系符合操作定义 | 操作页“约束与默认值” |
 | 调用维度 | 按操作选取默认来源；显式值满足计算区域及编码范围 | 本页“有效维度与输出元数据”及操作页 |
-| 输入内容 | 本次读取的元素已由 producer 定义，借用对象保持有效 | [Reader](https://linxisa.github.io/PTO-C/#Reader)、[操作数角色](https://linxisa.github.io/PTO-C/#OperandRoles)及操作页 |
-| 分片范围 | CELL 偏移、Part 容量、布局边界及 Parent 覆盖符合要求 | [Reader/Writer 的片段位置与范围](https://linxisa.github.io/PTO-C/#FragmentGeometry--偏移范围与布局边界)、[Writer](https://linxisa.github.io/PTO-C/#Writer) |
+| 输入内容 | 本次读取的元素已由 producer 定义，借用对象保持有效 | [Reader](reader.md)、[操作数角色](https://linxisa.github.io/PTO-C/#OperandRoles)及操作页 |
+| 分片范围 | CELL 偏移、Part 容量、布局边界及 Parent 覆盖符合要求 | [Reader/Writer 的片段位置与范围](https://linxisa.github.io/PTO-C/#FragmentGeometry--偏移范围与布局边界)、[Writer](writer.md) |
 | GM 访问 | 地址、跨度、步长、对齐和权限满足具体访问形式 | [索引访存](https://linxisa.github.io/PTO-C/#IndexedMemoryRules)、[原子操作](https://linxisa.github.io/PTO-C/#AtomicsRules) |
 | Shared 使用 | 参与 PE、generation 发布、就绪及同步条件成立 | [Shared 存储合同](https://linxisa.github.io/PTO-C/#StorageBoundaries)及操作页 |
 
@@ -121,7 +121,7 @@ void exp_difference(FloatPart &dst, Bits &a, Bits &b) {
 
 输入所选片段的每个 U32 元素均已初始化为 FP32 的合法编码。若 a、b 对应元素均为 `0x40000000`（FP32 的 2），结果元素为 FP32 的 1。dst 为独立输出。
 
-相关：[Reader](https://linxisa.github.io/PTO-C/#Reader)、[操作数角色](https://linxisa.github.io/PTO-C/#OperandRoles)、[TEXPDIF 类型配对](https://linxisa.github.io/PTO-C/#ElementwiseRules--texpdif差值的指数)。
+相关：[Reader](reader.md)、[操作数角色](https://linxisa.github.io/PTO-C/#OperandRoles)、[TEXPDIF 类型配对](https://linxisa.github.io/PTO-C/#ElementwiseRules--texpdif差值的指数)。
 
 ## 常用 CUBE 别名
 
@@ -220,7 +220,7 @@ TmaPadValue 的枚举为 Zero=0、Max=1、Min=2、Null=3。具体操作对 Null 
 
 操作数角色与接口签名见 [Tile / Readable / Writable](https://linxisa.github.io/PTO-C/#OperandRoles)。普通 Tile、只读片段和只写片段不能由一个同类型 `is_tile_data_v` 声明混同表达。
 
-完整签名、状态与迭代器见 [Reader/Writer 参考](https://linxisa.github.io/PTO-C/#Reader)。Reader/Writer 与普通 Tile 的可用角色由各算子定义；不提供旧 assemble range 或 `_ASS` 兼容接口。
+完整签名、状态与迭代器见 [Reader](reader.md)/[Writer](writer.md) 参考。Reader/Writer 与普通 Tile 的可用角色由各算子定义；不提供旧 assemble range 或 `_ASS` 兼容接口。
 
 ## GlobalMemoryView
 
@@ -248,7 +248,7 @@ Readable/Writable 约束解决角色合法性；算子仍须独立检查存储�
 
 ## 有效维度与输出元数据
 
-具有 `UserValidCol = 0, UserValidRow = 0` 的逐元素接口按每一轴独立选择有效维度：非零参数为本次覆写，零参数取第一数值输入计算视图的有效维度。TAND/TOR/TXOR 的双谓词重载取 src0 的 U8 存储视图，具体重载选择表见对应操作页。普通 Tile 的默认维度按上述库侧元数据取得；Reader 片段取本次 Part 描述中的有效维度，显式传入 read 的维度优先于 Part 模板默认值。例如 Part 模板有效行数为 16 而 read 显式传入 4 行时，消费者默认使用 4 行。Writer 描述保存的 Part 有效维度供按目标选择区域的操作使用；按输入选择区域的操作使用上述来源，绑定方式见 [Writer 的维度与范围绑定](https://linxisa.github.io/PTO-C/#Writer--维度与范围绑定)。不能把 DYNAMIC 的 -1 转为无符号维度。本次计算的两轴均须为正，不超过各计算视图的物理行列；所有输入须具有本次计算所需的有效元素，输出物理容量须容纳结果。
+具有 `UserValidCol = 0, UserValidRow = 0` 的逐元素接口按每一轴独立选择有效维度：非零参数为本次覆写，零参数取第一数值输入计算视图的有效维度。TAND/TOR/TXOR 的双谓词重载取 src0 的 U8 存储视图，具体重载选择表见对应操作页。普通 Tile 的默认维度按上述库侧元数据取得；Reader 片段取本次 Part 描述中的有效维度，显式传入 read 的维度优先于 Part 模板默认值。例如 Part 模板有效行数为 16 而 read 显式传入 4 行时，消费者默认使用 4 行。Writer 描述保存的 Part 有效维度供按目标选择区域的操作使用；按输入选择区域的操作使用上述来源，绑定方式见 [Writer 的维度与范围绑定](writer.md#维度与范围绑定)。不能把 DYNAMIC 的 -1 转为无符号维度。本次计算的两轴均须为正，不超过各计算视图的物理行列；所有输入须具有本次计算所需的有效元素，输出物理容量须容纳结果。
 
 输出的实际有效形状由各操作的语义及本次维度绑定决定。静态类型和动态类型均可承载尾片，输出物理容量须容纳本次结果。硬件结果描述符按操作语义更新；除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状。后续操作须绑定实际合法的有效区域，可使用操作的显式维度参数或 Reader 的显式 Part 维度；不得仅凭 getter 返回值推定硬件结果的有效区域。Writer 的 Parent 覆盖与 Part 绑定遵守组装合同；归约、转换和协作分配的结果形状分别按对应操作解释。
 
@@ -292,7 +292,7 @@ TEXPANDS 没有输入，零有效维度参数取已提供的目标/Part 有效�
 
 SharedReadable 接受已发布 SharedTile 或其 Reader 描述；SharedWritable 接受完整 SharedTile 目标或其 Writer 输出描述。二者与 Local 数值 Readable/Writable 分开，禁止未完成 generation 出现在输入上。计算类型查询按 Part 进行，PE 参与、行距和发布条件见 [Shared 存储合同](https://linxisa.github.io/PTO-C/#StorageBoundaries)。
 
-`SharedAssemblyOutput` 仅接受 Shared Writer 的阶段输出描述，是 SharedWritable 的子集，不接受完整 SharedTile 或 Writer 对象。[TIMG2COL](https://linxisa.github.io/PTO-C/#TIMG2COL) 用它约束固定四 PE 协作发布；具体阶段与偏移限制由该操作定义。
+`SharedAssemblyOutput` 仅接受 Shared Writer 的阶段输出描述，是 SharedWritable 的子集，不接受完整 SharedTile 或 Writer 对象。[TIMG2COL](isa/TIMG2COL.md) 用它约束固定四 PE 协作发布；具体阶段与偏移限制由该操作定义。
 
 GM 与 Tile 匹配元素类型时忽略 GM 元素类型的顶层 const/volatile；权限单独检查。const GM 可作为加载源，不能作为存储或原子更新目标。
 
