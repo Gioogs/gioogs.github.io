@@ -1,6 +1,6 @@
 # TADD
 
-将两个 [Local Tile](../README.md#公共概念) 的对应有效元素相加，写入目标 Tile。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TADD)）。
+将两个 [Local Tile](../README.md#公共概念) 的对应有效元素相加，写入目标 Tile。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -16,7 +16,7 @@ dst[r,c] = src0[r,c] + src1[r,c]
 
 可选有效维度参数不改变元素类型或物理形状。不读取旧 `dst`，不广播，也不进行隐式类型提升。输出有效区域外的值不可依赖。函数返回 `void`，结果位于 `dst`。
 
-整数加法按操作位宽取模；浮点加法与状态位遵守[逐元素执行合同](https://linxisa.github.io/PTO-C/#Numerics--逐元素执行合同)。
+整数加法按操作位宽取模；浮点加法与状态位遵守[逐元素执行合同](../numerics.md#逐元素执行合同)。
 
 ## C++ 接口
 
@@ -90,7 +90,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | --- | --- |
 | FP64、FP32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M16/M32，三个参数必须一致 |
 
-- [M16 使用非 b64 backing，M32 的 b64 每逻辑列占两个 CELL](https://linxisa.github.io/PTO-C/#ElementwiseRules--readerwriter-与别名)。
+- [M16 使用非 b64 backing，M32 的 b64 每逻辑列占两个 CELL](../elementwise-rules.md#readerwriter-与别名)。
 - 三个操作数为独立类型；计算视图的 dtype、物理形状、布局和容量匹配。
 - 存储为 Local；不接受 Shared 作为普通逐元素输入。
 - 有效区域装入物理载体；Local 活动[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
@@ -107,6 +107,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 同名或重复的源 | 同一调用重复使用一个已定义源合法。普通目标与源同名时执行 read-old/write-new |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-输入合法性、definedness、维度、容量和分配检查在发布前完成。[静态非法调用应诊断，动态非法绑定按架构 fault 处理](https://linxisa.github.io/PTO-C/#ElementwiseRules--readerwriter-与别名)。
+输入合法性、definedness、维度、容量和分配检查在发布前完成。[静态非法调用应诊断，动态非法绑定按架构 fault 处理](../elementwise-rules.md#readerwriter-与别名)。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

@@ -1,6 +1,6 @@
 # TRSQRT
 
-逐元素计算 `dst[r,c] = 1/sqrt(x)`，其中 x=src[r,c]；结果写入新目标，不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TRSQRT)）。
+逐元素计算 `dst[r,c] = 1/sqrt(x)`，其中 x=src[r,c]；结果写入新目标，不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -16,7 +16,7 @@ dst[r,c] = 1/sqrt(src[r,c])
 
 结果写入新目标，不读取旧 `dst`。
 
-零、负数和无穷按[数值参考](https://linxisa.github.io/PTO-C/#Numerics--数学函数边界)处理。
+零、负数和无穷按[数值参考](../numerics.md#数学函数边界)处理。
 
 ## C++ 接口
 
@@ -72,7 +72,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | --- | --- |
 | FP64、FP32、FP16、BF16（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M16/M32，两个操作数必须一致 |
 
-- [M16 使用非 b64 backing，M32 的 b64 每逻辑列占两个 CELL](https://linxisa.github.io/PTO-C/#ElementwiseRules--readerwriter-与别名)。
+- [M16 使用非 b64 backing，M32 的 b64 每逻辑列占两个 CELL](../elementwise-rules.md#readerwriter-与别名)。
 - 源目标计算视图的 dtype、形状与布局须匹配。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 
@@ -86,6 +86,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 目标与源同名 | 普通目标与源同名时执行 read-old/write-new |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-输入合法性、definedness、维度、容量和分配检查在发布前完成。[静态非法调用应诊断，动态非法绑定按架构 fault 处理](https://linxisa.github.io/PTO-C/#ElementwiseRules--readerwriter-与别名)。
+输入合法性、definedness、维度、容量和分配检查在发布前完成。[静态非法调用应诊断，动态非法绑定按架构 fault 处理](../elementwise-rules.md#readerwriter-与别名)。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

@@ -1,6 +1,6 @@
 # MGATHER_MASK
 
-对每个活动索引，将 `src.base + offset[r,c]` 处的元素读入 dst；mask 为 0 的位置抑制访问并按 Pad 处理输出。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#MGATHER_MASK)）。
+对每个活动索引，将 `src.base + offset[r,c]` 处的元素读入 dst；mask 为 0 的位置抑制访问并按 Pad 处理输出。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -113,7 +113,7 @@ void cube_mask(V &dst, const uint32_t *memory, V &offset, V &selector) {
 
 selector全为1、offset[r,c]=4*(4*r+c)，memory指向128个对齐U32时，所有位置参与访问。selector全0时，GM访问全部被抑制。调用者提供已定义的输入，gather输出独立；scatter输入保持已定义。
 
-`V` 是 [M32 CUBE Tile](../README.md#公共概念)别名，`P` 是以 `V` 为 basis 的[谓词类型](https://linxisa.github.io/PTO-C/#Predicate--predicate-类型与分片)；`TCMPS` 见 [TCMPS](TCMPS.md#数学语义)。
+`V` 是 [M32 CUBE Tile](../README.md#公共概念)别名，`P` 是以 `V` 为 basis 的[谓词类型](../predicate.md)；`TCMPS` 见 [TCMPS](TCMPS.md#数学语义)。
 
 ## 类型、布局与容量
 
@@ -142,6 +142,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 探测 | 本请求先探测全部活动地址并保存输入，再发布结果；探测错误发生在本请求内存效果和结果发布之前 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-本接口同时遵守[IndexedMemory 公共规则](https://linxisa.github.io/PTO-C/#IndexedMemoryRules--mgather_mask--mscatter_mask)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[IndexedMemory 公共规则](../indexed-memory-rules.md#mgather_mask--mscatter_mask)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

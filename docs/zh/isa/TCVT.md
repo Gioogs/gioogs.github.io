@@ -1,6 +1,6 @@
 # TCVT
 
-按 RMode 将 src 的元素数值转换为目标 dtype；同类型浮点的显式舍入模式按舍入到整数值的专用规则执行。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TCVT)）。
+按 RMode 将 src 的元素数值转换为目标 dtype；同类型浮点的显式舍入模式按舍入到整数值的专用规则执行。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -151,7 +151,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 底层维度绑定：LB0/1分别为有效列/行；普通布局的LB2提供物理列数。CUBE_M16/M32省略LB2，由目标dtype与TSize推导物理几何。CUBE预检通过后，目标TSize不足产生Fault_TileAllocation，目标payload保持无效果。
 
-- 源目标 dtype 按类型配对规则选择；E8M0、E6M2、RCPE6M2、packed 格式各有额外转换规则。特殊格式的完整配对表与默认舍入见[数值参考](https://linxisa.github.io/PTO-C/#Numerics--tcvt-类型配对)。
+- 源目标 dtype 按类型配对规则选择；E8M0、E6M2、RCPE6M2、packed 格式各有额外转换规则。特殊格式的完整配对表与默认舍入见[数值参考](../numerics.md#tcvt-类型配对)。
 - TCVT 的 source/destination Part 需要按各自 dtype 和物理形状独立推导容量及 SizeCode；推导结果可以相同，例如相同几何的 FP32→S32。Writer 不作为输入，Reader 不作为输出。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 
@@ -167,6 +167,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 默认 Pad 为 Null、Sat=0、Canonicalize=0；类型/容量/编码预检后一起发布 payload、状态和描述符。运行时数据异常不保证统一 C++ exception；输出不得与尚需读取的源任意 alias。
 
-本接口同时遵守[比较与类型转换公共规则](https://linxisa.github.io/PTO-C/#CompareConvertRules--tcvt)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[比较与类型转换公共规则](../compare-convert-rules.md#tcvt)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

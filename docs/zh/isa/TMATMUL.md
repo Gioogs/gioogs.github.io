@@ -1,6 +1,6 @@
 # TMATMUL
 
-以零为初值，加上乘积之和，再执行 options 选定的后处理。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TMATMUL)）。
+以零为初值，加上乘积之和，再执行 options 选定的后处理。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -8,14 +8,14 @@
 
 ## 数学语义
 
-TMATMUL 计算 A[M,K]×B[K,N]。对于逻辑形状为 M×K 的 A 和 K×N 的 B，输出 D 为 M×N，每个输出元素沿 K 维累加乘积。接口规范在 `TMATMUL_ACC` 的[数学语义](https://linxisa.github.io/PTO-C/#TMATMUL_ACC--数学语义)中给出累加公式，未启用 CScale 时：
+TMATMUL 计算 A[M,K]×B[K,N]。对于逻辑形状为 M×K 的 A 和 K×N 的 B，输出 D 为 M×N，每个输出元素沿 K 维累加乘积。`TMATMUL_ACC` 的[数学语义](TMATMUL_ACC.md#数学语义)给出累加公式，未启用 CScale 时：
 
 ```
 acc[r,n] = C[r,n] + sum(A[r,k] * B[k,n], k = 0..K-1)
 D = selected_postprocess(acc)
 ```
 
-基础操作从零开始，ACC 从显式 C 开始。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。有效输出为当前 PE 的 M×N。不读取旧结果；输出 [padding](../README.md#公共概念) 不属于数学结果。浮点异常值、渐进下溢和编码规则见接口规范的[数值参考](https://linxisa.github.io/PTO-C/#Numerics--数值舍入与编码参考)。
+基础操作从零开始，ACC 从显式 C 开始。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。有效输出为当前 PE 的 M×N。不读取旧结果；输出 [padding](../README.md#公共概念) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
 
 ## C++ 接口
 
@@ -70,7 +70,7 @@ void TMATMUL(tile_shape_d &d, tile_shape_a &a,
 
 无 options 重载使用 Attr；需额外后处理操作数时选择 options 重载。带 groupM 重载用于 Local-A/Shared-B 的核级行分配。同名 options 和无 options 形式是不同重载。
 
-本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见接口规范的[三类参数](https://linxisa.github.io/PTO-C/#OperandRoles--三类参数)。
+本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见[三类参数](../operand-roles.md#三类参数)。
 
 两个 `Attr` 重载的输出参数名为 `c`，两个 options 重载的输出参数名为 `d`。`d` / `dst` / 基础 `TMATMUL` 的 `c` 是输出，不读取旧结果。`TMATMUL_ACC` 的 `c` 是输入，AccType、M×N，与 `d` 不同 Tile 索引。
 
@@ -178,7 +178,7 @@ validM(i) = clamp(groupM - i * rowsPerPE, 0, rowsPerPE)
 | groupM | 每 PE 物理行块 | PE0 | PE1 | PE2 | PE3 |
 | --- | --- | --- | --- | --- | --- |
 | [20](#local-a-与-shared-b显式-groupm) | 16 | 16 | 4 | 0 | 0 |
-| [64](https://linxisa.github.io/PTO-C/#ProgrammingModel--四个-pe-共同完成一次矩阵乘) | 16 | 16 | 16 | 16 | 16 |
+| [64](../programming-model.md#四个-pe-共同完成一次矩阵乘) | 16 | 16 | 16 | 16 | 16 |
 | [70](#groupm-大于-64-的-m32-尾行) | 32 | 32 | 32 | 6 | 0 |
 
 显式 groupM 超出 1..128 会触发运行时 trap。不能将 groupM 当作每 PE 的 M。
@@ -192,7 +192,7 @@ validM(i) = clamp(groupM - i * rowsPerPE, 0, rowsPerPE)
 | 后缀 _BIAS | 零；乘积和完成后再加 Bias | Local CUBE_N8，逻辑 1×N，dtype 为累加类型 |
 | 名称含 _MX | 对 A/B 按 K 分组缩放后乘加 | 由各侧 dtype 决定 scale 是否存在 |
 
-[接口规范](https://linxisa.github.io/PTO-C/#TMATMUL_ACC--dtype-配对)写明：带 MX scale 的操作是独立 TMATMUL_MX_ACC 接口，不能给本函数随意追加 scale 参数。
+[TMATMUL_ACC dtype 配对](TMATMUL_ACC.md#类型布局与容量)写明：带 MX scale 的操作是独立 TMATMUL_MX_ACC 接口，不能给本函数随意追加 scale 参数。
 
 ## 示例
 
@@ -250,7 +250,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | DEQF16 / QS322BF16 | S32 → FP16/BF16 | 对 y 执行目标浮点编码 |
 | 其他 QF322 浮点模式 | FP32 → 对应浮点格式 | 对 y 执行目标浮点编码；FP8 的目标为 E4M3 |
 
-REQ/DEQ/SHIFT 和 QS322 类接受 S32 accumulator；QF322 类接受 FP32。U32 只支持 None。未列编码保留。输出分别为名称所示 S4/S8/S16/FP16/BF16/FP8/HiF8/FP32；FP8 模式的目标为 E4M3。处理顺序和特殊值见接口规范的[后处理计算](https://linxisa.github.io/PTO-C/#Options--后处理计算)。
+REQ/DEQ/SHIFT 和 QS322 类接受 S32 accumulator；QF322 类接受 FP32。U32 只支持 None。未列编码保留。输出分别为名称所示 S4/S8/S16/FP16/BF16/FP8/HiF8/FP32；FP8 模式的目标为 E4M3。处理顺序和特殊值见[后处理计算](../options.md#后处理计算)。
 
 ### 布局
 
@@ -452,7 +452,7 @@ void to_bf16(BF16 &dst, A &a, B &b) {
 }
 ```
 
-A/B 有效元素全部为 1 时，两种结果均为精确的 16；F32 容量 512 B，BF16 容量 256 B。`convert()` 的默认 Mode 为 None，保持 FP32 累加类型；`bf16()` 选择 BF16 目标编码。FP16 转换的完整调用见上面的 `fresh`，显式 `convert<F322F16>()` 见接口规范中的[两步累加](https://linxisa.github.io/PTO-C/#Options--cscaleraw_acc-与-acc_hint-的两步累加)。
+A/B 有效元素全部为 1 时，两种结果均为精确的 16；F32 容量 512 B，BF16 容量 256 B。`convert()` 的默认 Mode 为 None，保持 FP32 累加类型；`bf16()` 选择 BF16 目标编码。FP16 转换的完整调用见上面的 `fresh`，显式 `convert<F322F16>()` 见[两步累加](../options.md#cscaleraw_acc-与-acc_hint-的两步累加)。
 
 ### 标量与向量量化参数
 
@@ -524,4 +524,4 @@ void ordinary(D &dst, A &a, B &b) {
 
 两侧 primary 均按转置后的存储轴准备：A 有效 K×groupM=35×20，B 有效 K×N=35×8；运算仍为 20×35 乘 35×8。所有 Shared 输入已经发布；四 PE 协作，D 按本 PE 的 16/4/0/0 有效行构造，零行 PE 无结果可读。primary 全部为 1；`ordinary` 每个有效结果为 35。
 
-完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见接口规范的 [Options 组合示例](https://linxisa.github.io/PTO-C/#Options--完整组合示例)。
+完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见 [Options 组合示例](../options.md#完整组合示例)。

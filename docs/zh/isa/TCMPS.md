@@ -1,6 +1,6 @@
 # TCMPS
 
-对每个有效位置按 Mode 比较 src 与标量 s；Tile 重载产生 Predicate 输出，GPR 重载返回编码后的 uint64_t 掩码。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TCMPS)）。
+对每个有效位置按 Mode 比较 src 与标量 s；Tile 重载产生 Predicate 输出，GPR 重载返回编码后的 uint64_t 掩码。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -81,7 +81,7 @@ void example(P &dst, V &src) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 src 全为 1 时，各有效谓词为 true。
 
-`V` 是 M32 CUBE 布局的 [Tile](../README.md#公共概念)别名，`P` 是以 `V` 为 basis 的[谓词类型](https://linxisa.github.io/PTO-C/#Predicate--predicate-类型与分片)。
+`V` 是 M32 CUBE 布局的 [Tile](../README.md#公共概念)别名，`P` 是以 `V` 为 basis 的[谓词类型](../predicate.md)。
 
 ### U8 双 word 掩码与选择
 
@@ -120,7 +120,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 - 操作 dtype 与 backing 分别校验；通过 reinterpret_tile 选择跨类型解释时须等位宽且为非四位 carrier。M32 的 b64 backing 使用每逻辑列两个 CELL。
 - High=true 适用于 U8/S8/E4M3/E5M2；其他操作类型使用 High=false。操作类型由 src 的计算 dtype 决定。
-- 谓词载体使用 [PredicateTile](https://linxisa.github.io/PTO-C/#Predicate--predicate-类型与分片)，不以普通 U8 Tile 代替。
+- 谓词载体使用 [PredicateTile](../predicate.md)，不以普通 U8 Tile 代替。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 
 ## 约束
@@ -134,6 +134,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | `Mode`、`High` | 静态 Mode/类型/形状检查可拒绝部分错误 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-本接口同时遵守[比较与类型转换公共规则](https://linxisa.github.io/PTO-C/#CompareConvertRules--tcmps)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[比较与类型转换公共规则](../compare-convert-rules.md#tcmps)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

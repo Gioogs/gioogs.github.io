@@ -1,6 +1,6 @@
 # MGATHER
 
-对每个活动索引，将 `src.base + offset[r,c]` 处的元素读入 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#MGATHER)）。
+对每个活动索引，将 `src.base + offset[r,c]` 处的元素读入 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -116,6 +116,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 探测 | 本请求先探测全部活动地址并保存输入，再提交或发布结果；探测错误发生在本请求内存效果和结果发布之前 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-本接口同时遵守[IndexedMemory 公共规则](https://linxisa.github.io/PTO-C/#IndexedMemoryRules--mgather--mscatter)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[IndexedMemory 公共规则](../indexed-memory-rules.md#mgather--mscatter)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

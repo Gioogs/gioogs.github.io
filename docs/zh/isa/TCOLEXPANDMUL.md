@@ -1,6 +1,6 @@
 # TCOLEXPANDMUL
 
-计算 `dst[r,c] = x*v`；x=src0[r,c]，v=src1[0,c]。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TCOLEXPANDMUL)）。
+计算 `dst[r,c] = x*v`；x=src0[r,c]，v=src1[0,c]。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -75,7 +75,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | --- | --- |
 | FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64 | Local 源目标布局必须一致；RowMajor 及受支持的 CUBE_M 布局使用相应广播视图 |
 
-- [普通算术广播：同 dtype，支持 FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2、S/U8、16、32、64](https://linxisa.github.io/PTO-C/#BroadcastRules--合法组合与数值)。
+- [普通算术广播：同 dtype，支持 FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2、S/U8、16、32、64](../broadcast-rules.md#合法组合与数值)。
 - 不接受 Shared handle 代替 Local 数学输入。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 
@@ -89,6 +89,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 同名源/目标 | 普通同名源/目标按操作前快照计算 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-合法性、容量、分配和全部源快照先于结果发布；完整结果与状态一起发布，见[广播合法组合与数值](https://linxisa.github.io/PTO-C/#BroadcastRules--合法组合与数值)。默认 Null padding 未定义，其他 padding 按所选 dtype 填充。
+合法性、容量、分配和全部源快照先于结果发布；完整结果与状态一起发布，见[广播合法组合与数值](../broadcast-rules.md#合法组合与数值)。默认 Null padding 未定义，其他 padding 按所选 dtype 填充。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

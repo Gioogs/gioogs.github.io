@@ -1,6 +1,6 @@
 # TCMP
 
-对每个有效位置按 Mode 比较 src0 与 src1，将布尔结果写入 Predicate 输出。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TCMP)）。
+对每个有效位置按 Mode 比较 src0 与 src1，将布尔结果写入 Predicate 输出。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -12,7 +12,7 @@
 
 浮点 NaN 比较仅 NE 为 true；signaling NaN 记录 invalid，正负零比较相等。Mode 编码 EQ/NE/LT/GT/LE/GE 为 0..5，6/7 保留。输入快照先于谓词、padding 和状态的原子发布，默认 Null padding 未定义。
 
-两个数值源的计算几何须匹配；谓词输出与数值源匹配逻辑有效行列、布局和比较 basis。谓词自身的物理列数、容量及 packing 按 [Predicate 布局](https://linxisa.github.io/PTO-C/#Predicate--predicate-类型与分片)独立推导。
+两个数值源的计算几何须匹配；谓词输出与数值源匹配逻辑有效行列、布局和比较 basis。谓词自身的物理列数、容量及 packing 按 [Predicate 布局](../predicate.md)独立推导。
 
 ## C++ 接口
 
@@ -58,7 +58,7 @@ void example(P &dst, V &a, V &b) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 a 全为 1、b 全为 2 时，各有效谓词为 true。
 
-`V` 是 M32 CUBE 布局的 [Tile](../README.md#公共概念)别名，`P` 是以 `V` 为 basis 的[谓词类型](https://linxisa.github.io/PTO-C/#Predicate--predicate-类型与分片)。
+`V` 是 M32 CUBE 布局的 [Tile](../README.md#公共概念)别名，`P` 是以 `V` 为 basis 的[谓词类型](../predicate.md)。
 
 ## 类型、布局与容量
 
@@ -66,9 +66,9 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 输入元素类型 | 结果载体 |
 | --- | --- |
-| FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64 | [谓词 Tile](https://linxisa.github.io/PTO-C/#Predicate--predicate-类型与分片)，物理存储按 Predicate 布局 |
+| FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64 | [谓词 Tile](../predicate.md)，物理存储按 Predicate 布局 |
 
-- 谓词载体使用 [PredicateTile](https://linxisa.github.io/PTO-C/#Predicate--predicate-类型与分片)，不以普通 U8 Tile 代替。
+- 谓词载体使用 [PredicateTile](../predicate.md)，不以普通 U8 Tile 代替。
 - 数值源允许等位宽非 packed backing 重解释；比较的操作数值类型由源合同确定。packed 4-bit 不参与等位宽重解释规则。
 - 两个数值源的计算几何须匹配；谓词输出与数值源匹配逻辑有效行列、布局和比较 basis。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
@@ -83,6 +83,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | `Mode` | 静态 Mode 检查可拒绝部分错误 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-本接口同时遵守[比较与类型转换公共规则](https://linxisa.github.io/PTO-C/#CompareConvertRules--tcmp)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[比较与类型转换公共规则](../compare-convert-rules.md#tcmp)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

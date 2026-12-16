@@ -1,6 +1,6 @@
 # GMOV
 
-从当前 Core 的 peer_tid 所指定 PE 读取其 Local 源片段，复制到当前参与 PE 的目标；四个 PE 共同提供输入。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#GMOV)）。
+从当前 Core 的 peer_tid 所指定 PE 读取其 Local 源片段，复制到当前参与 PE 的目标；四个 PE 共同提供输入。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -68,7 +68,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 数值类型 | 布局 |
 | --- | --- |
-| 架构已分配的非 packed 及 packed 数值类型；FP64/S64/U64 使用 RowMajor 或 CUBE_M32 | [Local Vec，布局限 RowMajor、CUBE_M16/M32；N8、Shared 不属于本入口](https://linxisa.github.io/PTO-C/#TransportRules--gmov) |
+| 架构已分配的非 packed 及 packed 数值类型；FP64/S64/U64 使用 RowMajor 或 CUBE_M32 | [Local Vec，布局限 RowMajor、CUBE_M16/M32；N8、Shared 不属于本入口](../transport-rules.md#gmov) |
 
 - M32 每逻辑列采用两个 CELL；CUBE_M16 使用非 b64 backing。
 - D/S 的 dtype、物理/有效形状、布局、fractal 和容量完全相同。
@@ -84,6 +84,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | collective | 非零 mask 时所有四个 PE 须到达相同 collective 并使源就绪；PEMask 决定目标写入集合，源 rendezvous 仍覆盖四个 PE |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-本接口同时遵守[Transport 公共规则](https://linxisa.github.io/PTO-C/#TransportRules--gmov)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[Transport 公共规则](../transport-rules.md#gmov)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

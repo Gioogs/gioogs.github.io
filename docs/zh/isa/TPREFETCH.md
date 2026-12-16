@@ -1,6 +1,6 @@
 # TPREFETCH
 
-请求 GM 矩形预取，不产生 Tile，不代替加载或同步。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TPREFETCH)）。
+请求 GM 矩形预取，不产生 Tile，不代替加载或同步。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -63,7 +63,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 载体 | 约束 |
 | --- | --- |
-| `src` | [可读 RowMajor GlobalMemoryView，包括 global_tensor 的动态视图及 subview](https://linxisa.github.io/PTO-C/#TransportRules--tprefetch) |
+| `src` | [可读 RowMajor GlobalMemoryView，包括 global_tensor 的动态视图及 subview](../transport-rules.md#tprefetch) |
 | 数值 dtype | 已分配的非 packed 数值载体，含 64 位；packed4 不属于本路径 |
 
 - 物理列数须为非零二次幂且覆盖 valid_col，行距须覆盖所访问列。
@@ -80,6 +80,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 四 PE | 任一 PE 的地址或权限预检失败时，本次四 PE 预取不产生访问事件 |
 | 调用时机 | 不替代 TLOAD 或同步；不能把预取完成当作数据已装入 Tile |
 
-本接口同时遵守[Transport 公共规则](https://linxisa.github.io/PTO-C/#TransportRules--tprefetch)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[Transport 公共规则](../transport-rules.md#tprefetch)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

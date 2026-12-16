@@ -1,6 +1,6 @@
 # MSCATTER_POPC
 
-按每个活动索引对目标 U32 原子加一，不返回旧值。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#MSCATTER_POPC)）。
+按每个活动索引对目标 U32 原子加一，不返回旧值。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -109,6 +109,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 重复地址 | 会贡献多次 |
 | 探测 | ISA 在提交前探测所有 active lane 的地址/读写权限；探测错误发生在首个原子事件前 |
 
-本接口同时遵守[Atomics 公共规则](https://linxisa.github.io/PTO-C/#AtomicsRules--mscatter_popc)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[Atomics 公共规则](../atomics-rules.md#mscatter_popc)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

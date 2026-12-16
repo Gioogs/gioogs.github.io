@@ -1,6 +1,6 @@
 # TSTORE_ATOMIC_MAX
 
-按规则矩形 GM 地址逐元素原子更新：`new = max(old, src)`，无 Local 返回值。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TSTORE_ATOMIC_MAX)）。
+按规则矩形 GM 地址逐元素原子更新：`new = max(old, src)`，无 Local 返回值。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 

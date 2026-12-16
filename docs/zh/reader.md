@@ -1,6 +1,6 @@
 # TileReader
 
-Reader 从已完成 parent 借用只读片段；`read` 返回的片段描述可直接作为算子的 `Readable` 输入。本页定义新接口的调用合同（[接口规范](https://linxisa.github.io/PTO-C/#Reader)）。
+Reader 从已完成 parent 借用只读片段；`read` 返回的片段描述可直接作为算子的 `Readable` 输入。本页定义新接口的调用合同。
 
 ## 声明
 
@@ -54,7 +54,7 @@ void read_twice(Part &dst, Parent &src) {
 
 ## 单片容量
 
-偏移、Part 容量和有效行列的对应关系见接口规范的[片段调用示例](https://linxisa.github.io/PTO-C/#FragmentGeometry--读取一个片段)。
+偏移、Part 容量和有效行列的对应关系见[片段调用示例](fragment-geometry.md#读取一个片段)。
 
 ## 输入类型解释
 

@@ -50,7 +50,7 @@ RowMajor 物理形状按以下规则匹配容量：
 - FP32、FP16、BF16 及架构允许按行成对存储的 packed 类型具有非二次幂物理列数路径，完整行存储须装入容量。各操作页进一步规定可用的类型配对。
 - packed 类型按各行的存储单元分别取整。例如 17 个四位元素的一行占 9 B；32 行占 288 B，选择 512 B 容量。
 
-CUBE 的物理几何按布局独立推导。M16/M32 使用其 CELL 映射和容量确定物理行列；N8 使用对应矩阵角色的几何规则。参见 [布局规则](https://linxisa.github.io/PTO-C/#LayoutRules) 与 [矩阵规则](https://linxisa.github.io/PTO-C/#MatrixRules)。有效形状改变时，既有分配容量和物理映射保持不变。
+CUBE 的物理几何按布局独立推导。M16/M32 使用其 CELL 映射和容量确定物理行列；N8 使用对应矩阵角色的几何规则。参见 [布局规则](layout-rules.md) 与 [矩阵规则](matrix-rules.md)。有效形状改变时，既有分配容量和物理映射保持不变。
 
 ### Local 与 Shared 分配容量
 
@@ -73,14 +73,14 @@ CUBE 的物理几何按布局独立推导。M16/M32 使用其 CELL 映射和容�
 | 操作数角色 | Local、Shared、Predicate、矩阵输入和累加器采用该参数接受的类型 | 操作页的参数角色表 |
 | 操作组合 | dtype 配对、布局组合、源目标几何关系符合操作定义 | 操作页“约束与默认值” |
 | 调用维度 | 按操作选取默认来源；显式值满足计算区域及编码范围 | 本页“有效维度与输出元数据”及操作页 |
-| 输入内容 | 本次读取的元素已由 producer 定义，借用对象保持有效 | [Reader](reader.md)、[操作数角色](https://linxisa.github.io/PTO-C/#OperandRoles)及操作页 |
-| 分片范围 | CELL 偏移、Part 容量、布局边界及 Parent 覆盖符合要求 | [Reader/Writer 的片段位置与范围](https://linxisa.github.io/PTO-C/#FragmentGeometry--偏移范围与布局边界)、[Writer](writer.md) |
-| GM 访问 | 地址、跨度、步长、对齐和权限满足具体访问形式 | [索引访存](https://linxisa.github.io/PTO-C/#IndexedMemoryRules)、[原子操作](https://linxisa.github.io/PTO-C/#AtomicsRules) |
-| Shared 使用 | 参与 PE、generation 发布、就绪及同步条件成立 | [Shared 存储合同](https://linxisa.github.io/PTO-C/#StorageBoundaries)及操作页 |
+| 输入内容 | 本次读取的元素已由 producer 定义，借用对象保持有效 | [Reader](reader.md)、[操作数角色](operand-roles.md)及操作页 |
+| 分片范围 | CELL 偏移、Part 容量、布局边界及 Parent 覆盖符合要求 | [Reader/Writer 的片段位置与范围](fragment-geometry.md)、[Writer](writer.md) |
+| GM 访问 | 地址、跨度、步长、对齐和权限满足具体访问形式 | [索引访存](indexed-memory-rules.md)、[原子操作](atomics-rules.md) |
+| Shared 使用 | 参与 PE、generation 发布、就绪及同步条件成立 | [Shared 存储合同](storage-boundaries.md)及操作页 |
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同。具体操作的异常条件见相应操作页。
 
-Layout 与 SubLayout 共同描述存储。外层 ColMajor 与内层 RowMajor 可组合为 boxed 矩阵布局。查询操作支持情况时使用完整布局组合与操作数角色。行归约的普通 RowMajor 结果使用物理单列；M16/M32 的结果按对应 CUBE 规则存储，见 [归约规则](https://linxisa.github.io/PTO-C/#ReductionRules)。
+Layout 与 SubLayout 共同描述存储。外层 ColMajor 与内层 RowMajor 可组合为 boxed 矩阵布局。查询操作支持情况时使用完整布局组合与操作数角色。行归约的普通 RowMajor 结果使用物理单列；M16/M32 的结果按对应 CUBE 规则存储，见 [归约规则](reduction-rules.md)。
 
 容量和 RowMajor 形状依据：[B.IOT](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/docs/block/operands/B.IOT.md)、[B.IOS](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/docs/block/operands/B.IOS.md)、[物理行列规则](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/shape/rows-columns.asl)。
 
@@ -121,7 +121,7 @@ void exp_difference(FloatPart &dst, Bits &a, Bits &b) {
 
 输入所选片段的每个 U32 元素均已初始化为 FP32 的合法编码。若 a、b 对应元素均为 `0x40000000`（FP32 的 2），结果元素为 FP32 的 1。dst 为独立输出。
 
-相关：[Reader](reader.md)、[操作数角色](https://linxisa.github.io/PTO-C/#OperandRoles)、[TEXPDIF 类型配对](https://linxisa.github.io/PTO-C/#ElementwiseRules--texpdif差值的指数)。
+相关：[Reader](reader.md)、[操作数角色](operand-roles.md)、[TEXPDIF 类型配对](elementwise-rules.md#texpdif差值的指数)。
 
 ## 常用 CUBE 别名
 
@@ -197,7 +197,7 @@ using AShared = SharedTile<AShape>;
 using BShared = SharedTile<BShape>;
 ```
 
-A物理1024B、有效20×16，B物理256B、有效8×16；发布后参与groupM=20、K=16、N=8的协作矩阵计算。默认构造建立目标描述；payload由合法producer发布后消费。scale使用独立SharedTile并按[MX scale](https://linxisa.github.io/PTO-C/#MatrixRules--mx-scale)准备M/N×groups几何。此别名定义对应固定PTO-C `include/common/pto_tile.hpp`，新库保留其形状与角色含义。
+A物理1024B、有效20×16，B物理256B、有效8×16；发布后参与groupM=20、K=16、N=8的协作矩阵计算。默认构造建立目标描述；payload由合法producer发布后消费。scale使用独立SharedTile并按[MX scale](matrix-rules.md#mx-scale)准备M/N×groups几何。此别名定义对应固定PTO-C `include/common/pto_tile.hpp`，新库保留其形状与角色含义。
 
 ## 单位、padding 与掩码
 
@@ -210,15 +210,15 @@ A物理1024B、有效20×16，B物理256B、有效8×16；发布后参与groupM=
 | TGATHER/TSCATTER index | 行号，保留当前列 |
 | PEMask | PE 参与集合；具体合法集合按算子定义 |
 | MGATHER_MASK 的 mask | Numeric U8 或 CUBE PredicateCell 的逐元素 0/1 |
-| TCMP/TCMPS Tile 结果 | RowMajor：packed predicate；CUBE：PredicateCell。表示与分片见 [Predicate](https://linxisa.github.io/PTO-C/#Predicate) |
+| TCMP/TCMPS Tile 结果 | RowMajor：packed predicate；CUBE：PredicateCell。表示与分片见 [Predicate](predicate.md) |
 
-容量选择见[形状与容量](#形状与容量)，源和目标的转换约束见 [TCVT](https://linxisa.github.io/PTO-C/#TCVT--约束与默认值)。
+容量选择见[形状与容量](#形状与容量)，源和目标的转换约束见 [TCVT](isa/TCVT.md#约束)。
 
 TmaPadValue 的枚举为 Zero=0、Max=1、Min=2、Null=3。具体操作对 Null 和非有效区的 definedness 可以不同；索引 gather 及原子输出的 Null 写已定义零位模式，不应推广到所有普通 load。输入 padding 除非该操作明确允许，否则不可消费。
 
 ## Reader/Writer
 
-操作数角色与接口签名见 [Tile / Readable / Writable](https://linxisa.github.io/PTO-C/#OperandRoles)。普通 Tile、只读片段和只写片段不能由一个同类型 `is_tile_data_v` 声明混同表达。
+操作数角色与接口签名见 [Tile / Readable / Writable](operand-roles.md)。普通 Tile、只读片段和只写片段不能由一个同类型 `is_tile_data_v` 声明混同表达。
 
 完整签名、状态与迭代器见 [Reader](reader.md)/[Writer](writer.md) 参考。Reader/Writer 与普通 Tile 的可用角色由各算子定义；不提供旧 assemble range 或 `_ASS` 兼容接口。
 
@@ -244,7 +244,7 @@ TmaPadValue 的枚举为 Zero=0、Max=1、Min=2、Null=3。具体操作对 Null 
 
 `element_type_t<O>` 提取操作数 O 的计算元素类型，查询前移除 C++ 引用及顶层 cv 限定。普通 Tile 取其 DType；Reader 片段和 Writer 输出描述取 Part 的 DType，不取 Parent 的类型。该查询只决定标量参数类型，不意味着可以读取 Writer 的数据。
 
-Readable/Writable 约束解决角色合法性；算子仍须独立检查存储位置、布局、有效形状、容量和 dtype 配对。各页保留的 `is_tile_data_v` / `is_local_tile_v` 表示完整 Local Tile 类型约束，`is_shared_tile_v` 表示 SharedTile 类型约束，二者本身均不包含分片描述。`is_local_or_shared_left/right` 进一步限定矩阵左/右输入角色；几何条件见 [矩阵规则](https://linxisa.github.io/PTO-C/#MatrixRules)。
+Readable/Writable 约束解决角色合法性；算子仍须独立检查存储位置、布局、有效形状、容量和 dtype 配对。各页保留的 `is_tile_data_v` / `is_local_tile_v` 表示完整 Local Tile 类型约束，`is_shared_tile_v` 表示 SharedTile 类型约束，二者本身均不包含分片描述。`is_local_or_shared_left/right` 进一步限定矩阵左/右输入角色；几何条件见 [矩阵规则](matrix-rules.md)。
 
 ## 有效维度与输出元数据
 
@@ -284,13 +284,13 @@ auto window = input.subview(16, 32, 32, 32); // 保留 160 元素行距
 // TLOAD(tile, window); TSTORE(output, tile);
 ```
 
-谓词的公开类型、basis 和分片协议见 [PredicateTile](https://linxisa.github.io/PTO-C/#Predicate)。Shared 与矩阵是否接收分片见 [操作边界](https://linxisa.github.io/PTO-C/#StorageBoundaries)。
+谓词的公开类型、basis 和分片协议见 [PredicateTile](predicate.md)。Shared 与矩阵是否接收分片见 [操作边界](storage-boundaries.md)。
 
 TEXPANDS 没有输入，零有效维度参数取已提供的目标/Part 有效形状；动态目标必须先给出有效形状。带 UserPhysicalCol 的操作对物理列覆写单独校验，不能用改变物理列隐式修改输入数据排列。
 
 ## Shared 操作数协议
 
-SharedReadable 接受已发布 SharedTile 或其 Reader 描述；SharedWritable 接受完整 SharedTile 目标或其 Writer 输出描述。二者与 Local 数值 Readable/Writable 分开，禁止未完成 generation 出现在输入上。计算类型查询按 Part 进行，PE 参与、行距和发布条件见 [Shared 存储合同](https://linxisa.github.io/PTO-C/#StorageBoundaries)。
+SharedReadable 接受已发布 SharedTile 或其 Reader 描述；SharedWritable 接受完整 SharedTile 目标或其 Writer 输出描述。二者与 Local 数值 Readable/Writable 分开，禁止未完成 generation 出现在输入上。计算类型查询按 Part 进行，PE 参与、行距和发布条件见 [Shared 存储合同](storage-boundaries.md)。
 
 `SharedAssemblyOutput` 仅接受 Shared Writer 的阶段输出描述，是 SharedWritable 的子集，不接受完整 SharedTile 或 Writer 对象。[TIMG2COL](isa/TIMG2COL.md) 用它约束固定四 PE 协作发布；具体阶段与偏移限制由该操作定义。
 
