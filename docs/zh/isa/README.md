@@ -2,7 +2,7 @@
 
 本目录是 PTO-C TileOP 接口的操作参考，每个操作一页。各页内容以 [PTO-C TileOP 接口规范](https://linxisa.github.io/PTO-C/)为准。
 
-目前收录 42 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
+目前收录 53 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
 
 ## 逐元素
 
@@ -50,6 +50,17 @@
 
 ## 轴归约
 
+- [TCOLARGMAX](TCOLARGMAX.md) - 沿行归约，输出每列最大值的最小行索引（1×C，U32）。
+- [TCOLARGMIN](TCOLARGMIN.md) - 沿行归约，输出每列最小值的最小行索引（1×C，U32）。
+- [TCOLMAX](TCOLMAX.md) - 沿行归约，输出每列的最大值（1×C）。
+- [TCOLMIN](TCOLMIN.md) - 沿行归约，输出每列的最小值（1×C）。
+- [TCOLPROD](TCOLPROD.md) - 沿行归约，输出每列的乘积（1×C）。
+- [TCOLSUM](TCOLSUM.md) - 沿行归约，输出每列的和（1×C）。
+- [TROWARGMAX](TROWARGMAX.md) - 沿列归约，输出每行最大值的最小列索引（R×1，U32）。
+- [TROWARGMIN](TROWARGMIN.md) - 沿列归约，输出每行最小值的最小列索引（R×1，U32）。
+- [TROWMAX](TROWMAX.md) - 沿列归约，输出每行的最大值（R×1）。
+- [TROWMIN](TROWMIN.md) - 沿列归约，输出每行的最小值（R×1）。
+- [TROWPROD](TROWPROD.md) - 沿列归约，输出每行的乘积（R×1）。
 - [TROWSUM](TROWSUM.md) - 将输入 Tile 的每一行沿列方向求和，产生每行一个结果。
 
 ## 内存（GM <-> Tile）
