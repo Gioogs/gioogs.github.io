@@ -49,6 +49,10 @@
 │   │       └── ...
 │   └── figures/                 # 操作页使用的示意图
 ├── _config.yml                  # GitHub Pages 站点配置
+├── _layouts/
+│   └── default.html             # 全站布局：左侧目录树 + 右侧正文
+├── _includes/
+│   └── sidebar.html             # 左侧目录树（5 入口 + 公共参考 20 页 + 13 分类 131 算子）
 └── README.md                    # 项目总览（本页）
 ```
 
@@ -60,3 +64,5 @@
 
 - 三个入口页（根 `README.md`、`docs/zh/README.md`、`docs/zh/isa/README.md`）通过 `_config.yml` 的 permalink 使用目录地址（`/`、`/docs/zh/`、`/docs/zh/isa/`）。
 - 其余每个 Markdown 页面以空 front matter（一行 `---`、再一行 `---`）开头。没有 front matter 的文件会被 Jekyll 当作静态文件原样输出，不生成网页。
+
+全站共用 `_layouts/default.html` 渲染：左侧目录树（上游站点的侧栏形态），右侧为页面正文；当前页在树中高亮，展开的分类跨页记忆。目录树本体在 `_includes/sidebar.html`，新增页面后把链接加进对应分组即可。
