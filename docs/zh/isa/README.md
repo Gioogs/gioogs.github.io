@@ -2,7 +2,7 @@
 
 本目录是 PTO-C TileOP 接口的操作参考，每个操作一页。各页内容以 [PTO-C TileOP 接口规范](https://linxisa.github.io/PTO-C/)为准。
 
-目前收录 91 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
+目前收录 110 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
 
 ## 逐元素
 
@@ -118,6 +118,28 @@
 - [MGATHER_MASK](MGATHER_MASK.md) - 带 mask 的索引 GM 读取；mask=0 位置按 Pad 填充，支持 U8 与 CUBE 谓词掩码。
 - [MSCATTER](MSCATTER.md) - 按字节位移索引写 GM：src[r,c] 写入 base+offset[r,c]；含 IndexedByteRange 范围重载。
 - [MSCATTER_MASK](MSCATTER_MASK.md) - 带 mask 的索引 GM 写入；mask=0 位置保留内存原值，支持 U8 与 CUBE 谓词掩码。
+
+## GM 原子更新与归约
+
+- [MGATHER_ADD](MGATHER_ADD.md) - 原子加：new = old + value，old 输出更新前的 GM 值；支持浮点与整数。
+- [MGATHER_AND](MGATHER_AND.md) - 原子按位与：new = old & value，old 输出更新前的 GM 值。
+- [MGATHER_CAS](MGATHER_CAS.md) - 原子比较交换：old == expected 时写入 replacement，observedOld 返回旧值。
+- [MGATHER_DEC](MGATHER_DEC.md) - 原子回绕递减：new = (old == 0 || old > limit) ? limit : old-1。
+- [MGATHER_EXCH](MGATHER_EXCH.md) - 原子交换：new = value，old 输出更新前的 GM 值。
+- [MGATHER_INC](MGATHER_INC.md) - 原子回绕递增：new = old >= limit ? 0 : old+1。
+- [MGATHER_MAX](MGATHER_MAX.md) - 原子取最大：new = max(old,value)，old 输出更新前的 GM 值。
+- [MGATHER_MIN](MGATHER_MIN.md) - 原子取最小：new = min(old,value)，old 输出更新前的 GM 值。
+- [MGATHER_OR](MGATHER_OR.md) - 原子按位或：new = old | value，old 输出更新前的 GM 值。
+- [MGATHER_XOR](MGATHER_XOR.md) - 原子按位异或：new = old ^ value，old 输出更新前的 GM 值。
+- [MSCATTER_ADD](MSCATTER_ADD.md) - 原子加：new = old + value，仅更新 GM，无旧值输出。
+- [MSCATTER_AND](MSCATTER_AND.md) - 原子按位与：new = old & value，仅更新 GM。
+- [MSCATTER_DEC](MSCATTER_DEC.md) - 原子回绕递减：new = (old == 0 || old > limit) ? limit : old-1，仅更新 GM。
+- [MSCATTER_INC](MSCATTER_INC.md) - 原子回绕递增：new = old >= limit ? 0 : old+1，仅更新 GM。
+- [MSCATTER_MAX](MSCATTER_MAX.md) - 原子取最大：new = max(old,value)，仅更新 GM。
+- [MSCATTER_MIN](MSCATTER_MIN.md) - 原子取最小：new = min(old,value)，仅更新 GM。
+- [MSCATTER_OR](MSCATTER_OR.md) - 原子按位或：new = old | value，仅更新 GM。
+- [MSCATTER_POPC](MSCATTER_POPC.md) - 每个 lane 对目标 U32 原子加一（populate count），重复地址贡献多次。
+- [MSCATTER_XOR](MSCATTER_XOR.md) - 原子按位异或：new = old ^ value，仅更新 GM。
 
 ## 内存（GM <-> Tile）
 
