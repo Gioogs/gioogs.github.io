@@ -59,3 +59,7 @@ void read_twice(Part &dst, Parent &src) {
 ## 输入类型解释
 
 对选出的 Local 数值片段调用 [reinterpret_tile](types.md#reinterpret_tile)，可保留 backing 几何与借用关系并选择消费操作的元素解释类型。完整声明、约束和示例见[公共类型与单位](types.md#reinterpret_tile)。
+
+## 支持的操作
+
+在[操作索引](README.md#操作索引)选择操作，检查参数角色中的 Reader 片段一列。
