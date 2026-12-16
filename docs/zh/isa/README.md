@@ -2,7 +2,7 @@
 
 本目录是 PTO-C TileOP 接口的操作参考，每个操作一页。各页内容以 [PTO-C TileOP 接口规范](https://linxisa.github.io/PTO-C/)为准。
 
-目前收录 53 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
+目前收录 69 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
 
 ## 逐元素
 
@@ -62,6 +62,25 @@
 - [TROWMIN](TROWMIN.md) - 沿列归约，输出每行的最小值（R×1）。
 - [TROWPROD](TROWPROD.md) - 沿列归约，输出每行的乘积（R×1）。
 - [TROWSUM](TROWSUM.md) - 将输入 Tile 的每一行沿列方向求和，产生每行一个结果。
+
+## 广播
+
+- [TCOLEXPAND](TCOLEXPAND.md) - 将广播源第 0 行的列值沿行方向展开到目标（dst[r,c]=src[0,c]）。
+- [TCOLEXPANDADD](TCOLEXPANDADD.md) - 逐元素加列广播值：dst[r,c] = x+v，v=src1[0,c]。
+- [TCOLEXPANDDIV](TCOLEXPANDDIV.md) - 逐元素除以列广播值：dst[r,c] = x/v，v=src1[0,c]。
+- [TCOLEXPANDEXPDIF](TCOLEXPANDEXPDIF.md) - 计算 exp(x−v)，v 为列广播值；支持 FP16/BF16→FP32 混合精度。
+- [TCOLEXPANDMAX](TCOLEXPANDMAX.md) - 逐元素取与列广播值的较大值：dst[r,c] = max(x,v)。
+- [TCOLEXPANDMIN](TCOLEXPANDMIN.md) - 逐元素取与列广播值的较小值：dst[r,c] = min(x,v)。
+- [TCOLEXPANDMUL](TCOLEXPANDMUL.md) - 逐元素乘列广播值：dst[r,c] = x×v，v=src1[0,c]。
+- [TCOLEXPANDSUB](TCOLEXPANDSUB.md) - 逐元素减列广播值：dst[r,c] = x−v，v=src1[0,c]。
+- [TROWEXPAND](TROWEXPAND.md) - 将每行的广播值沿列方向展开到目标（dst[r,c]=src[r,slot]）。
+- [TROWEXPANDADD](TROWEXPANDADD.md) - 逐元素加行广播值：dst[r,c] = x+v，v=src1[r,slot]。
+- [TROWEXPANDDIV](TROWEXPANDDIV.md) - 逐元素除以行广播值：dst[r,c] = x/v，v=src1[r,slot]。
+- [TROWEXPANDEXPDIF](TROWEXPANDEXPDIF.md) - 计算 exp(x−v)，v 为行广播值；支持 FP16/BF16→FP32 混合精度。
+- [TROWEXPANDMAX](TROWEXPANDMAX.md) - 逐元素取与行广播值的较大值：dst[r,c] = max(x,v)。
+- [TROWEXPANDMIN](TROWEXPANDMIN.md) - 逐元素取与行广播值的较小值：dst[r,c] = min(x,v)。
+- [TROWEXPANDMUL](TROWEXPANDMUL.md) - 逐元素乘行广播值：dst[r,c] = x×v，v=src1[r,slot]。
+- [TROWEXPANDSUB](TROWEXPANDSUB.md) - 逐元素减行广播值：dst[r,c] = x−v，v=src1[r,slot]。
 
 ## 内存（GM <-> Tile）
 
