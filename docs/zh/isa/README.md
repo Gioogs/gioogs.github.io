@@ -2,7 +2,7 @@
 
 本目录是 PTO-C TileOP 接口的操作参考，每个操作一页。各页内容以 [PTO-C TileOP 接口规范](https://linxisa.github.io/PTO-C/)为准。
 
-目前收录 28 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
+目前收录 42 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
 
 ## 逐元素
 
@@ -30,6 +30,23 @@
 - [TSQRT](TSQRT.md) - 逐元素计算平方根，写入目标 Tile。
 - [TSUB](TSUB.md) - 将两个 Local Tile 的对应有效元素相减，写入目标 Tile。
 - [TXOR](TXOR.md) - 对有效区域逐元素按位异或；另有 PredicateCell 专用重载。
+
+## 标量
+
+- [TADDS](TADDS.md) - 逐元素加标量，写入目标 Tile。
+- [TANDS](TANDS.md) - 逐元素与标量按位与，写入目标 Tile。
+- [TDIVS](TDIVS.md) - 逐元素除以标量，写入目标 Tile。
+- [TEXPANDS](TEXPANDS.md) - 将目标有效区域每个元素设为标量 s（标量填充）。
+- [TMAXS](TMAXS.md) - 逐元素取与标量的较大值，写入目标 Tile。
+- [TMINS](TMINS.md) - 逐元素取与标量的较小值，写入目标 Tile。
+- [TMULS](TMULS.md) - 逐元素乘标量，写入目标 Tile。
+- [TORS](TORS.md) - 逐元素与标量按位或，写入目标 Tile。
+- [TREMS](TREMS.md) - 逐元素计算除以标量的余数，写入目标 Tile。
+- [TSELS](TSELS.md) - 按谓词逐元素选择 src_true 或标量 false_scalar。
+- [TSHLS](TSHLS.md) - 逐元素左移标量位，实际移位量取标量的无符号低 log2(W) 位。
+- [TSHRS](TSHRS.md) - 逐元素右移标量位；有符号补符号位，无符号补零。
+- [TSUBS](TSUBS.md) - 逐元素减标量，写入目标 Tile。
+- [TXORS](TXORS.md) - 逐元素与标量按位异或，写入目标 Tile。
 
 ## 轴归约
 
