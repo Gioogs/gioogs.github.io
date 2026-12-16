@@ -1,3 +1,5 @@
+---
+---
 # TCI
 
 生成序列 `dst[r,c] = s+c（descending=0）或 s-c（descending=1）`，不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

@@ -1,3 +1,5 @@
+---
+---
 # MSCATTER_POPC
 
 按每个活动索引对目标 U32 原子加一，不返回旧值。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

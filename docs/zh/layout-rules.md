@@ -1,3 +1,5 @@
+---
+---
 # CUBE 字节与 word 重排：公共规则
 
 **算子声明：** [TGPR2T](isa/TGPR2T.md)、[TPACK](isa/TPACK.md)、[TPERMUTE](isa/TPERMUTE.md)、[TSHUF](isa/TSHUF.md)、[TUNPACK](isa/TUNPACK.md)。

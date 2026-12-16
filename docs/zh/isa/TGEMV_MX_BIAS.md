@@ -1,3 +1,5 @@
+---
+---
 # TGEMV_MX_BIAS
 
 以零为初值累加按组缩放后的乘积，在 K 累加完成后加上按列广播的 bias，再执行 options 选定的后处理。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

@@ -1,3 +1,5 @@
+---
+---
 # TROWEXPAND
 
 计算 `dst[r,c] = v`；v=src[r,slot]。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

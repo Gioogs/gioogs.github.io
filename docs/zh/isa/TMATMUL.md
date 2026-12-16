@@ -1,3 +1,5 @@
+---
+---
 # TMATMUL
 
 以零为初值，加上乘积之和，再执行 options 选定的后处理。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

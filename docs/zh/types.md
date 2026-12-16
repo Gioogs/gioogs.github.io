@@ -1,3 +1,5 @@
+---
+---
 # 公共类型与单位
 
 公开入口 `<common/pto_tileop.hpp>`，命名空间 `pto`。Tile 是编译器管理的 Tile 值及几何描述。本手册不为 `tile[i]`、取 payload 地址或跨普通函数 ABI 传递硬件句柄定义语义。

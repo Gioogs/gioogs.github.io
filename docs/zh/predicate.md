@@ -1,3 +1,5 @@
+---
+---
 # Predicate 类型与分片
 
 比较的 Tile 结果使用独立 Predicate 类型，不用普通 U8 Tile 的类型伪装谓词。GPR 结果仍为 uint64_t，不属于此类型。

@@ -1,3 +1,5 @@
+---
+---
 # TROWARGMIN
 
 沿列归约 src[r,0..C−1]，输出有效形状为 R×1；dst[r,0] 保存最小值的索引。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

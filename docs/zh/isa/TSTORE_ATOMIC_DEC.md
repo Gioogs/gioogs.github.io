@@ -1,3 +1,5 @@
+---
+---
 # TSTORE_ATOMIC_DEC
 
 按规则矩形 GM 地址逐元素原子更新：`new = (old == 0 || old > src) ? src : old - 1`，无 Local 返回值。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

@@ -1,3 +1,5 @@
+---
+---
 # TMATMUL_ACC
 
 计算显式累加输入 C 与 A×B 之和，经所选后处理产生独立输出 D。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

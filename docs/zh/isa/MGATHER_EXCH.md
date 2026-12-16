@@ -1,3 +1,5 @@
+---
+---
 # MGATHER_EXCH
 
 对 `base + index[r,c]` 处的 GM 元素执行原子更新：`new = value`。old 输出更新前的 GM 值。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

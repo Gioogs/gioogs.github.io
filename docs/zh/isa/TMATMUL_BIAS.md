@@ -1,3 +1,5 @@
+---
+---
 # TMATMUL_BIAS
 
 先从零累加乘积，再按列加上 bias，最后执行 options 选定的后处理。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

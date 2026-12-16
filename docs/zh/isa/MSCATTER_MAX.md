@@ -1,3 +1,5 @@
+---
+---
 # MSCATTER_MAX
 
 对 `base + index[r,c]` 处的 GM 元素执行原子更新：`new = max(old,value)`。不产生 Local 旧值输出。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

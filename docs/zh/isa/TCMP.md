@@ -1,3 +1,5 @@
+---
+---
 # TCMP
 
 对每个有效位置按 Mode 比较 src0 与 src1，将布尔结果写入 Predicate 输出。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

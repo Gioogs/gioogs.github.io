@@ -1,3 +1,5 @@
+---
+---
 # TSCATTER
 
 先将目标物理存储初始化为全零位，再执行 `dst[off[r,c],c] = src[r,c]`；不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

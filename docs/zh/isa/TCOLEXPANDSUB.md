@@ -1,3 +1,5 @@
+---
+---
 # TCOLEXPANDSUB
 
 计算 `dst[r,c] = x-v`；x=src0[r,c]，v=src1[0,c]。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

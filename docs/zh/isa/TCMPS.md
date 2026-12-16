@@ -1,3 +1,5 @@
+---
+---
 # TCMPS
 
 对每个有效位置按 Mode 比较 src 与标量 s；Tile 重载产生 Predicate 输出，GPR 重载返回编码后的 uint64_t 掩码。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

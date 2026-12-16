@@ -1,3 +1,5 @@
+---
+---
 # 序列、三角矩阵与 Local 索引重排：公共规则
 
 **算子声明：** [TCI](isa/TCI.md)、[TCI_2D](isa/TCI_2D.md)、[TCI_COL](isa/TCI_COL.md)、[TCI_ROW](isa/TCI_ROW.md)、[TGATHER](isa/TGATHER.md)、[TSCATTER](isa/TSCATTER.md)、[TTRI](isa/TTRI.md)。

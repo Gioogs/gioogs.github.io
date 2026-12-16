@@ -1,3 +1,5 @@
+---
+---
 # 逐元素算术、逻辑与数学函数：公共规则
 
 **算子声明：** [TABS](isa/TABS.md)、[TAND](isa/TAND.md)、[TDIV](isa/TDIV.md)、[TEXP](isa/TEXP.md)、[TEXPDIF](isa/TEXPDIF.md)、[TFMA](isa/TFMA.md)、[TLOG](isa/TLOG.md)、[TMAX](isa/TMAX.md)、[TMIN](isa/TMIN.md)、[TMUL](isa/TMUL.md)、[TNEG](isa/TNEG.md)、[TNOT](isa/TNOT.md)、[TOR](isa/TOR.md)、[TRECIP](isa/TRECIP.md)、[TRELU](isa/TRELU.md)、[TREM](isa/TREM.md)、[TRSQRT](isa/TRSQRT.md)、[TSHL](isa/TSHL.md)、[TSHR](isa/TSHR.md)、[TSQRT](isa/TSQRT.md)、[TSUB](isa/TSUB.md)、[TXOR](isa/TXOR.md)。

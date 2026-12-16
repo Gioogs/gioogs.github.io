@@ -1,3 +1,5 @@
+---
+---
 # TSEL
 
 按谓词 Tile 或 GPR 位掩码逐元素选择：`dst[r,c] = mask[r,c] ? when_true[r,c] : when_false[r,c]`。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

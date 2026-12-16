@@ -1,3 +1,5 @@
+---
+---
 # TSTORE
 
 把已定义 Local 或已发布 [Shared](../README.md#公共概念) 源的有效矩形写入 [GM](../README.md#公共概念)；CUBE 源按逻辑元素转换为 GM ND 排列。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

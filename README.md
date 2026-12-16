@@ -55,3 +55,8 @@
 ## 文档站点
 
 本仓库同时是 GitHub Pages 站点的源。`main` 分支上的 Markdown 由 GitHub Pages 自动构建并发布到 <https://gioogs.github.io/>，不需要本地构建。
+
+两个约定保证页面正常渲染：
+
+- 三个入口页（根 `README.md`、`docs/zh/README.md`、`docs/zh/isa/README.md`）通过 `_config.yml` 的 permalink 使用目录地址（`/`、`/docs/zh/`、`/docs/zh/isa/`）。
+- 其余每个 Markdown 页面以空 front matter（一行 `---`、再一行 `---`）开头。没有 front matter 的文件会被 Jekyll 当作静态文件原样输出，不生成网页。

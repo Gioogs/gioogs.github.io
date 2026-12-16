@@ -1,3 +1,5 @@
+---
+---
 # TSELS
 
 计算 `dst[r,c] = predicate[r,c] ? src_true[r,c] : false_scalar`，不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

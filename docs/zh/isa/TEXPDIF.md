@@ -1,3 +1,5 @@
+---
+---
 # TEXPDIF
 
 逐元素计算 `dst[r,c] = exp(src0[r,c]-src1[r,c])`，不读取旧 `dst`。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
