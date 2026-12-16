@@ -2,7 +2,7 @@
 
 本目录是 PTO-C TileOP 接口的操作参考，每个操作一页。各页内容以 [PTO-C TileOP 接口规范](https://linxisa.github.io/PTO-C/)为准。
 
-目前收录 110 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
+目前收录 121 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
 
 ## 逐元素
 
@@ -149,3 +149,17 @@
 ## 矩阵乘
 
 - [TMATMUL](TMATMUL.md) - 以零为初值，加上乘积之和，再执行 options 选定的后处理。
+- [TMATMUL_ACC](TMATMUL_ACC.md) - 计算显式累加输入 C 与 A×B 之和，经所选后处理产生独立输出 D。
+- [TMATMUL_BIAS](TMATMUL_BIAS.md) - 先从零累加乘积，再按列加上 bias，最后执行 options 选定的后处理。
+- [TMATMUL_MX](TMATMUL_MX.md) - 以零为初值，加上按组缩放后的乘积之和，再执行 options 选定的后处理。
+- [TMATMUL_MX_ACC](TMATMUL_MX_ACC.md) - 以C为初值，加上按组缩放后的乘积之和，再执行 options 选定的后处理。
+- [TMATMUL_MX_BIAS](TMATMUL_MX_BIAS.md) - 以零为初值累加按组缩放后的乘积，在 K 累加完成后加上按列广播的 bias，再执行 options 选定的后处理。
+
+## 矩阵-向量（GEMV）
+
+- [TGEMV](TGEMV.md) - 以零为初值，加上乘积之和，再执行 options 选定的后处理；数学为 vec[1,K]×mtx[K,N]，仅 Local。
+- [TGEMV_ACC](TGEMV_ACC.md) - 以C为初值，加上乘积之和，再执行 options 选定的后处理。
+- [TGEMV_BIAS](TGEMV_BIAS.md) - 先从零累加乘积，再按列加上 bias，最后执行 options 选定的后处理。
+- [TGEMV_MX](TGEMV_MX.md) - 以零为初值，加上按组缩放后的乘积之和，再执行 options 选定的后处理。
+- [TGEMV_MX_ACC](TGEMV_MX_ACC.md) - 以C为初值，加上按组缩放后的乘积之和，再执行 options 选定的后处理。
+- [TGEMV_MX_BIAS](TGEMV_MX_BIAS.md) - 以零为初值累加按组缩放后的乘积，在 K 累加完成后加上按列广播的 bias，再执行 options 选定的后处理。
