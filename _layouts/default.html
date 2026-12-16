@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% seo %}
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <style>
+      body { margin: 0; }
+      .pto-layout { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); align-items: start; }
+      .pto-sidebar { position: sticky; top: 0; height: 100vh; height: 100dvh; z-index: 2; background: #f3f7fb; border-right: 1px solid #d9e4ee; font: 16px/1.6 system-ui, "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; color: #142741; }
+      .pto-directory > summary { padding: .85rem 1rem; border-bottom: 1px solid #d9e4ee; cursor: pointer; font-weight: 700; }
+      .pto-brand { margin-left: .4rem; }
+      .pto-version { margin-left: .45rem; font: .78rem ui-monospace, monospace; color: #425a73; }
+      .pto-scroll { max-height: calc(100vh - 3.6rem); max-height: calc(100dvh - 3.6rem); overflow-y: auto; overscroll-behavior: contain; padding: .85rem .85rem 1.5rem; }
+      #navigation ul { list-style: none; padding: 0; margin: .45rem 0; }
+      #navigation a { display: block; padding: .23rem .6rem; border-radius: .35rem; text-decoration: none; line-height: 1.5; overflow-wrap: anywhere; color: #154b93; }
+      #navigation a:hover, #navigation a[aria-current] { background: #deeafa; }
+      #navigation a[aria-current] { font-weight: 700; }
+      #navigation a:focus-visible { outline: 2px solid #154b93; outline-offset: -1px; }
+      #navigation details.category { margin-top: .22rem; }
+      #navigation details.category > summary { cursor: pointer; padding: .23rem .35rem; color: #425a73; font-size: .88rem; font-weight: 600; }
+      #navigation details.category a { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
+      #navigation details.category ul { border-left: 1px solid #d9e4ee; margin-left: .85rem; }
+      main.pto-main { width: 100%; min-width: 0; }
+      @media (max-width: 54rem) {
+        .pto-layout { display: block; }
+        .pto-sidebar { height: auto; border-right: 0; }
+        .pto-scroll { max-height: 55vh; border-bottom: 1px solid #d9e4ee; }
+      }
+      @media print {
+        .pto-sidebar { display: none; }
+        .pto-layout { display: block; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="pto-layout">
+      <aside class="pto-sidebar">
+        <details class="pto-directory" open>
+          <summary><span class="pto-brand">TileOP 接口索引</span><span class="pto-version">独立维护版</span></summary>
+          <div class="pto-scroll">
+            <nav id="navigation" aria-label="操作索引">
+              {% include sidebar.html %}
+            </nav>
+          </div>
+        </details>
+      </aside>
+      <main class="pto-main" id="content">
+        <div class="container-lg px-3 my-5 markdown-body">
+          {{ content }}
+        </div>
+      </main>
+    </div>
+    <script>
+      (function () {
+        var nav = document.getElementById('navigation');
+        if (!nav) return;
+        var KEY = 'pto-sidebar-state';
+        function norm(p) {
+          return p.replace(/\/(?:index|README)\.html?$/i, '/');
+        }
+        function load() {
+          try {
+            return JSON.parse(sessionStorage.getItem(KEY)) || {};
+          } catch (e) {
+            return {};
+          }
+        }
+        var here = norm(location.pathname);
+        var current = null;
+        var links = nav.querySelectorAll('a');
+        for (var i = 0; i < links.length; i++) {
+          var a = links[i];
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#') continue;
+          if (norm(new URL(href, location.href).pathname) === here) {
+            a.setAttribute('aria-current', 'page');
+            current = a;
+          }
+        }
+        var state = load();
+        var groups = nav.querySelectorAll('details.category');
+        for (var j = 0; j < groups.length; j++) {
+          (function (d) {
+            var id = d.getAttribute('data-cat');
+            if (id !== null && (id in state)) d.open = state[id];
+            d.addEventListener('toggle', function () {
+              var s = load();
+              s[id] = d.open;
+              try { sessionStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+            });
+          })(groups[j]);
+        }
+        if (current) {
+          var own = current.closest('details.category');
+          if (own) {
+            own.open = true;
+            current.scrollIntoView({ block: 'nearest' });
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

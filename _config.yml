@@ -5,8 +5,13 @@ markdown: kramdown
 kramdown:
   input: GFM
   auto_ids: true
-# 三个入口页（根 README 与两个文档索引页）在站点上使用目录地址
+# 三个入口页（根 README 与两个文档索引页）在站点上使用目录地址；
+# 所有页面统一走 _layouts/default.html（左侧目录树布局）
 defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
   - scope:
       path: README.md
     values:
