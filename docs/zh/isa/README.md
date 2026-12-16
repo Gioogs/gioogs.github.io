@@ -2,7 +2,7 @@
 
 本目录是 PTO-C TileOP 接口的操作参考，每个操作一页。各页内容以 [PTO-C TileOP 接口规范](https://linxisa.github.io/PTO-C/)为准。
 
-目前收录 121 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
+目前收录 123 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
 
 ## 逐元素
 
@@ -145,6 +145,11 @@
 
 - [TLOAD](TLOAD.md) - 将 GM 数据加载到 Local 或 Shared Tile；目标为 Local CUBE 时同时完成 ND→CELL 布局转换。
 - [TSTORE](TSTORE.md) - 把已定义 Local 或已发布 Shared 源的有效矩形写入 GM；CUBE 源按逻辑元素转换为 GM ND 排列。
+
+## 地址与块操作
+
+- [TLEA](TLEA.md) - 将元素索引转换为 64 位字节位移，不访问 GM。
+- [TIMG2COL](TIMG2COL.md) - 从 GM feature-map 提取卷积窗口，输出 Local CUBE 或 Shared ND。
 
 ## 矩阵乘
 

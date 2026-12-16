@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="320" viewBox="0 0 620 320">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <style>
+      .tile { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
+      .dtile { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
+      .grid { stroke:#4a6fa5; stroke-width:0.7; fill:none; }
+      .dgrid { stroke:#4a7c50; stroke-width:0.7; fill:none; }
+      .lbl { font:14px sans-serif; fill:#222; }
+      .num { font:13px sans-serif; fill:#333; }
+      .opbox { font:bold 16px sans-serif; fill:#fff; }
+      .opsub { font:11px sans-serif; fill:#fff; }
+      .dim { font:12px sans-serif; fill:#777; }
+    </style>
+  </defs>
+
+  <text x="110" y="60" text-anchor="middle" class="lbl">src · 索引（S32）</text>
+  <rect class="tile" x="60" y="72" width="100" height="120"/>
+  <path class="grid" d="M 60 112 H 160 M 60 152 H 160"/>
+  <g class="num" text-anchor="middle">
+    <text x="110" y="99">-1</text>
+    <text x="110" y="139">0</text>
+    <text x="110" y="179">3</text>
+  </g>
+
+  <line x1="164" y1="132" x2="244" y2="132" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="250" y="100" width="130" height="64" rx="8" fill="#2563eb"/>
+  <text x="315" y="128" text-anchor="middle" class="opbox">TLEA</text>
+  <text x="315" y="148" text-anchor="middle" class="opsub">×(element_bits/8)</text>
+  <text x="315" y="184" text-anchor="middle" class="dim">示例 element_bits=16（×2）</text>
+  <line x1="384" y1="132" x2="444" y2="132" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="500" y="60" text-anchor="middle" class="lbl">dst · 字节位移（S64）</text>
+  <rect class="dtile" x="450" y="72" width="100" height="120"/>
+  <path class="dgrid" d="M 450 112 H 550 M 450 152 H 550"/>
+  <g class="num" text-anchor="middle">
+    <text x="500" y="99">-2</text>
+    <text x="500" y="139">0</text>
+    <text x="500" y="179">6</text>
+  </g>
+
+  <text x="30" y="232" class="dim">element_bits 必须为 8、16、32、64，不接受 0 或 packed 4-bit</text>
+  <text x="30" y="256" class="dim">S32/S64 源 → S64 目标（符号扩展）；U32/U64 源 → U64 目标（零扩展）</text>
+  <text x="30" y="280" class="dim">结果取缩放乘积的低 64 位，不饱和、不产生溢出 fault；不访问 GM</text>
+</svg>
