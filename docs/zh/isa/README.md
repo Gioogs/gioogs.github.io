@@ -2,7 +2,7 @@
 
 本目录是 PTO-C TileOP 接口的操作参考，每个操作一页。各页内容以 [PTO-C TileOP 接口规范](https://linxisa.github.io/PTO-C/)为准。
 
-目前收录 72 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
+目前收录 79 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
 
 ## 逐元素
 
@@ -87,6 +87,16 @@
 - [TCMP](TCMP.md) - 按 Mode 逐元素比较两个数值源，布尔结果写入 Predicate 输出。
 - [TCMPS](TCMPS.md) - 按 Mode 逐元素比较数值源与标量；谓词 Tile 输出或返回 uint64_t GPR 掩码。
 - [TCVT](TCVT.md) - 按 RMode 将元素数值转换为目标 dtype；含 E8M0/E6M2/RCPE6M2 与 packed 格式配对。
+
+## 序列、三角与 Local 索引重排
+
+- [TCI](TCI.md) - 生成一维序列 dst[r,c] = s+c 或 s-c（Local RowMajor，ValidRow=1）。
+- [TCI_2D](TCI_2D.md) - 生成二维序列 dst[r,c] = s+r*row_step+c*col_step（CUBE_M16/M32，步长 -1/0/1）。
+- [TCI_COL](TCI_COL.md) - 生成按列递增序列 dst[r,c] = s+c（等价于步长 (0,1)）。
+- [TCI_ROW](TCI_ROW.md) - 生成按行递增序列 dst[r,c] = s+r（等价于步长 (1,0)）。
+- [TGATHER](TGATHER.md) - 按行索引重排：dst[r,c] = src[off[r,c],c]，off 为 Local 逻辑行号。
+- [TSCATTER](TSCATTER.md) - 按行索引散布：目标先写全零位，再 dst[off[r,c],c] = src[r,c]。
+- [TTRI](TTRI.md) - 生成下三角矩阵 dst[r,c] = (c <= r ? 1 : 0)，对角线偏移 0。
 
 ## 内存（GM <-> Tile）
 
