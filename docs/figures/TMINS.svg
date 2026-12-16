@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="320" viewBox="0 0 620 320">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <style>
+      .tile { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
+      .dtile { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
+      .stile { fill:#fff3d6; stroke:#b8860b; stroke-width:1; }
+      .ptile { fill:#f3e0f5; stroke:#8a4a9a; stroke-width:1; }
+      .grid { stroke:#4a6fa5; stroke-width:0.7; fill:none; }
+      .dgrid { stroke:#4a7c50; stroke-width:0.7; fill:none; }
+      .lbl { font:14px sans-serif; fill:#222; }
+      .num { font:13px sans-serif; fill:#333; }
+      .opbox { font:bold 16px sans-serif; fill:#fff; }
+    </style>
+  </defs>
+  <text x="110" y="40" text-anchor="middle" class="lbl">src（R×C）</text>
+  <rect class="tile" x="60" y="52" width="100" height="100"/>
+  <path class="grid" d="M 110 52 V 152 M 60 102 H 160"/>
+  <g class="num" text-anchor="middle">
+    <text x="85" y="81">6</text><text x="135" y="81">7</text><text x="85" y="131">2</text><text x="135" y="131">3</text>
+  </g>
+
+  <text x="110" y="188" text-anchor="middle" class="lbl">标量 s</text>
+  <rect class="stile" x="60" y="196" width="100" height="40" rx="8"/>
+  <text x="110" y="221" text-anchor="middle" class="num">4</text>
+
+  <line x1="163" y1="102" x2="296" y2="158" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="163" y1="216" x2="296" y2="182" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="302" y="143" width="108" height="54" rx="8" fill="#2563eb"/>
+  <text x="356" y="176" text-anchor="middle" class="opbox">TMINS</text>
+  <line x1="414" y1="170" x2="454" y2="170" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="510" y="108" text-anchor="middle" class="lbl">dst = min(src, s)</text>
+  <rect class="dtile" x="460" y="120" width="100" height="100"/>
+  <path class="dgrid" d="M 510 120 V 220 M 460 170 H 560"/>
+  <g class="num" text-anchor="middle">
+    <text x="485" y="149">4</text><text x="535" y="149">4</text><text x="485" y="199">2</text><text x="535" y="199">3</text>
+  </g>
+</svg>
