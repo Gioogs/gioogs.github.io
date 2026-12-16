@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="450" viewBox="0 0 780 450">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <style>
+      .a { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
+      .b { fill:#fde8e8; stroke:#b05a5a; stroke-width:1; }
+      .c { fill:#fff3d6; stroke:#b08a2e; stroke-width:1; }
+      .s { fill:#efe6f7; stroke:#7c5aa0; stroke-width:1; }
+      .d { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
+      .lbl { font:14px sans-serif; fill:#222; }
+      .dim { font:12px sans-serif; fill:#777; }
+      .mid { font:13px sans-serif; fill:#444; }
+      .num { font:bold 20px sans-serif; fill:#2f6f2f; }
+      .op { font:bold 15px sans-serif; fill:#fff; }
+      .opsub { font:11px sans-serif; fill:#fff; }
+      .tag { font:bold 12px sans-serif; }
+      .stag { font:11px sans-serif; fill:#5b3d80; }
+      .stagB { font:10px sans-serif; fill:#3d5a80; }
+      .x22 { font:22px sans-serif; fill:#222; }
+      .x18 { font:18px sans-serif; fill:#222; }
+      .x16 { font:16px sans-serif; fill:#222; }
+    </style>
+  </defs>
+
+  <text x="105" y="42" text-anchor="middle" class="lbl">A · Left（M×K）</text>
+  <rect x="30" y="54" width="150" height="96" class="a"/>
+  <path d="M 30 54 V 150 M 67.5 54 V 150 M 105 54 V 150 M 142.5 54 V 150" stroke="#4a6fa5" stroke-width="0.6" fill="none"/>
+  <path d="M 30 86 H 180 M 30 118 H 180" stroke="#4a6fa5" stroke-width="0.6" fill="none"/>
+  <text x="105" y="110" text-anchor="middle" class="mid">全 1</text>
+  <text x="212" y="108" text-anchor="middle" class="x22">×</text>
+  <text x="315" y="42" text-anchor="middle" class="lbl">B · Right（K×N）</text>
+  <rect x="240" y="54" width="150" height="96" class="b"/>
+  <path d="M 240 54 V 150 M 277.5 54 V 150 M 315 54 V 150 M 352.5 54 V 150" stroke="#b05a5a" stroke-width="0.6" fill="none"/>
+  <path d="M 240 86 H 390 M 240 118 H 390" stroke="#b05a5a" stroke-width="0.6" fill="none"/>
+  <text x="315" y="110" text-anchor="middle" class="mid">全 1</text>
+  <line x1="396" y1="102" x2="428" y2="102" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="436" y="76" width="120" height="48" rx="8" fill="#7c3aed"/>
+  <text x="496" y="97" text-anchor="middle" class="op">CUBE 引擎</text>
+  <text x="496" y="115" text-anchor="middle" class="opsub">MX 解码缩放</text>
+  <line x1="564" y1="102" x2="596" y2="102" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="670" y="42" text-anchor="middle" class="lbl">D · 本 PE 输出（M×N）</text>
+  <rect x="602" y="54" width="136" height="96" class="d"/>
+  <path d="M 602 54 V 150 M 636 54 V 150 M 670 54 V 150 M 704 54 V 150" stroke="#4a7c50" stroke-width="0.6" fill="none"/>
+  <path d="M 602 86 H 738 M 602 118 H 738" stroke="#4a7c50" stroke-width="0.6" fill="none"/>
+  <text x="670" y="110" text-anchor="middle" class="num">46</text>
+  <text x="30" y="196" class="dim">有效 M=16、N=8；有效 K=35（物理 K=64）</text>
+  <rect x="30" y="158" width="150" height="22" class="s"/>
+  <text x="105" y="173" text-anchor="middle" class="stag">SA：组0 ×1 · 组1 ×2</text>
+  <rect x="240" y="158" width="150" height="22" class="s"/>
+  <text x="315" y="173" text-anchor="middle" class="stag">SB：组0 ×1 · 组1 ×2</text>
+  <rect x="441" y="168" width="110" height="34" class="c"/>
+  <text x="496" y="190" text-anchor="middle" class="mid">bias = 2（按列）</text>
+  <line x1="496" y1="166" x2="496" y2="130" stroke="#555" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="514" y="153" text-anchor="middle" class="x16">+</text>
+  <text x="30" y="216" class="lbl">K 分组 scale 与数值</text>
+  <rect x="30" y="248" width="170" height="20" class="a"/>
+  <rect x="200" y="248" width="16" height="20" class="a"/>
+  <rect x="216" y="248" width="154" height="20" fill="#f0f0f0" stroke="#bbb" stroke-dasharray="4 3"/>
+  <text x="115" y="262" text-anchor="middle" class="stagB">组0 k=0..31</text>
+  <text x="30" y="284" class="dim">组0：k=0..31，scale ×1（0x7f）</text>
+  <text x="30" y="302" class="dim">组1：k=32..34，scale ×2（0x80）；物理 K=64，padding 不参与</text>
+  <text x="30" y="326" class="mid">scale0 / 1 / 2 / 3 → 35 / 38 / 38 / 44</text>
+  <text x="30" y="348" class="mid">加 bias=2 → 37 / 40 / 40 / 46</text>
+  <text x="30" y="370" class="dim">E8M0 每 32 个 K 元素一组；两侧独立 G=ceil(K/32)</text>
+  <text x="545" y="216" class="lbl">四 PE 协作</text>
+  <text x="545" y="240" class="dim">D 的行在四个 PE 间分配</text>
+  <rect x="545" y="252" width="150" height="128" class="d"/>
+  <path d="M 545 284 H 695 M 545 316 H 695 M 545 348 H 695" stroke="#4a7c50" stroke-width="1.2" fill="none"/>
+  <text x="620" y="273" text-anchor="middle" fill="#2f6f2f" class="tag">PE0</text>
+  <text x="620" y="305" text-anchor="middle" fill="#2f6f2f" class="tag">PE1</text>
+  <text x="620" y="337" text-anchor="middle" fill="#2f6f2f" class="tag">PE2</text>
+  <text x="620" y="369" text-anchor="middle" fill="#2f6f2f" class="tag">PE3</text>
+  <text x="620" y="402" text-anchor="middle" class="dim">groupM = 四个 PE 合计的行数</text>
+  <text x="620" y="420" text-anchor="middle" class="dim">每个 PE 产出连续的一段行</text>
+</svg>
