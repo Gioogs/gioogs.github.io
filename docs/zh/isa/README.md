@@ -2,7 +2,7 @@
 
 本目录是 PTO-C TileOP 接口的操作参考，每个操作一页。各页内容以 [PTO-C TileOP 接口规范](https://linxisa.github.io/PTO-C/)为准。
 
-目前收录 87 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
+目前收录 91 个操作页，按类别列出。各页用到的公共概念在[文档导航](../README.md#公共概念)中定义。
 
 ## 逐元素
 
@@ -111,6 +111,13 @@
 - [GMOV](GMOV.md) - 从 peer_tid 所指定 PE 的 Local 源片段复制到当前参与 PE 的目标（四 PE collective）。
 - [TMOV](TMOV.md) - 复制源 payload 及 definedness 到新目标；Local↔Shared 方向执行 CUBE↔ND 转换与发布。
 - [TPREFETCH](TPREFETCH.md) - 为四个 PE 请求 GM 矩形预取，无 Tile 输出，不替代 TLOAD 或同步。
+
+## 索引 GM 读写
+
+- [MGATHER](MGATHER.md) - 按字节位移索引读 GM：dst[r,c] = src[base+offset[r,c]]；含 IndexedByteRange 范围重载。
+- [MGATHER_MASK](MGATHER_MASK.md) - 带 mask 的索引 GM 读取；mask=0 位置按 Pad 填充，支持 U8 与 CUBE 谓词掩码。
+- [MSCATTER](MSCATTER.md) - 按字节位移索引写 GM：src[r,c] 写入 base+offset[r,c]；含 IndexedByteRange 范围重载。
+- [MSCATTER_MASK](MSCATTER_MASK.md) - 带 mask 的索引 GM 写入；mask=0 位置保留内存原值，支持 U8 与 CUBE 谓词掩码。
 
 ## 内存（GM <-> Tile）
 
