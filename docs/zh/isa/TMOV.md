@@ -1,6 +1,6 @@
 # TMOV
 
-复制源 payload 及 definedness 到新目标；Local 与 Shared 方向按对应重载执行布局转换及发布。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TMOV)）。
+复制源 payload 及 definedness 到新目标；Local 与 Shared 方向按对应重载执行布局转换及发布。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -110,6 +110,28 @@ src已发布、512B、有效16×8且全为3，PE0得到相同逻辑元素的独�
 
 `ND` 是[Local Tile](../README.md#公共概念)类型，`Cube` 是 [M16 CUBE Tile](../README.md#公共概念)别名。
 
+### 四PE各提交一次的 Shared single
+
+```cpp
+#include <common/pto_tileop.hpp>
+using namespace pto;
+namespace shared_single {
+using Shape = Tile<Location::Vec, uint64_t, 4, 16,
+                   BLayout::RowMajor, 4, 8>;
+using Part = Tile<Location::Vec, uint64_t, 1, 16,
+                  BLayout::RowMajor, 1, 8>;
+SharedTile<Shape> publish(Shape &local, size_t pe) {
+  TileWriter<SharedTile<Shape>> writer;
+  TMOV<15>(writer.single<Part>(pe), local);
+  return writer.finish();
+}
+}
+```
+
+四PE在同一调用位置执行，pe分别为0..3，同一次协作输出须映射到同一个Sx与生产身份。各Local源容量512B、有效4×8，元素`(r,c)`初始化为`0x1000 + pe*0x100 + r*16 + c`。本次只复制每个源第一物理行的128B范围，目标offset分别为0/1/2/3 CELL；发布后Shared有效4×8，第r行第c列为`0x1000 + r*0x100 + c`，列8..15保留未定义padding。
+
+每个请求编码INIT_LAST；实际PE提交owner将首个到达请求建立为generation，其余请求加入同一generation，收齐参与者及覆盖后发布。先到请求停留在各自STOP处等待，随后消费完成token。提交身份与发布规则见 [Shared Writer](../storage-boundaries.md#shared-writer)。
+
 ### Local CUBE→Shared ND
 
 ```cpp
@@ -131,7 +153,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 方向 | 载体与容量 | 布局 |
 | --- | --- | --- |
-| Local→Local | location、dtype、物理形状、有效形状、布局和容量一致 | [unboxed RowMajor、CUBE_M16/M32](https://linxisa.github.io/PTO-C/#TransportRules--tmov)；本 Local→Local 重载不接受 N8、ColumnMajor、boxed |
+| Local→Local | location、dtype、物理形状、有效形状、布局和容量一致 | [unboxed RowMajor、CUBE_M16/M32](../transport-rules.md#tmov)；本 Local→Local 重载不接受 N8、ColumnMajor、boxed |
 | CUBE→ND | 整块输出：源容量等于 Shared parent；Writer 输出：源容量等于 Part 容量 | 目标列距等于源精确物理列数 |
 | ND→CUBE | 完整源物理行数为 16/32，源容量等于目标 | 默认 15；每个参与 PE 获得独立完整 Local 结果 |
 
@@ -150,6 +172,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | CUBE→ND 放置 | 源物理列数必须等于由源容量和 dtype 推导的精确列数；插入范围须完全落在 parent 内 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-本接口同时遵守[Transport 公共规则](https://linxisa.github.io/PTO-C/#TransportRules--tmov)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[Transport 公共规则](../transport-rules.md#tmov)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

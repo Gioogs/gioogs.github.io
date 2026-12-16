@@ -1,6 +1,6 @@
 # TSEL
 
-按谓词 Tile 或 GPR 位掩码逐元素选择：`dst[r,c] = mask[r,c] ? when_true[r,c] : when_false[r,c]`。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TSEL)）。
+按谓词 Tile 或 GPR 位掩码逐元素选择：`dst[r,c] = mask[r,c] ? when_true[r,c] : when_false[r,c]`。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -84,7 +84,7 @@ void choose(V &dst, V &left, V &right) {
 
 输入已定义时，每个输出位置选择较小输入的原始位（NaN 由比较规则决定）。
 
-`V` 是 M32 CUBE 布局的 [Tile](../README.md#公共概念)别名，`P` 是以 `V` 为 basis 的[谓词类型](https://linxisa.github.io/PTO-C/#Predicate--predicate-类型与分片)；`TCMP` 按 `CmpMode::LT` 生成比较谓词，见[接口规范](https://linxisa.github.io/PTO-C/#TCMP)。
+`V` 是 M32 CUBE 布局的 [Tile](../README.md#公共概念)别名，`P` 是以 `V` 为 basis 的[谓词类型](../predicate.md)；`TCMP` 按 `CmpMode::LT` 生成比较谓词，见 [TCMP](TCMP.md)。
 
 ### 单 word 与双 word GPR 重载
 
@@ -140,6 +140,6 @@ GPR 掩码的最大有效行列：
 | 同名或重复的源 | 普通 Tile 允许目标与任一数值源 alias，观察写入前的源值 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-输入合法性、definedness、维度、容量和分配检查在发布前完成。[静态非法调用应诊断，动态非法绑定按架构 fault 处理](https://linxisa.github.io/PTO-C/#ElementwiseRules--readerwriter-与别名)。
+输入合法性、definedness、维度、容量和分配检查在发布前完成。[静态非法调用应诊断，动态非法绑定按架构 fault 处理](../elementwise-rules.md#readerwriter-与别名)。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

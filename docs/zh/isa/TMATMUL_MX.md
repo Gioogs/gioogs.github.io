@@ -1,6 +1,6 @@
 # TMATMUL_MX
 
-以零为初值，加上按组缩放后的乘积之和，再执行 options 选定的后处理。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TMATMUL_MX)）。
+以零为初值，加上按组缩放后的乘积之和，再执行 options 选定的后处理。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -10,11 +10,11 @@
 
 TMATMUL 计算 A[M,K]×B[K,N]。对于逻辑形状为 M×K 的 A 和 K×N 的 B，输出为 M×N，每个输出元素沿 K 维累加乘积。以零为初值，加上按组缩放后的乘积之和，再执行 options 选定的后处理。有效输出为当前 PE 的 M×N。
 
-基础操作从零开始。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。MX 先解码每侧的 scale 并缩放对应逻辑输入，再执行 FP32 融合乘加。E8M0 的 0xff 使对应乘积项及累加结果成为 canonical NaN。HiF4 使用 U32 scale 和 64 元素分组条款。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../README.md#公共概念) 不属于数学结果。浮点异常值、渐进下溢和编码规则见接口规范的[数值参考](https://linxisa.github.io/PTO-C/#Numerics--数值舍入与编码参考)。
+基础操作从零开始。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。MX 先解码每侧的 scale 并缩放对应逻辑输入，再执行 FP32 融合乘加。E8M0 的 0xff 使对应乘积项及累加结果成为 canonical NaN。HiF4 使用 U32 scale 和 64 元素分组条款。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../README.md#公共概念) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
 
 ## C++ 接口
 
-声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。无 options 重载使用 Attr；需额外后处理操作数时选择 options 重载。带 groupM 重载用于 Local-A/Shared-B 的核级行分配。MX 的 scale 参数按输入 dtype 选择，见接口规范的 [MX scale](https://linxisa.github.io/PTO-C/#MatrixRules--mx-scale)。
+声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。无 options 重载使用 Attr；需额外后处理操作数时选择 options 重载。带 groupM 重载用于 Local-A/Shared-B 的核级行分配。MX 的 scale 参数按输入 dtype 选择，见 [MX scale](../matrix-rules.md#mx-scale)。
 
 ```cpp
 template <FixpAttr Attr = FixpAttr{}, typename tile_shape_c,
@@ -151,11 +151,11 @@ void TMATMUL_MX(D &d, A &a, B &b, SB &sb, size_t groupM);
 
 表中“必填”适用于包含该参数的重载；按选中重载的参数列表提供实参。
 
-完整参数形式的输出名为 `c`，便利重载的输出名为 `d`。`c`/`d` 是输出，不读取旧结果，dtype 由 options 决定。Attr 完整参数形式要求两个 scale 均存在（ScaleMask=3）。Options 完整参数形式中，ScaleMask 的 bit0 对应 A/vec，bit1 对应 B/mtx；置位的槽传完整 scale Tile，清零的槽传 `NoOperand`。便利重载省略缺失的 scale 参数。实际 scale 的 Local/Shared 存储与对应 primary 一致。具体类型、形状和掩码组合见接口规范的 [MX 重载约束](https://linxisa.github.io/PTO-C/#MatrixRules--mx-重载约束)。
+完整参数形式的输出名为 `c`，便利重载的输出名为 `d`。`c`/`d` 是输出，不读取旧结果，dtype 由 options 决定。Attr 完整参数形式要求两个 scale 均存在（ScaleMask=3）。Options 完整参数形式中，ScaleMask 的 bit0 对应 A/vec，bit1 对应 B/mtx；置位的槽传完整 scale Tile，清零的槽传 `NoOperand`。便利重载省略缺失的 scale 参数。实际 scale 的 Local/Shared 存储与对应 primary 一致。具体类型、形状和掩码组合见 [MX 重载约束](../matrix-rules.md#mx-重载约束)。
 
-无 scale、仅 A scale、仅 B scale 的便利重载分别选择 ScaleMask=0、1、2；带 groupM 的便利重载使用相同选择规则。省略的 scale 不占用实参位置。groupM 的单位、Local-A/Shared-B 条件及每 PE 行数分配见接口规范的[矩阵公共规则](https://linxisa.github.io/PTO-C/#MatrixRules)。这些便利重载属于新库接口设计。
+无 scale、仅 A scale、仅 B scale 的便利重载分别选择 ScaleMask=0、1、2；带 groupM 的便利重载使用相同选择规则。省略的 scale 不占用实参位置。groupM 的单位、Local-A/Shared-B 条件及每 PE 行数分配见[矩阵公共规则](../matrix-rules.md)。这些便利重载属于新库接口设计。
 
-本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见接口规范的[三类参数](https://linxisa.github.io/PTO-C/#OperandRoles--三类参数)。K 分片使用已完成 C 输入与独立 D 输出形成累加链，对应 [TMATMUL_MX_ACC](TMATMUL_MX_ACC.md)；raw_acc 结果为完整可读 Tile。groupM 指定核级行分配，options 提供后处理及累加控制。布局、dtype 配对、协作行分配与累加链见接口规范的[矩阵公共规则](https://linxisa.github.io/PTO-C/#MatrixRules)，后处理字段见接口规范的 [Options](https://linxisa.github.io/PTO-C/#Options)。
+本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见[三类参数](../operand-roles.md#三类参数)。K 分片使用已完成 C 输入与独立 D 输出形成累加链，对应 [TMATMUL_MX_ACC](TMATMUL_MX_ACC.md)；raw_acc 结果为完整可读 Tile。groupM 指定核级行分配，options 提供后处理及累加控制。布局、dtype 配对、协作行分配与累加链见[矩阵公共规则](../matrix-rules.md)，后处理字段见 [Options](../options.md)。
 
 A/B 可以取同一行内的不同类型，不能跨行混合。
 
@@ -223,7 +223,7 @@ void explicit_slots2(D &dst, A16 &a, B8 &b, SB &sb) {
 | `scale2` | 2 | 32 + 3 × 2 = 38 |
 | `scale3` | 3 | 32 + 3 × 4 = 44 |
 
-`explicit_slots0/1/2` 使用同一组输入，结果分别与 `scale0/1/2` 相同；完整 Options 重载显式提供 `NoOperand` 占位。结果按接口规范的[矩阵数值规则](https://linxisa.github.io/PTO-C/#MatrixRules--数值规则)计算。
+`explicit_slots0/1/2` 使用同一组输入，结果分别与 `scale0/1/2` 相同；完整 Options 重载显式提供 `NoOperand` 占位。结果按[矩阵数值规则](../matrix-rules.md#数值规则)计算。
 
 | 声明序号 | 本节调用函数 |
 | --- | --- |
@@ -302,7 +302,7 @@ Shared B 按 N×K 存储，有效8×35、物理8×64；所有 primary 的有效�
 | `scale2` | 2 | 32 + 3 × 2 = 38 |
 | `scale3` | 3 | 32 + 3 × 4 = 44 |
 
-`explicit_slots0/1/2` 使用同一组输入，结果分别与 `scale0/1/2` 相同；完整 Options 重载显式提供 `NoOperand` 占位。结果按接口规范的[矩阵数值规则](https://linxisa.github.io/PTO-C/#MatrixRules--数值规则)计算。
+`explicit_slots0/1/2` 使用同一组输入，结果分别与 `scale0/1/2` 相同；完整 Options 重载显式提供 `NoOperand` 占位。结果按[矩阵数值规则](../matrix-rules.md#数值规则)计算。
 
 | 声明序号 | 本节调用函数 |
 | --- | --- |
@@ -379,7 +379,7 @@ Shared B 按 N×K 存储，有效8×35、物理8×64；Shared A 有效20×35、�
 | `scale2` | 2 | 32 + 3 × 2 = 38 |
 | `scale3` | 3 | 32 + 3 × 4 = 44 |
 
-`explicit_slots0/1/2` 使用同一组输入，结果分别与 `scale0/1/2` 相同；完整 Options 重载显式提供 `NoOperand` 占位。结果按接口规范的[矩阵数值规则](https://linxisa.github.io/PTO-C/#MatrixRules--数值规则)计算。
+`explicit_slots0/1/2` 使用同一组输入，结果分别与 `scale0/1/2` 相同；完整 Options 重载显式提供 `NoOperand` 占位。结果按[矩阵数值规则](../matrix-rules.md#数值规则)计算。
 
 | 声明序号 | 本节调用函数 |
 | --- | --- |
@@ -396,7 +396,7 @@ Shared B 按 N×K 存储，有效8×35、物理8×64；Shared A 有效20×35、�
 
 ### 后处理与辅助输出
 
-完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见接口规范的[Options 组合示例](https://linxisa.github.io/PTO-C/#Options--完整组合示例)。M32 的协作尾行和其他 scale 格式见接口规范的[矩阵边界示例](https://linxisa.github.io/PTO-C/#MatrixRules--更多形状与格式示例)。
+完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见[Options 组合示例](../options.md#完整组合示例)。M32 的协作尾行和其他 scale 格式见[矩阵边界示例](../matrix-rules.md#更多形状与格式示例)。
 
 ## 类型、布局与容量
 
@@ -417,7 +417,7 @@ A/B 有效 K 必须相同。Local M16 最多 16 行，M32 最多 32 行；N/K �
 - MX 的 FP16/BF16 路径不带 scale；E4M3/E5M2/E2M1X2/E1M2X2 需要 E8M0 scale，每 32 个 K 元素一组。Matrix-MX 的 HiF4X2 需要 U32 scale，每 64 个 K 元素一组；HiF4X2 不因此加入普通 Matrix 或 GEMV 类型集合。两侧独立计算 G=ceil(K/group_size)，尾组合法。
 - 需要 Local scale 时，该 scale 的 M/N 主维度须不超过 32；Shared scale 按其普通 Shared 容量和形状校验。
 - scale 的 Local/Shared 存储必须与对应 primary 相同。Shared scale 不随 TransA/TransB 转置，转置只影响 primary。B scale 的语义索引是 [g,n]，物理索引是 [n,g]。E8M0 一个 CELL 为 32×4，U32 为 32×1；先重复 K-group，再重复行/N 块。
-- 普通矩阵的浮点输入产生 FP32 累加；有符号输入产生 S32，无符号输入产生 U32。完整 dtype 配对见接口规范的 [TMATMUL_ACC dtype 配对](https://linxisa.github.io/PTO-C/#TMATMUL_ACC--dtype-配对)。
+- 普通矩阵的浮点输入产生 FP32 累加；有符号输入产生 S32，无符号输入产生 U32。完整 dtype 配对见 [TMATMUL_ACC dtype 配对](TMATMUL_ACC.md#类型布局与容量)。
 - A/B 可以取同一行内的不同类型，不能跨行混合；S8×U8 不合法。
 - packed 低精度类型不能按 C++ 的 `sizeof` 推导逻辑元素数。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB；Shared 单对象 128 B～256 KiB。
@@ -427,7 +427,7 @@ A/B 有效 K 必须相同。Local M16 最多 16 行，M32 最多 32 行；N/K �
 | 约束的对象 | 条件 |
 | --- | --- |
 | `a`、`b` 的数值类 | 可以取同一行内的不同类型，不能跨行混合 |
-| `a`、`b` 的元素类型 | 本接口的矩阵输入类型限于接口规范的 [TMATMUL_ACC dtype 配对](https://linxisa.github.io/PTO-C/#TMATMUL_ACC--dtype-配对)集合与 MX 类型域 |
+| `a`、`b` 的元素类型 | 本接口的矩阵输入类型限于 [TMATMUL_ACC dtype 配对](TMATMUL_ACC.md#类型布局与容量)集合与 MX 类型域 |
 | `a`、`b` 的有效 K | 必须相同 |
 | `a`、`b` 的内容 | 所有数学输入先初始化 |
 | MX 查询 | `mx_scale_mask_v<Left, Right>` 是编译期类型查询：两侧 primary 属于 MX 类型域时，按是否需要 scale 返回 bit0=Left、bit1=Right 的 0..3；任一侧类型不在 MX 域时返回 -1。Shared 类型查询其 payload dtype |
@@ -446,6 +446,6 @@ A/B 有效 K 必须相同。Local M16 最多 16 行，M32 最多 32 行；N/K �
 | 必须拒绝的调用 | K 不匹配、非法角色/存储组合、dtype 类冲突、缺失 scale、scale 形状错误、后处理与输出 dtype 不匹配 |
 | 检查方式 | 编译期可判定的 dtype 类、K、布局和 options 冲突由模板检查拒绝；运行时有效维度按本次计算合同校验。运行时地址/Shared 发布错误不统一表现为 C++ 异常 |
 
-本接口同时遵守[Matrix 公共规则](https://linxisa.github.io/PTO-C/#MatrixRules)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[Matrix 公共规则](../matrix-rules.md)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

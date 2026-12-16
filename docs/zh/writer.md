@@ -1,6 +1,6 @@
 # TileWriter
 
-Writer 的方法只产生输出描述，计算消费描述时才执行对应组装阶段，`finish` 交出完成的 parent。本页定义新接口的调用合同（[接口规范](https://linxisa.github.io/PTO-C/#Writer)）。
+Writer 的方法只产生输出描述，计算消费描述时才执行对应组装阶段，`finish` 交出完成的 parent。本页定义新接口的调用合同。
 
 ## 声明
 
@@ -53,13 +53,13 @@ first/middle/last/single 构造阶段描述，由消费描述的 TileOP 透传�
 
 Shared finish 交出指向同一 Sx 的 SharedTile 句柄，不需要读取另一个 PE 保存的 INIT 结果，也不要求当前 PE 的对象执行过 last。它不发指令、不补 LAST、不等待或完成同步，也不证明 generation 已发布。句柄的 payload 只能按 Shared 发布、就绪和消费规则读取，不能借 finish 绕过未完成 generation 的输入限制。阶段执行与消费者的顺序仍须满足底层合同。
 
-具体协作方式见接口规范的[Shared 存储合同](https://linxisa.github.io/PTO-C/#StorageBoundaries--shared-writer)与 [TIMG2COL](isa/TIMG2COL.md)。下述迭代器是同一调用者完整消费一个输出序列的便利接口，不自动分派跨 PE 阶段。
+具体协作方式见[Shared 存储合同](storage-boundaries.md#shared-writer)与 [TIMG2COL](isa/TIMG2COL.md)。下述迭代器是同一调用者完整消费一个输出序列的便利接口，不自动分派跨 PE 阶段。
 
 ### 普通 Shared TLSU 的提交映射
 
 Shared generation 按参与 PE 集合和 ordinal 识别。每个匹配参与者加入一次；完整且无重叠的覆盖与所有参与者就绪共同决定发布。
 
-普通 Shared TMOV 已有明确的协作 single 路径：四 PE 在同一生产位置各提交一次 INIT_LAST，使用相同 Sx、parent 和 mask，每 PE 使用独立 offset；owner 收齐参与者与合法覆盖后统一发布。完整输入、调用和输出见接口规范的 [TMOV 四 PE single](https://linxisa.github.io/PTO-C/#TMOV--四pe各提交一次的-shared-single)。single 编码在到达顺序下由 owner 归并为一次 generation。普通 Shared TLSU 的跨调用点 first/middle/last 映射仍在接口设计核对范围中。
+普通 Shared TMOV 已有明确的协作 single 路径：四 PE 在同一生产位置各提交一次 INIT_LAST，使用相同 Sx、parent 和 mask，每 PE 使用独立 offset；owner 收齐参与者与合法覆盖后统一发布。完整输入、调用和输出见 [TMOV 四 PE single](isa/TMOV.md#四pe各提交一次的-shared-single)。single 编码在到达顺序下由 owner 归并为一次 generation。普通 Shared TLSU 的跨调用点 first/middle/last 映射仍在接口设计核对范围中。
 
 ## 顺序迭代器
 
@@ -112,4 +112,4 @@ TADD 等按输入选择计算维度的操作使用输入视图及 UserValidCol/R
 
 ## 单片容量
 
-偏移、Part 容量和有效行列的对应关系见接口规范的[片段调用示例](https://linxisa.github.io/PTO-C/#FragmentGeometry--读取一个片段)。
+偏移、Part 容量和有效行列的对应关系见[片段调用示例](fragment-geometry.md#读取一个片段)。

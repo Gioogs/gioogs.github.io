@@ -1,6 +1,6 @@
 # TGPR2T
 
-将四个 GPR 中的谓词位按行打包为 U8 Tile。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TGPR2T)）。
+将四个 GPR 中的谓词位按行打包为 U8 Tile。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -70,7 +70,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 输出元素类型 | 布局与有效形状 |
 | --- | --- |
-| U8 | [Local U8，完整有效形状为 M32 32×4 或 M16 16×8](https://linxisa.github.io/PTO-C/#LayoutRules--tgpr2t) |
+| U8 | [Local U8，完整有效形状为 M32 32×4 或 M16 16×8](../layout-rules.md#tgpr2t) |
 
 - 输出是普通 Numeric U8，固定使用 ByteOffset0 和 Zero padding。
 - 目标物理容量须容纳完整结果。
@@ -84,6 +84,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | `gpr0`..`gpr3` | 四个 GPR 在发布前取值，结果写入独立输出 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-本接口同时遵守[Layout 公共规则](https://linxisa.github.io/PTO-C/#LayoutRules--tgpr2t)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[Layout 公共规则](../layout-rules.md#tgpr2t)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

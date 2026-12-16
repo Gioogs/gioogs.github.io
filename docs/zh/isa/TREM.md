@@ -1,6 +1,6 @@
 # TREM
 
-对有效区域逐元素计算 `dst[r,c] = mod(x, y)`，其中 x=src0[r,c]、y=src1[r,c]。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TREM)）。
+对有效区域逐元素计算 `dst[r,c] = mod(x, y)`，其中 x=src0[r,c]、y=src1[r,c]。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -16,7 +16,7 @@ dst[r,c] = mod(src0[r,c], src1[r,c])
 
 不读取旧 `dst`，不广播。
 
-有符号整数模运算的非零结果与除数同号：先求向零截断除法的余数，若余数与除数异号则加上除数。例如 `mod(-5, 3)=1`、`mod(5, -3)=-1`。无符号整数使用非负余数；整数除数须非零。浮点模运算遵守[数值规则](https://linxisa.github.io/PTO-C/#Numerics--逐元素执行合同)中的浮点 modulo 合同。
+有符号整数模运算的非零结果与除数同号：先求向零截断除法的余数，若余数与除数异号则加上除数。例如 `mod(-5, 3)=1`、`mod(5, -3)=-1`。无符号整数使用非负余数；整数除数须非零。浮点模运算遵守[数值规则](../numerics.md#逐元素执行合同)中的浮点 modulo 合同。
 
 ## C++ 接口
 
@@ -74,7 +74,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | --- | --- |
 | FP64、FP32、FP16、BF16；S/U 16、32、64（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M16/M32，三个操作数必须一致 |
 
-- [M16 使用非 b64 backing，M32 的 b64 每逻辑列占两个 CELL](https://linxisa.github.io/PTO-C/#ElementwiseRules--readerwriter-与别名)。
+- [M16 使用非 b64 backing，M32 的 b64 每逻辑列占两个 CELL](../elementwise-rules.md#readerwriter-与别名)。
 - 三者计算视图的物理形状、布局和 dtype 匹配。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 
@@ -88,6 +88,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 同名或重复的源 | 同一调用重复使用一个已定义源合法。普通目标与源同名时执行 read-old/write-new |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-输入合法性、definedness、维度、容量和分配检查在发布前完成。[静态非法调用应诊断，动态非法绑定按架构 fault 处理](https://linxisa.github.io/PTO-C/#ElementwiseRules--readerwriter-与别名)。
+输入合法性、definedness、维度、容量和分配检查在发布前完成。[静态非法调用应诊断，动态非法绑定按架构 fault 处理](../elementwise-rules.md#readerwriter-与别名)。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

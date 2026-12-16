@@ -1,6 +1,6 @@
 # TPACK
 
-对每个 raw 32-bit word，从 src0 的低位取 W0 字节，再在更高位置拼接 src1 的低 W1 字节，其余高位清零。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TPACK)）。
+对每个 raw 32-bit word，从 src0 的低位取 W0 字节，再在更高位置拼接 src1 的低 W1 字节，其余高位清零。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -65,7 +65,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 源 backing | 目标 dtype | 布局 |
 | --- | --- | --- |
-| 非 packed 8/16/32 位；M32 另支持 64 位 | U8/U16/U32；M32 另支持 U64 | [两源使用 Local Numeric CUBE_M16/M32](https://linxisa.github.io/PTO-C/#LayoutRules--tpack)，目标与源布局和有效行数相同 |
+| 非 packed 8/16/32 位；M32 另支持 64 位 | U8/U16/U32；M32 另支持 U64 | [两源使用 Local Numeric CUBE_M16/M32](../layout-rules.md#tpack)，目标与源布局和有效行数相同 |
 
 - 两源的布局、有效行数和每行 raw-word 数相同。每个 word 仅选取各自低 W0/W1 字节；选中字节必须在对应源的逻辑有效字节范围内，且其包含元素已定义。
 - 每个源 raw word 生成一个 32 位完整结果 word，目标有效列数为 `raw_words * 4 / sizeof(element_type_t<D>)`。U64 将相邻低/高 word 合成一个元素，要求每行 raw-word 数为偶数。
@@ -82,6 +82,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | `dst` | 输出有效区域为本次结果形状，物理容量须容纳结果 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-本接口同时遵守[Layout 公共规则](https://linxisa.github.io/PTO-C/#LayoutRules--tpack)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[Layout 公共规则](../layout-rules.md#tpack)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

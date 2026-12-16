@@ -1,6 +1,6 @@
 # TROWSUM
 
-将输入 Tile 的每一行沿列方向求和，产生每行一个结果。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TROWSUM)）。
+将输入 Tile 的每一行沿列方向求和，产生每行一个结果。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -78,7 +78,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 普通 RowMajor | FP64、FP32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64（实现待验证） | RowMajor，物理列数为 1 |
 | CUBE M16 / M32 | 同上（实现待验证）；b64 的 CUBE 形式使用 M32 | 保持 M16/M32 CELL 布局；结果的数学形状仍为 R×1，物理列数保持源物理列数 |
 
-- [RowMajor 行结果的物理列数为 1](https://linxisa.github.io/PTO-C/#ReductionRules--合法组合)，物理行数由目标容量和目标 dtype 推导。CUBE 行结果的物理列数保持源物理列数，物理行为 M16 的 16 或 M32 的 32。目标容量按这些物理形状计算。
+- [RowMajor 行结果的物理列数为 1](../reduction-rules.md#合法组合)，物理行数由目标容量和目标 dtype 推导。CUBE 行结果的物理列数保持源物理列数，物理行为 M16 的 16 或 M32 的 32。目标容量按这些物理形状计算。
 - 逻辑 R×1 或 1×C 不要求物理载体恰好如此窄；尤其不足 128 B 的结果仍需合法分配容量。保留布局时不得将输出 padding 当成有效元素。
 - 例如 `VecTileM32<float,32,256,32,1>` 可以承载 32 个行结果，有效输出列数为 1。后续消费者必须按有效列数 1 使用结果，不能将整个物理载体视为有效数据。
 - Local 为 128 B～64 KiB，归约按该编码容量校验。源容量没有专为归约设置的 2048B 上限。

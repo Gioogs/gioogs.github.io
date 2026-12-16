@@ -1,6 +1,6 @@
 # TCI_ROW
 
-生成序列 `dst[r,c] = s+r`，不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TCI_ROW)）。
+生成序列 `dst[r,c] = s+r`，不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -68,9 +68,9 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 元素类型 | 目标布局 |
 | --- | --- |
-| S16、U16、S32、U32、S64、U64 | [Location::Left，CUBE_M16/M32（CubeTileM16/CubeTileM32）](https://linxisa.github.io/PTO-C/#IrregularRules--tcitci_2dtci_rowtci_col) |
+| S16、U16、S32、U32、S64、U64 | [Location::Left，CUBE_M16/M32（CubeTileM16/CubeTileM32）](../irregular-rules.md#tcitci_2dtci_rowtci_col) |
 
-- [TCI_2D、TCI_ROW、TCI_COL 目标角色为 Location::Left](https://linxisa.github.io/PTO-C/#IrregularRules--tcitci_2dtci_rowtci_col)，布局为 CUBE_M16/M32（CubeTileM16/CubeTileM32），同样支持上述六种 dtype。TCI_ROW 等价于步长 (1,0)，TCI_COL 等价于 (0,1)。M16 有效行数≤16，M32 有效区域必须落入合法载体。
+- [TCI_2D、TCI_ROW、TCI_COL 目标角色为 Location::Left](../irregular-rules.md#tcitci_2dtci_rowtci_col)，布局为 CUBE_M16/M32（CubeTileM16/CubeTileM32），同样支持上述六种 dtype。TCI_ROW 等价于步长 (1,0)，TCI_COL 等价于 (0,1)。M16 有效行数≤16，M32 有效区域必须落入合法载体。
 - b64 CUBE 序列使用 M32 的双 CELL 映射；M16 支持 16/32 位序列。
 - 这些操作不访问 GM；GM 索引访问见 IndexedMemory 公共规则。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
@@ -84,6 +84,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | `s` | 起始标量，类型与目标计算元素类型一致 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-本接口同时遵守[序列合同](https://linxisa.github.io/PTO-C/#IrregularRules--tcitci_2dtci_rowtci_col)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[序列合同](../irregular-rules.md#tcitci_2dtci_rowtci_col)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

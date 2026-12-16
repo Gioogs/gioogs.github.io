@@ -1,6 +1,6 @@
 # TSTORE
 
-把已定义 Local 或已发布 [Shared](../README.md#公共概念) 源的有效矩形写入 [GM](../README.md#公共概念)；CUBE 源按逻辑元素转换为 GM ND 排列。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TSTORE)）。
+把已定义 Local 或已发布 [Shared](../README.md#公共概念) 源的有效矩形写入 [GM](../README.md#公共概念)；CUBE 源按逻辑元素转换为 GM ND 排列。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -186,7 +186,7 @@ void TSTORE_ATOMIC_ADD(G &dst, S &&src, P &&active);
 | `src` | 输入 | 已定义的输入计算视图 | 必填 |
 | `active` | 输入 | 谓词形式的活动元素输入 | 该重载必填 |
 
-Predicate 的每个有效逻辑位置是一个布尔条件，规则见接口规范的 [Predicate 类型与分片](https://linxisa.github.io/PTO-C/#Predicate)。
+Predicate 的每个有效逻辑位置是一个布尔条件，规则见 [Predicate 类型与分片](../predicate.md)。
 
 ### 原子更新的约束
 

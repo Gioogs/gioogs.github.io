@@ -1,6 +1,6 @@
 # TSCATTER
 
-先将目标物理存储初始化为全零位，再执行 `dst[off[r,c],c] = src[r,c]`；不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TSCATTER)）。
+先将目标物理存储初始化为全零位，再执行 `dst[off[r,c],c] = src[r,c]`；不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -84,7 +84,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | --- | --- | --- |
 | FP64/32、TF32、HF32、FP16、BF16、HiF8、E4M3、E5M2、E3M2、E2M3、E8M0；S/U 8、16、32、64 | S16、U16、S32、U32、S64、U64 | 源及索引使用普通非 CUBE Local 描述；TSCATTER 目标沿用普通 Local 布局 |
 
-- [两种操作的 value 源目标同 dtype](https://linxisa.github.io/PTO-C/#IrregularRules--local-索引操作的类型与错误)，支持非 packed 8/16/32/64 位数值载体；Shared 及 packed4 不属于该类型域。
+- [两种操作的 value 源目标同 dtype](../irregular-rules.md#local-索引操作的类型与错误)，支持非 packed 8/16/32/64 位数值载体；Shared 及 packed4 不属于该类型域。
 - 选择的是原始位，不做数值转换。TSCATTER 的整个物理目标包括 padding 都写全零位并定义。
 - 目标有效行数独立指定且为正，目标有效列数等于源。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
@@ -99,6 +99,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | `dst` | 输出有效区域为本次结果形状，物理容量须容纳结果；先全零初始化，不读取旧值 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-本接口同时遵守[Irregular 公共规则](https://linxisa.github.io/PTO-C/#IrregularRules--tscatter)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[Irregular 公共规则](../irregular-rules.md#tscatter)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

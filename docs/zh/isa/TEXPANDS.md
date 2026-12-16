@@ -1,6 +1,6 @@
 # TEXPANDS
 
-将目标有效区域的每个元素设为 s，不读取旧 dst；这是标量填充。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TEXPANDS)）。
+将目标有效区域的每个元素设为 s，不读取旧 dst；这是标量填充。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -76,7 +76,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | --- | --- |
 | FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64（实现待验证） | 一致的 RowMajor 或已支持的 Local CUBE_M16/M32 |
 
-- [M16 排除 b64，M32 的 b64 使用双 CELL](https://linxisa.github.io/PTO-C/#ScalarRules--编码发布与边界)。
+- [M16 排除 b64，M32 的 b64 使用双 CELL](../scalar-rules.md#编码发布与边界)。
 - 输出 dtype 等于操作 dtype；M16/M32 的有效行数分别至多16/32。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 
@@ -90,6 +90,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | `UserPhysicalCol` | 非零值以元素为单位，须覆盖本次有效列且不超过类型 `Cols`，并满足布局及容量规则。它改变本次操作的[寻址几何](../types.md#物理列覆写)，不执行裁剪或布局转换 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-完整 Tile 的合法性和分配检查在发布前完成，payload、definedness、描述符和适用数值状态一起发布；预检失败无本次输出效果，见[Scalar 编码、发布与边界](https://linxisa.github.io/PTO-C/#ScalarRules--编码发布与边界)。
+完整 Tile 的合法性和分配检查在发布前完成，payload、definedness、描述符和适用数值状态一起发布；预检失败无本次输出效果，见[Scalar 编码、发布与边界](../scalar-rules.md#编码发布与边界)。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

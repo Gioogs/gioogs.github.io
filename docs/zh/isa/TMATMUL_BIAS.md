@@ -1,6 +1,6 @@
 # TMATMUL_BIAS
 
-先从零累加乘积，再按列加上 bias，最后执行 options 选定的后处理。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TMATMUL_BIAS)）。
+先从零累加乘积，再按列加上 bias，最后执行 options 选定的后处理。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -10,7 +10,7 @@
 
 TMATMUL 计算 A[M,K]×B[K,N]。对于逻辑形状为 M×K 的 A 和 K×N 的 B，输出为 M×N，每个输出元素沿 K 维累加乘积。先从零累加乘积，再按列加上 bias，最后执行 options 选定的后处理。有效输出为当前 PE 的 M×N。
 
-基础操作从零开始，BIAS 在完整点积结束后按结果类型相加。偏置在K维乘积累加完成后通过MatrixBiasResult加入，浮点舍入顺序按这一顺序执行。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../README.md#公共概念) 不属于数学结果。浮点异常值、渐进下溢和编码规则见接口规范的[数值参考](https://linxisa.github.io/PTO-C/#Numerics--数值舍入与编码参考)。
+基础操作从零开始，BIAS 在完整点积结束后按结果类型相加。偏置在K维乘积累加完成后通过MatrixBiasResult加入，浮点舍入顺序按这一顺序执行。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../README.md#公共概念) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
 
 ## C++ 接口
 
@@ -67,7 +67,7 @@ void TMATMUL_BIAS(tile_shape_c &c, tile_shape_a &a, tile_shape_b &b,
 
 表中“必填”适用于包含该参数的重载；按选中重载的参数列表提供实参。
 
-四个重载的输出参数名均为 `c`。`c` 是输出，不读取旧结果，dtype 由 options 决定；`bias` 为按列广播输入。本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见接口规范的[三类参数](https://linxisa.github.io/PTO-C/#OperandRoles--三类参数)。K 分片使用已完成 C 输入与独立 D 输出形成累加链，对应 [TMATMUL_ACC](TMATMUL_ACC.md)；raw_acc 结果为完整可读 Tile。groupM 指定核级行分配，options 提供后处理及累加控制。布局、dtype 配对、协作行分配与累加链见接口规范的[矩阵公共规则](https://linxisa.github.io/PTO-C/#MatrixRules)，后处理字段见接口规范的 [Options](https://linxisa.github.io/PTO-C/#Options)。
+四个重载的输出参数名均为 `c`。`c` 是输出，不读取旧结果，dtype 由 options 决定；`bias` 为按列广播输入。本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见[三类参数](../operand-roles.md#三类参数)。K 分片使用已完成 C 输入与独立 D 输出形成累加链，对应 [TMATMUL_ACC](TMATMUL_ACC.md)；raw_acc 结果为完整可读 Tile。groupM 指定核级行分配，options 提供后处理及累加控制。布局、dtype 配对、协作行分配与累加链见[矩阵公共规则](../matrix-rules.md)，后处理字段见 [Options](../options.md)。
 
 A/B 可以取同一行内的不同类型，不能跨行混合。
 
@@ -170,7 +170,7 @@ Shared B 按 N×K 存储，有效8×35、物理8×64；Shared A 有效20×35、�
 
 ### 后处理与辅助输出
 
-完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见接口规范的[Options 组合示例](https://linxisa.github.io/PTO-C/#Options--完整组合示例)。M32 的协作尾行和其他 scale 格式见接口规范的[矩阵边界示例](https://linxisa.github.io/PTO-C/#MatrixRules--更多形状与格式示例)。
+完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见[Options 组合示例](../options.md#完整组合示例)。M32 的协作尾行和其他 scale 格式见[矩阵边界示例](../matrix-rules.md#更多形状与格式示例)。
 
 ## 类型、布局与容量
 
@@ -187,7 +187,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 A/B 有效 K 必须相同。Local M16 最多 16 行，M32 最多 32 行；N/K 还须可由所选 dtype 的 CELL 物理存储承载。Shared 输入必须已经完成 generation 发布。
 
-- 普通矩阵的浮点输入产生 FP32 累加；有符号输入产生 S32，无符号输入产生 U32。完整 dtype 配对见接口规范的 [TMATMUL_ACC dtype 配对](https://linxisa.github.io/PTO-C/#TMATMUL_ACC--dtype-配对)。
+- 普通矩阵的浮点输入产生 FP32 累加；有符号输入产生 S32，无符号输入产生 U32。完整 dtype 配对见 [TMATMUL_ACC dtype 配对](TMATMUL_ACC.md#类型布局与容量)。
 - A/B 可以取同一行内的不同类型，不能跨行混合；S8×U8 不合法。
 - packed 低精度类型不能按 C++ 的 `sizeof` 推导逻辑元素数。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB；Shared 单对象 128 B～256 KiB。
@@ -197,7 +197,7 @@ A/B 有效 K 必须相同。Local M16 最多 16 行，M32 最多 32 行；N/K �
 | 约束的对象 | 条件 |
 | --- | --- |
 | `a`、`b` 的数值类 | 可以取同一行内的不同类型，不能跨行混合 |
-| `a`、`b` 的元素类型 | 本接口的矩阵输入类型限于接口规范的 [TMATMUL_ACC dtype 配对](https://linxisa.github.io/PTO-C/#TMATMUL_ACC--dtype-配对) |
+| `a`、`b` 的元素类型 | 本接口的矩阵输入类型限于 [TMATMUL_ACC dtype 配对](TMATMUL_ACC.md#类型布局与容量) |
 | `a`、`b` 的有效 K | 必须相同 |
 | `a`、`b` 的内容 | 所有数学输入先初始化 |
 | `bias` | 按列广播输入，逻辑 1×N，dtype 为累加类型 |
@@ -214,6 +214,6 @@ A/B 有效 K 必须相同。Local M16 最多 16 行，M32 最多 32 行；N/K �
 | 必须拒绝的调用 | K 不匹配、非法角色/存储组合、dtype 类冲突、后处理与输出 dtype 不匹配 |
 | 检查方式 | 编译期可判定的 dtype 类、K、布局和 options 冲突由模板检查拒绝；运行时有效维度按本次计算合同校验。运行时地址/Shared 发布错误不统一表现为 C++ 异常 |
 
-本接口同时遵守[Matrix 公共规则](https://linxisa.github.io/PTO-C/#MatrixRules)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[Matrix 公共规则](../matrix-rules.md)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

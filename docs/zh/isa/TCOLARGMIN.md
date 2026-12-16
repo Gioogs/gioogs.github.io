@@ -1,6 +1,6 @@
 # TCOLARGMIN
 
-沿行归约 src[0..R−1,c]，输出有效形状为 1×C；dst[0,c] 保存最小值的索引。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TCOLARGMIN)）。
+沿行归约 src[0..R−1,c]，输出有效形状为 1×C；dst[0,c] 保存最小值的索引。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -72,7 +72,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 普通 RowMajor | FP64、FP32、FP16、BF16；S/U 8、16、32、64（实现待验证） | RowMajor，保持源物理列数，物理行数由目标容量和目标 dtype 推导 |
 | CUBE M16 / M32 | 同上（实现待验证）；b64 的 CUBE 形式使用 M32 | 保持 M16/M32 CELL 布局；结果的数学形状仍为 1×C，保持源物理行数，物理列数由目标容量和 dtype 推导 |
 
-- [列结果保持源物理列数（RowMajor）/源物理行数（CUBE）](https://linxisa.github.io/PTO-C/#ReductionRules--合法组合)；CUBE 列结果的物理行为 M16 的 16 或 M32 的 32。
+- [列结果保持源物理列数（RowMajor）/源物理行数（CUBE）](../reduction-rules.md#合法组合)；CUBE 列结果的物理行为 M16 的 16 或 M32 的 32。
 - 目标容量按这些物理形状计算，ARG 的 U32 结果容量可大于窄类型输入。
 - 逻辑 R×1 或 1×C 不要求物理载体恰好如此窄；尤其不足 128 B 的结果仍需合法分配容量。保留布局时不得将输出 padding 当成有效元素。
 - 输入为 Local Tile，输出使用可承载相应列结果的 Local 布局。目标使用与源不同的 Tile。

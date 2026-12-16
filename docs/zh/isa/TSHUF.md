@@ -1,6 +1,6 @@
 # TSHUF
 
-按 controls 和 control 在每个行 segment 内选择来源行，列及 word 位置不变；越界按 SELF 或 ZERO 处理。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TSHUF)）。
+按 controls 和 control 在每个行 segment 内选择来源行，列及 word 位置不变；越界按 SELF 或 ZERO 处理。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -78,7 +78,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 载体 | 数据域 | 布局 |
 | --- | --- | --- |
-| 数值源与目标 | 该布局已分配的 4/8/16/32 位数值类型，M32 另含 FP64/S64/U64；packed 元素按 raw 字节/word 参与，目标 dtype 保持 | [CUBE_M16/M32](https://linxisa.github.io/PTO-C/#LayoutRules--tshuf)；FP64/S64/U64 使用 M32 双 CELL 映射，M16 接受其合法的非 64 位数值载体 |
+| 数值源与目标 | 该布局已分配的 4/8/16/32 位数值类型，M32 另含 FP64/S64/U64；packed 元素按 raw 字节/word 参与，目标 dtype 保持 | [CUBE_M16/M32](../layout-rules.md#tshuf)；FP64/S64/U64 使用 M32 双 CELL 映射，M16 接受其合法的非 64 位数值载体 |
 | controls | U32 控制视图 | 同布局、同有效行数、同 CELL 数；每个有效源行的 32-bit word 对应一个控制元素 |
 
 - 64 位形式的 controls 有效列数为 src 有效列数的两倍。
@@ -95,6 +95,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 发布 | 非法 mode、segment、boundary 和目标 alias 由目标合法性检查拒绝 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-本接口同时遵守[Layout 公共规则](https://linxisa.github.io/PTO-C/#LayoutRules--tshuf)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[Layout 公共规则](../layout-rules.md#tshuf)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

@@ -1,6 +1,6 @@
 # TLOAD
 
-将 [GM](../README.md#公共概念) 数据加载到 Local 或 [Shared](../README.md#公共概念) Tile；目标为 Local CUBE 时同时完成 ND→CELL 布局转换。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TLOAD)）。
+将 [GM](../README.md#公共概念) 数据加载到 Local 或 [Shared](../README.md#公共概念) Tile；目标为 Local CUBE 时同时完成 ND→CELL 布局转换。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 

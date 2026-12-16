@@ -1,6 +1,6 @@
 # TTRI
 
-生成下三角矩阵 `dst[r,c] = (c <= r ? 1 : 0)`，对角线偏移为 0。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TTRI)）。
+生成下三角矩阵 `dst[r,c] = (c <= r ? 1 : 0)`，对角线偏移为 0。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -60,7 +60,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 元素类型 | 目标布局 |
 | --- | --- |
-| FP64、FP32、FP16；S64、S32、S16；U64、U32、U16 | [Local RowMajor 输出，有效 R/C 均为正](https://linxisa.github.io/PTO-C/#IrregularRules--ttri) |
+| FP64、FP32、FP16；S64、S32、S16；U64、U32、U16 | [Local RowMajor 输出，有效 R/C 均为正](../irregular-rules.md#ttri) |
 
 - 这些操作不访问 GM；GM 索引访问见 IndexedMemory 公共规则。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
@@ -73,6 +73,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | `dst` | 输出有效区域为本次结果形状，物理容量须容纳结果；dst 为 out，无其他参数 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 
-本接口同时遵守[Irregular 公共规则](https://linxisa.github.io/PTO-C/#IrregularRules--ttri)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[Irregular 公共规则](../irregular-rules.md#ttri)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

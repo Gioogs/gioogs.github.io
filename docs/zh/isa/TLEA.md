@@ -1,6 +1,6 @@
 # TLEA
 
-将元素索引转换为 64 位字节位移，不访问 GM。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TLEA)）。
+将元素索引转换为 64 位字节位移，不访问 GM。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 

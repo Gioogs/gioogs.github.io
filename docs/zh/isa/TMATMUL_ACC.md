@@ -1,6 +1,6 @@
 # TMATMUL_ACC
 
-计算显式累加输入 C 与 A×B 之和，经所选后处理产生独立输出 D。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`（[接口规范](https://linxisa.github.io/PTO-C/#TMATMUL_ACC)）。
+计算显式累加输入 C 与 A×B 之和，经所选后处理产生独立输出 D。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -17,7 +17,7 @@ D = selected_postprocess(acc)
 
 默认后处理保持 accumulator 类型。不读取旧 D；C 是显式输入 Tile。函数返回 void，D 是新结果；options 还可能指定 RowMax/GroupMax 辅助输出。有效输出为当前 PE 的 M×N。
 
-逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。普通浮点输入使用 FP32 累加，有符号和无符号整数分别使用 S32、U32。基础操作从零开始，ACC 从显式 C 开始；点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../README.md#公共概念) 不属于数学结果。浮点异常值、渐进下溢和编码规则见接口规范的[数值参考](https://linxisa.github.io/PTO-C/#Numerics--数值舍入与编码参考)。
+逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。普通浮点输入使用 FP32 累加，有符号和无符号整数分别使用 S32、U32。基础操作从零开始，ACC 从显式 C 开始；点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../README.md#公共概念) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
 
 ## C++ 接口
 
@@ -72,7 +72,7 @@ void TMATMUL_ACC(tile_shape_d &d, tile_shape_c &c,
 
 表中“必填”适用于包含该参数的重载；按选中重载的参数列表提供实参。
 
-`d` 是输出，不读取旧结果，dtype 由 options 决定；`c` 是输入，AccType、M×N，与 `d` 不同 Tile 索引。K 分片使用已完成 C 输入与独立 D 输出形成累加链；raw_acc 结果为完整可读 Tile。本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见接口规范的[三类参数](https://linxisa.github.io/PTO-C/#OperandRoles--三类参数)。
+`d` 是输出，不读取旧结果，dtype 由 options 决定；`c` 是输入，AccType、M×N，与 `d` 不同 Tile 索引。K 分片使用已完成 C 输入与独立 D 输出形成累加链；raw_acc 结果为完整可读 Tile。本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见[三类参数](../operand-roles.md#三类参数)。
 
 | 场景 | 选择 |
 | --- | --- |
@@ -94,11 +94,11 @@ A/B 可以取同一行内的不同类型，不能跨行混合。
 | `fixp::f16().relu().acc_hint()` | 转换/激活并对 C 给缓存提示；不设置 raw_acc |
 | `fixp::keep_acc().cscale(scale)` | 在累加前对 C 做 ISA 定义的逐行指数缩放；需要 FP32 C |
 
-CScale 是 Local U8、CUBE_M32、有效形状 M×1。raw_acc 允许合法 CScale，因为它作用于累加输入；仍禁止最终后处理。编码 q 对应乘数 `2^-q`，0 表示保持 C，1 表示减半，完整参数参考见接口规范的 [Options](https://linxisa.github.io/PTO-C/#Options)。
+CScale 是 Local U8、CUBE_M32、有效形状 M×1。raw_acc 允许合法 CScale，因为它作用于累加输入；仍禁止最终后处理。编码 q 对应乘数 `2^-q`，0 表示保持 C，1 表示减半，完整参数参考见 [Options](../options.md)。
 
 `raw_acc` 对应 CCTRL[0]；`acc_hint` 对应 CCTRL[1]，后者仅用于 ACC 形式。InternalAcc 是透明缓存：命中与否不能改变结果、D 的分配/发布或生命周期。**raw D 仍是可读的真实 Tile**，可以作为下一次 C，也可以用于合法的其他计算；不存在由调用者另传的“溢出指针”参数。
 
-Options 还支持标量/向量量化、PReLU/LReLU、RowMax/GroupMax。量化模式必须匹配浮点或 S32 accumulator 类；RowMax/GroupMax 归约最终后处理后的 D，结果载体只支持 FP32/FP16/BF16，并按每 PE 行数分配。完整模式枚举、描述符位域和额外 operand 表见接口规范的 [Options](https://linxisa.github.io/PTO-C/#Options)。
+Options 还支持标量/向量量化、PReLU/LReLU、RowMax/GroupMax。量化模式必须匹配浮点或 S32 accumulator 类；RowMax/GroupMax 归约最终后处理后的 D，结果载体只支持 FP32/FP16/BF16，并按每 PE 行数分配。完整模式枚举、描述符位域和额外 operand 表见 [Options](../options.md)。
 
 ### groupM 与四个 PE 的行分配
 
@@ -246,7 +246,7 @@ Shared B 按 N×K 存储，有效8×35、物理8×64；Shared A 有效20×35、�
 
 ### 后处理与辅助输出
 
-完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见接口规范的[Options 组合示例](https://linxisa.github.io/PTO-C/#Options--完整组合示例)。M32 的协作尾行和其他 scale 格式见接口规范的[矩阵边界示例](https://linxisa.github.io/PTO-C/#MatrixRules--更多形状与格式示例)。
+完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见[Options 组合示例](../options.md#完整组合示例)。M32 的协作尾行和其他 scale 格式见[矩阵边界示例](../matrix-rules.md#更多形状与格式示例)。
 
 ## 类型、布局与容量
 
@@ -297,6 +297,6 @@ A/B 有效 K 必须相同。Local M16 最多 16 行，M32 最多 32 行；N/K �
 | 必须拒绝的调用 | K 不匹配、非法角色/存储组合、dtype 类冲突、后处理与输出 dtype 不匹配 |
 | 检查方式 | 编译期可判定的 dtype 类、K、布局和 options 冲突由模板检查拒绝；运行时有效维度按本次计算合同校验。运行时地址/Shared 发布错误不统一表现为 C++ 异常 |
 
-本接口同时遵守[Matrix 公共规则](https://linxisa.github.io/PTO-C/#MatrixRules)。该页中的规则与本页声明共同构成调用合同。
+本接口同时遵守[Matrix 公共规则](../matrix-rules.md)。该页中的规则与本页声明共同构成调用合同。
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。
