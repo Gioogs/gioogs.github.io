@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="340" viewBox="0 0 700 340">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <style>
+      .tile { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
+      .dtile { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
+      .stile { fill:#fff3d6; stroke:#b8860b; stroke-width:1; }
+      .word { fill:#fff3d6; stroke:#b8860b; stroke-width:1; }
+      .grid { stroke:#4a6fa5; stroke-width:0.7; fill:none; }
+      .dgrid { stroke:#4a7c50; stroke-width:0.7; fill:none; }
+      .lbl { font:14px sans-serif; fill:#222; }
+      .dim { font:12px sans-serif; fill:#777; }
+      .num { font:13px sans-serif; fill:#333; }
+      .opbox { font:bold 16px sans-serif; fill:#fff; }
+    </style>
+  </defs>
+  <text class="lbl" x="90" y="30" text-anchor="middle">src0（CUBE）</text>
+  <rect class="tile" x="40" y="42" width="100" height="90"/>
+  <path class="grid" d="M 90 42 V 132 M 40 87 H 140"/>
+  <g class="num" text-anchor="middle"><text x="65" y="72">A</text><text x="115" y="72">B</text><text x="65" y="117">C</text><text x="115" y="117">D</text></g>
+  <text class="lbl" x="90" y="182" text-anchor="middle">src1（CUBE）</text>
+  <rect class="tile" x="40" y="194" width="100" height="90"/>
+  <path class="grid" d="M 90 194 V 284 M 40 239 H 140"/>
+  <g class="num" text-anchor="middle"><text x="65" y="224">E</text><text x="115" y="224">F</text><text x="65" y="269">G</text><text x="115" y="269">H</text></g>
+  <text class="lbl" x="230" y="196" text-anchor="middle">indices（U8）</text>
+  <rect class="stile" x="180" y="208" width="100" height="40"/>
+  <text class="num" x="230" y="234" text-anchor="middle">全 0</text>
+  <line x1="144" y1="87" x2="288" y2="156" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="144" y1="239" x2="288" y2="174" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="284" y1="228" x2="288" y2="192" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="296" y="146" width="110" height="56" rx="8" fill="#0e7490"/>
+  <text class="opbox" x="351" y="181" text-anchor="middle">TPERMUTE</text>
+  <line x1="410" y1="174" x2="450" y2="174" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="lbl" x="560" y="118" text-anchor="middle">dst（同 dtype/几何）</text>
+  <rect class="dtile" x="460" y="130" width="100" height="90"/>
+  <path class="dgrid" d="M 510 130 V 220 M 460 175 H 560"/>
+  <g class="num" text-anchor="middle"><text x="485" y="160">A</text><text x="535" y="160">B</text><text x="485" y="205">C</text><text x="535" y="205">D</text></g>
+  <text class="dim" x="350" y="320" text-anchor="middle">indices 全 0：每个输出字节取对应行片中 src0 局部表第 0 字节</text>
+</svg>
