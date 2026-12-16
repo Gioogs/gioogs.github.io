@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="450" viewBox="0 0 780 450">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <style>
+      .a { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
+      .d { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
+      .lbl { font:14px sans-serif; fill:#222; }
+      .dim { font:12px sans-serif; fill:#777; }
+      .mid { font:13px sans-serif; fill:#444; }
+      .op { font:bold 15px sans-serif; fill:#fff; }
+      .opsub { font:11px sans-serif; fill:#fff; }
+      .tag { font:bold 12px sans-serif; }
+    </style>
+  </defs>
+
+  <text x="105" y="42" text-anchor="middle" class="lbl">GM feature-map（NHWC H×W×Cin）</text>
+  <rect x="30" y="54" width="150" height="110" class="a"/>
+  <path d="M 60 54 V 164 M 90 54 V 164 M 120 54 V 164 M 150 54 V 164" stroke="#4a6fa5" stroke-width="0.6" fill="none"/>
+  <path d="M 30 81 H 180 M 30 109 H 180 M 30 136 H 180" stroke="#4a6fa5" stroke-width="0.6" fill="none"/>
+  <text x="105" y="113" text-anchor="middle" class="mid">示例 4×5×16（FP16）</text>
+  <text x="30" y="180" class="dim">GM 从 src.base 起连续保存 H×W×Cin feature-map</text>
+
+  <line x1="184" y1="109" x2="228" y2="109" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="236" y="85" width="120" height="48" rx="8" fill="#7c3aed"/>
+  <text x="296" y="107" text-anchor="middle" class="op">TIMG2COL</text>
+  <text x="296" y="125" text-anchor="middle" class="opsub">卷积窗口展开</text>
+  <line x1="360" y1="109" x2="404" y2="109" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="670" y="42" text-anchor="middle" class="lbl">输出（Hout×Wout 行 × K 列）</text>
+  <rect x="602" y="54" width="136" height="96" class="d"/>
+  <path d="M 602 126 H 738" stroke="#4a7c50" stroke-width="1.4" fill="none"/>
+  <text x="670" y="95" text-anchor="middle" class="tag" fill="#2f6f2f">PE0 · 16 行</text>
+  <text x="670" y="145" text-anchor="middle" class="tag" fill="#2f6f2f">PE1 · 4 行</text>
+  <text x="670" y="170" text-anchor="middle" class="dim">示例 20 行 × 16 列</text>
+
+  <text x="30" y="216" class="lbl">窗口展开与数值</text>
+  <text x="30" y="242" class="mid">行序：(oh, ow) 行优先；列序：(kh, kw, c1, c0)</text>
+  <text x="30" y="264" class="mid">示例：1×1 核、stride=dilation=1、无 padding</text>
+  <text x="30" y="286" class="mid">Hout×Wout = 4×5 = 20 行，K = 16 列（FP16 的 C0=16）</text>
+  <text x="30" y="310" class="dim">窗口访问落在 H/W 之外或尾通道产生 raw zero，不访问 GM</text>
+  <text x="30" y="332" class="dim">输出 Local CUBE 或 Shared ND；物理尾部不写入</text>
+
+  <text x="545" y="216" class="lbl">四 PE 协作</text>
+  <text x="545" y="240" class="dim">输出行按每 PE 行块 M 分配</text>
+  <rect x="545" y="252" width="150" height="128" class="d"/>
+  <path d="M 545 284 H 695 M 545 316 H 695 M 545 348 H 695" stroke="#4a7c50" stroke-width="1.2" fill="none"/>
+  <text x="620" y="273" text-anchor="middle" class="tag" fill="#2f6f2f">PE0 · 16 行</text>
+  <text x="620" y="305" text-anchor="middle" class="tag" fill="#2f6f2f">PE1 · 4 行</text>
+  <text x="620" y="337" text-anchor="middle" class="tag" fill="#2f6f2f">PE2 · 0 行</text>
+  <text x="620" y="369" text-anchor="middle" class="tag" fill="#2f6f2f">PE3 · 0 行</text>
+  <text x="620" y="402" text-anchor="middle" class="dim">groupRows = 核级总行数（例 20）</text>
+  <text x="620" y="420" text-anchor="middle" class="dim">零行 PE 仍参加 collective</text>
+</svg>
