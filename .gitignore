@@ -6,3 +6,6 @@
 .idea/
 Thumbs.db
 .DS_Store
+
+# 本地改写规则文档，不发布
+SKILL.md
