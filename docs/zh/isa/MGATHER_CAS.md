@@ -1,3 +1,5 @@
+---
+---
 # MGATHER_CAS
 
 在每个 lane 指定的 GM 地址执行原子比较交换，将观察到的旧值写入结果 Tile。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

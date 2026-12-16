@@ -1,3 +1,5 @@
+---
+---
 # 行列归约与索引归约：公共规则
 
 **算子声明：** [TCOLARGMAX](isa/TCOLARGMAX.md)、[TCOLARGMIN](isa/TCOLARGMIN.md)、[TCOLMAX](isa/TCOLMAX.md)、[TCOLMIN](isa/TCOLMIN.md)、[TCOLPROD](isa/TCOLPROD.md)、[TCOLSUM](isa/TCOLSUM.md)、[TROWARGMAX](isa/TROWARGMAX.md)、[TROWARGMIN](isa/TROWARGMIN.md)、[TROWMAX](isa/TROWMAX.md)、[TROWMIN](isa/TROWMIN.md)、[TROWPROD](isa/TROWPROD.md)。

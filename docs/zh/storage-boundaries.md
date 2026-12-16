@@ -1,3 +1,5 @@
+---
+---
 # Shared 与矩阵的存储合同
 
 Local、Shared 分片都使用 Reader/Writer 选择片段；Shared 的 PE 协作及 generation 发布另受本页约束。支持分片不免除每个操作的布局、物理行距和容量检查。

@@ -1,3 +1,5 @@
+---
+---
 # TCI_2D
 
 生成序列 `dst[r,c] = s+r*row_step+c*col_step`，不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

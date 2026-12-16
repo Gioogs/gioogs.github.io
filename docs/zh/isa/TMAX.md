@@ -1,3 +1,5 @@
+---
+---
 # TMAX
 
 对有效区域逐元素计算 `dst[r,c] = max(x,y)`，其中 x=src0[r,c]、y=src1[r,c]。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

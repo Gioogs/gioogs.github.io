@@ -1,3 +1,5 @@
+---
+---
 # TSHUF
 
 按 controls 和 control 在每个行 segment 内选择来源行，列及 word 位置不变；越界按 SELF 或 ZERO 处理。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

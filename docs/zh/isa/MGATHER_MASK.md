@@ -1,3 +1,5 @@
+---
+---
 # MGATHER_MASK
 
 对每个活动索引，将 `src.base + offset[r,c]` 处的元素读入 dst；mask 为 0 的位置抑制访问并按 Pad 处理输出。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

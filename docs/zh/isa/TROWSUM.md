@@ -1,3 +1,5 @@
+---
+---
 # TROWSUM
 
 将输入 Tile 的每一行沿列方向求和，产生每行一个结果。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

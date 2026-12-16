@@ -1,3 +1,5 @@
+---
+---
 # MSCATTER_MASK
 
 对每个活动索引，将 src[r,c] 写入 `dst.base + offset[r,c]`；mask 为 0 的位置抑制访问并保留内存原值。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

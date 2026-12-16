@@ -1,3 +1,5 @@
+---
+---
 # TRELU
 
 逐元素计算 `dst[r,c] = max(x,0)`，其中 x=src[r,c]；结果写入新目标，不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

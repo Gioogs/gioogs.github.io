@@ -1,3 +1,5 @@
+---
+---
 # 索引 GM 读写：公共规则
 
 **算子声明：** [MGATHER](isa/MGATHER.md)、[MGATHER_MASK](isa/MGATHER_MASK.md)、[MSCATTER](isa/MSCATTER.md)、[MSCATTER_MASK](isa/MSCATTER_MASK.md)。

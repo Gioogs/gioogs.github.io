@@ -1,3 +1,5 @@
+---
+---
 # MSCATTER
 
 对每个活动索引，将 src[r,c] 写入 `dst.base + offset[r,c]`。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

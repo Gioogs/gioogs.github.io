@@ -1,3 +1,5 @@
+---
+---
 # TGATHER
 
 计算 `dst[r,c] = src[off[r,c],c]`；off 的单位是 Local 逻辑行号。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

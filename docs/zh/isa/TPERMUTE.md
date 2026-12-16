@@ -1,3 +1,5 @@
+---
+---
 # TPERMUTE
 
 按局部字节表索引，从两个 CUBE 输入选择字节组成输出。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

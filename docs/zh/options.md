@@ -1,3 +1,5 @@
+---
+---
 # 矩阵 Options 参考
 
 `<common/pto_tileop.hpp>`，`pto::fixp`。options 在一次 TMATMUL/TGEMV 调用中配置 accumulator 输出转换、激活、辅助规约以及合法的输入变换。它借用参数 Tile，不拥有其数据；相关对象须存活到调用完成。builder 返回新 options，需使用返回值。

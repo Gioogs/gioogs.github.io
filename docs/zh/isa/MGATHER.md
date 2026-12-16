@@ -1,3 +1,5 @@
+---
+---
 # MGATHER
 
 对每个活动索引，将 `src.base + offset[r,c]` 处的元素读入 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

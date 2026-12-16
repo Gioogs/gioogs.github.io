@@ -1,3 +1,5 @@
+---
+---
 # TIMG2COL
 
 从 GM feature-map 提取卷积窗口，输出 Local CUBE 或 Shared ND。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

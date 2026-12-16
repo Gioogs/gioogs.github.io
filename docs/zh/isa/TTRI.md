@@ -1,3 +1,5 @@
+---
+---
 # TTRI
 
 生成下三角矩阵 `dst[r,c] = (c <= r ? 1 : 0)`，对角线偏移为 0。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

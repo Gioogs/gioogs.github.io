@@ -1,3 +1,5 @@
+---
+---
 # TPREFETCH
 
 请求 GM 矩形预取，不产生 Tile，不代替加载或同步。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

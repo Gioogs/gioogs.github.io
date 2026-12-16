@@ -1,3 +1,5 @@
+---
+---
 # TPACK
 
 对每个 raw 32-bit word，从 src0 的低位取 W0 字节，再在更高位置拼接 src1 的低 W1 字节，其余高位清零。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

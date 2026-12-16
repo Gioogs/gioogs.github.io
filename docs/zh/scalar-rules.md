@@ -1,3 +1,5 @@
+---
+---
 # Tile 与标量运算：公共规则
 
 **算子声明：** [TADDS](isa/TADDS.md)、[TANDS](isa/TANDS.md)、[TDIVS](isa/TDIVS.md)、[TEXPANDS](isa/TEXPANDS.md)、[TMAXS](isa/TMAXS.md)、[TMINS](isa/TMINS.md)、[TMULS](isa/TMULS.md)、[TORS](isa/TORS.md)、[TREMS](isa/TREMS.md)、[TSELS](isa/TSELS.md)、[TSHLS](isa/TSHLS.md)、[TSHRS](isa/TSHRS.md)、[TSUBS](isa/TSUBS.md)、[TXORS](isa/TXORS.md)。

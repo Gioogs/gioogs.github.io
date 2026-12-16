@@ -1,3 +1,5 @@
+---
+---
 # TCOLMAX
 
 沿行归约 src[0..R−1,c]，输出有效形状为 1×C；dst[0,c] 保存最大值。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。

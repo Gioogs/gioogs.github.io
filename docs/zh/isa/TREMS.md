@@ -1,3 +1,5 @@
+---
+---
 # TREMS
 
 计算 `dst[r,c] = mod(x, s)`，其中 x=src[r,c]；标量 s 应用于每个有效元素，不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
