@@ -118,4 +118,4 @@ TADD 等按输入选择计算维度的操作使用输入视图及 UserValidCol/R
 
 ## 支持的操作
 
-通过[变体索引](variants.md#writer-输出)查找使用 Writer 的操作，再检查该页的重载及参数角色。
+通过[Writer 输出索引](variants.md#writer-输出)查找使用 Writer 的操作，再检查该页的重载及参数角色。
