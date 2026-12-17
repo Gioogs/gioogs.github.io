@@ -7,5 +7,6 @@
 Thumbs.db
 .DS_Store
 
-# 本地改写规则文档，不发布
+# 本地改写规则与维护归档，不发布
 SKILL.md
+PROJECT-OVERVIEW.md
