@@ -16,7 +16,7 @@
 dst[r,c] = s + r*row_step + c*col_step
 ```
 
-row_step/col_step 是编译期 -1、0 或 1。dst(out) 不需初始化，s(in) 是起始值，没有默认实参。整数起点按目标宽度解释，结果按目标元素位宽取模。[padding](../README.md#公共概念) 不作为有效序列。
+row_step/col_step 是编译期 -1、0 或 1。dst(out) 不需初始化，s(in) 是起始值，没有默认实参。整数起点按目标宽度解释，结果按目标元素位宽取模。[padding](../concepts.md#公共概念) 不作为有效序列。
 
 ## C++ 接口
 
@@ -60,7 +60,7 @@ void example(V &dst) {
 
 输出无需预先初始化。 dst[r,c]=10+r+c。
 
-`V` 是 [M16 CUBE Tile](../README.md#公共概念)别名。
+`V` 是 [M16 CUBE Tile](../concepts.md#公共概念)别名。
 
 ### 边界核对
 

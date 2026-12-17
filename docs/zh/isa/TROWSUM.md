@@ -10,13 +10,13 @@
 
 ## 数学语义
 
-输入[有效形状](../README.md#公共概念)为 R×C：
+输入[有效形状](../concepts.md#公共概念)为 R×C：
 
 ```
 dst[r,0] = sum(src[r,c], c = 0..C-1),  r = 0..R-1
 ```
 
-逻辑输出为 R×1，dtype 与输入相同，不做广播、不读取旧 `dst`。归约范围由源的有效列数决定。[padding](../README.md#公共概念) 不参与求和。
+逻辑输出为 R×1，dtype 与输入相同，不做广播、不读取旧 `dst`。归约范围由源的有效列数决定。[padding](../concepts.md#公共概念) 不参与求和。
 
 每行从同类型零开始，按列号递增逐项执行该 dtype 的加法；整数按位宽取模，浮点逐步舍入并汇总状态。
 
@@ -65,7 +65,7 @@ void row_sum(float *out, const float *in) {
 }
 ```
 
-`Input` 和 `Output` 是 [Tile](../README.md#公共概念) 类型；`gi` 和 `go` 的类型是 `global_tensor<Element, RowMajor<Rows,Cols>>`，用 GM 指针建立外部矩阵视图，不分配内存。`TLOAD`/`TSTORE` 使用它的形状和步长。
+`Input` 和 `Output` 是 [Tile](../concepts.md#公共概念) 类型；`gi` 和 `go` 的类型是 `global_tensor<Element, RowMajor<Rows,Cols>>`，用 GM 指针建立外部矩阵视图，不分配内存。`TLOAD`/`TSTORE` 使用它的形状和步长。
 
 输入 1024 个 float 全为 1 时，输出 32 个 float 全为 32。输出载体恰好 128 B。
 

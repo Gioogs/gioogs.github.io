@@ -19,7 +19,7 @@ D = selected_postprocess(acc)
 
 默认后处理保持 accumulator 类型。不读取旧 D；C 是显式输入 Tile。函数返回 void，D 是新结果；options 还可能指定 RowMax/GroupMax 辅助输出。有效输出为当前 PE 的 M×N。
 
-逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。普通浮点输入使用 FP32 累加，有符号和无符号整数分别使用 S32、U32。基础操作从零开始，ACC 从显式 C 开始；点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../README.md#公共概念) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
+逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。普通浮点输入使用 FP32 累加，有符号和无符号整数分别使用 S32、U32。基础操作从零开始，ACC 从显式 C 开始；点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../concepts.md#公共概念) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
 
 ## C++ 接口
 
@@ -152,7 +152,7 @@ void two_k_parts(float *out, const float *initial_c,
 }
 ```
 
-初始 C 全为 0、两组 A/B 全为 1 时，16×8 个输出均为 32。C 的 GM 描述为 16×8，不能错误复用 A 的 16×16 描述。`Left`/`Right`/`Acc` 是[Local Tile](../README.md#公共概念)类型；[TLOAD](TLOAD.md) 与 [TSTORE](TSTORE.md) 用于准备输入与写回结果。
+初始 C 全为 0、两组 A/B 全为 1 时，16×8 个输出均为 32。C 的 GM 描述为 16×8，不能错误复用 A 的 16×16 描述。`Left`/`Right`/`Acc` 是[Local Tile](../concepts.md#公共概念)类型；[TLOAD](TLOAD.md) 与 [TSTORE](TSTORE.md) 用于准备输入与写回结果。
 
 ### Local 输入与逐重载调用
 
@@ -182,7 +182,7 @@ void product(D &by_attr, D &by_options, Row &row, D &c, A16 &a, B16 &b) {
 | 1 | `product` 中的 `by_attr` 调用 |
 | 3 | `product` 中的 `by_options` 调用 |
 
-`A16`、`B16`、`D` 分别表达矩阵左输入、矩阵右输入、累加结果，是[Local Tile](../README.md#公共概念)类型。
+`A16`、`B16`、`D` 分别表达矩阵左输入、矩阵右输入、累加结果，是[Local Tile](../concepts.md#公共概念)类型。
 
 ### Local A 与 Shared B：显式 groupM
 

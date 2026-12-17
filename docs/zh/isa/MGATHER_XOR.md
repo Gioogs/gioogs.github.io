@@ -75,7 +75,7 @@ void example(V &old, uint64_t base, V &index, V &value) {
 
 base 指向对齐的 32 个可读写 U32，index[0,c]=4*c；所有输入已定义，各地址不重复，无其他并发访问。 GM 原值均为 5、value 全为 1 时，更新值为 4。 old 的每项为 5。
 
-`V` 是[Local Tile](../README.md#公共概念)类型。
+`V` 是[Local Tile](../concepts.md#公共概念)类型。
 
 ### 范围重载
 

@@ -2,7 +2,7 @@
 ---
 # TADD
 
-将两个 [Local Tile](../README.md#公共概念) 的对应有效元素相加，写入目标 Tile。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
+将两个 [Local Tile](../concepts.md#公共概念) 的对应有效元素相加，写入目标 Tile。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -58,7 +58,7 @@ void TADD(D &&dst, A &&src0, B &&src1,
 
 ## 示例
 
-下面的[设备函数](../README.md#公共概念)将 [GM](../README.md#公共概念)（全局内存）中两个 32×32 的 FP32 矩阵逐元素相加，并把结果写回 GM。调用者提供两个已初始化的输入区域和一个独立的可写区域，每个区域容纳 1024 个 float。
+下面的[设备函数](../concepts.md#公共概念)将 [GM](../concepts.md#公共概念)（全局内存）中两个 32×32 的 FP32 矩阵逐元素相加，并把结果写回 GM。调用者提供两个已初始化的输入区域和一个独立的可写区域，每个区域容纳 1024 个 float。
 
 ```cpp
 #include <common/pto_tileop.hpp>

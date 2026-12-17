@@ -50,7 +50,7 @@ using Triangle = Tile<Location::Vec, float, 32, 32>;
 void triangle(Triangle &dst) { TTRI(dst); }
 ```
 
-`Triangle` 是[Local Tile](../README.md#公共概念)类型。
+`Triangle` 是[Local Tile](../concepts.md#公共概念)类型。
 
 ### 边界核对
 

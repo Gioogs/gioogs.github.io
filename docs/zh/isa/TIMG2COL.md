@@ -125,7 +125,7 @@ void example(D &dst, const __half *image) {
 
 四个 PE 使用同一可读 image 调用；image 为连续 FP16 NHWC 4×5×16，1×1 核、stride=dilation=1、无 padding，起点为零。 四 PE 的实际输出行数依次为 16、4、0、0；PE0/1 对应原图按 NHWC 展开的前 16 行和后 4 行。PE2/3 无 Local 输出可读。
 
-`D` 是 16×16 的 [Local Tile](../README.md#公共概念)，`G` 是 [GM](../README.md#公共概念) 的 `global_tensor` 视图。
+`D` 是 16×16 的 [Local Tile](../concepts.md#公共概念)，`G` 是 [GM](../concepts.md#公共概念) 的 `global_tensor` 视图。
 
 ### 隐式行数与尾片消费
 

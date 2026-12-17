@@ -10,13 +10,13 @@
 
 ## 数学语义
 
-输入[有效形状](../README.md#公共概念)为 R×C：
+输入[有效形状](../concepts.md#公共概念)为 R×C：
 
 ```
 dst[0,c] = argmax(src[r,c], r = 0..R-1),  c = 0..C-1
 ```
 
-dst[0,c] 为每列最大值的最小行索引。索引从 0 开始，单位为元素位置。索引归约只输出索引，既不额外输出极值，也不将其编码进输入 dtype；输出为 U32，不读取旧 `dst`。[padding](../README.md#公共概念) 不参与计算。
+dst[0,c] 为每列最大值的最小行索引。索引从 0 开始，单位为元素位置。索引归约只输出索引，既不额外输出极值，也不将其编码进输入 dtype；输出为 U32，不读取旧 `dst`。[padding](../concepts.md#公共概念) 不参与计算。
 
 列归约按行号递增进行左折叠，ARG 从首个元素开始；ARG 使用该极值选择规则，保留最早获胜位置；NaN 及符号零由同一 MIN/MAX profile 处理。
 
@@ -59,7 +59,7 @@ void example(Output &dst, Input &src) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 输入 src[r,c]=r+c 时，所有结果索引为 31。
 
-`Input`、`Output` 是[Local Tile](../README.md#公共概念)类型。
+`Input`、`Output` 是[Local Tile](../concepts.md#公共概念)类型。
 
 ### 边界核对
 

@@ -64,7 +64,7 @@ void example(V &dst) {
 
 输出无需预先初始化。 有效输出全为 7。
 
-`V` 是元素为 uint32_t、形状 32×32 的 [Tile](../README.md#公共概念)。
+`V` 是元素为 uint32_t、形状 32×32 的 [Tile](../concepts.md#公共概念)。
 
 ### 边界核对
 

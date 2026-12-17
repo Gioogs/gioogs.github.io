@@ -94,7 +94,7 @@ void example(V &dst, V &src) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 src 有效元素全为 3 时，dst 有效元素全为 3；padding 的 definedness 按复制合同保持。
 
-`V` 是[Local Tile](../README.md#公共概念)类型。
+`V` 是[Local Tile](../concepts.md#公共概念)类型。
 
 ### Shared→Local CUBE
 
@@ -110,7 +110,7 @@ void shared_to_cube(Cube &dst, SharedTile<ND> &src) {
 
 src已发布、512B、有效16×8且全为3，PE0得到相同逻辑元素的独立M16结果。
 
-`ND` 是[Local Tile](../README.md#公共概念)类型，`Cube` 是 [M16 CUBE Tile](../README.md#公共概念)别名。
+`ND` 是[Local Tile](../concepts.md#公共概念)类型，`Cube` 是 [M16 CUBE Tile](../concepts.md#公共概念)别名。
 
 ### 四PE各提交一次的 Shared single
 

@@ -55,7 +55,7 @@ void example(V &dst, V &a, V &b) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 a 的每个 word 为 0x44332211、b 为 0x88776655 时，输出 word 为 0x66552211。
 
-`V` 是 [M16 CUBE Tile](../README.md#公共概念)别名。
+`V` 是 [M16 CUBE Tile](../concepts.md#公共概念)别名。
 
 ### 边界核对
 

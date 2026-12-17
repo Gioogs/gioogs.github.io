@@ -65,7 +65,7 @@ void example(V &dst, V &src, P &predicate) {
 
 src 和 predicate 均已定义，predicate 的 basis 与 V 匹配，dst 独立。 谓词为 true 的位置取 src，其余位置为 0。
 
-`V` 是 M32 CUBE 布局的 [Tile](../README.md#公共概念)别名，`P` 是以 `V` 为 basis 的[谓词类型](../predicate.md)。
+`V` 是 M32 CUBE 布局的 [Tile](../concepts.md#公共概念)别名，`P` 是以 `V` 为 basis 的[谓词类型](../predicate.md)。
 
 ## 类型、布局与容量
 

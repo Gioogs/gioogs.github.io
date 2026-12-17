@@ -62,7 +62,7 @@ void example(V &dst, V &src0, V &src1) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 src0 全为 6、src1 全为 2 时，有效输出全为 0。
 
-`V` 为 Vec 角色、普通 RowMajor 的 [Local Tile](../README.md#公共概念)，元素为 U32。
+`V` 为 Vec 角色、普通 RowMajor 的 [Local Tile](../concepts.md#公共概念)，元素为 U32。
 
 ### 边界核对
 

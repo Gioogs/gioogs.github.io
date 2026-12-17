@@ -12,7 +12,7 @@
 
 TGEMV 参数先写 mtx 后写 vec，但数学运算是 **vec[1,K]×mtx[K,N]**，D 为 1×N。输入顺序按声明中的 mtx、vec 传入。以C为初值，加上按组缩放后的乘积之和，再执行 options 选定的后处理；有效输出为 1×N，mtx 为 Right，vec 为 Left。
 
-逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。MX 先解码每侧的 scale 并缩放对应逻辑输入，再执行 FP32 融合乘加。E8M0 的 0xff 使对应乘积项及累加结果成为 canonical NaN。HiF4 使用 U32 scale 和 64 元素分组条款；GEMV 另按其类型域排除 HiF4X2。基础操作从零开始，ACC 从显式 C 开始；点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧 D；C 是显式输入 Tile。输出 [padding](../README.md#公共概念) 不属于数学结果。GEMV 仅 Local，Left 的有效行数为 1；不支持 Shared、transpose 或 CScale。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
+逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。MX 先解码每侧的 scale 并缩放对应逻辑输入，再执行 FP32 融合乘加。E8M0 的 0xff 使对应乘积项及累加结果成为 canonical NaN。HiF4 使用 U32 scale 和 64 元素分组条款；GEMV 另按其类型域排除 HiF4X2。基础操作从零开始，ACC 从显式 C 开始；点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧 D；C 是显式输入 Tile。输出 [padding](../concepts.md#公共概念) 不属于数学结果。GEMV 仅 Local，Left 的有效行数为 1；不支持 Shared、transpose 或 CScale。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
 
 ## C++ 接口
 
@@ -205,7 +205,7 @@ void explicit_slots2(D &dst, D &c, A16 &a, B8 &b, SB &sb) {
 | 1 | `scale3` 中的 `by_attr` 调用 |
 | 2 | `scale3` 中的 `by_options` 调用 |
 
-`A16`/`A8` 为 vec（Left）、`B16`/`B8` 为 mtx（Right）、`D` 为累加结果且兼作 C 的载体类型、`SA`/`SB` 为 scale 载体，是[Local Tile](../README.md#公共概念)类型。
+`A16`/`A8` 为 vec（Left）、`B16`/`B8` 为 mtx（Right）、`D` 为累加结果且兼作 C 的载体类型、`SA`/`SB` 为 scale 载体，是[Local Tile](../concepts.md#公共概念)类型。
 
 ### 后处理与辅助输出
 
