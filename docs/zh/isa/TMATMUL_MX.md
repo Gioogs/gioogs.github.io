@@ -12,7 +12,7 @@
 
 TMATMUL 计算 A[M,K]×B[K,N]。对于逻辑形状为 M×K 的 A 和 K×N 的 B，输出为 M×N，每个输出元素沿 K 维累加乘积。以零为初值，加上按组缩放后的乘积之和，再执行 options 选定的后处理。有效输出为当前 PE 的 M×N。
 
-基础操作从零开始。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。MX 先解码每侧的 scale 并缩放对应逻辑输入，再执行 FP32 融合乘加。E8M0 的 0xff 使对应乘积项及累加结果成为 canonical NaN。HiF4 使用 U32 scale 和 64 元素分组条款。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../README.md#公共概念) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
+基础操作从零开始。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。MX 先解码每侧的 scale 并缩放对应逻辑输入，再执行 FP32 融合乘加。E8M0 的 0xff 使对应乘积项及累加结果成为 canonical NaN。HiF4 使用 U32 scale 和 64 元素分组条款。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../concepts.md#公共概念) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
 
 ## C++ 接口
 
@@ -238,7 +238,7 @@ void explicit_slots2(D &dst, A16 &a, B8 &b, SB &sb) {
 | 1 | `scale3` 中的 `by_attr` 调用 |
 | 3 | `scale3` 中的 `by_options` 调用 |
 
-`A16`/`A8`、`B16`/`B8`、`D`、`SA`/`SB` 分别表达矩阵左输入、矩阵右输入、累加结果、scale 载体，是[Local Tile](../README.md#公共概念)类型。
+`A16`/`A8`、`B16`/`B8`、`D`、`SA`/`SB` 分别表达矩阵左输入、矩阵右输入、累加结果、scale 载体，是[Local Tile](../concepts.md#公共概念)类型。
 
 ### Local A 与 Shared B：显式 groupM
 

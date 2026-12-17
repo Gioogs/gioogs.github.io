@@ -63,7 +63,7 @@ void example(D &dst, D &src0, B &src1) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 广播源全为 2、src0 全为 6时，有效输出全为 4。
 
-`D`、`B` 是[Local Tile](../README.md#公共概念)类型。
+`D`、`B` 是[Local Tile](../concepts.md#公共概念)类型。
 
 ### 边界核对
 

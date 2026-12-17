@@ -2,7 +2,7 @@
 ---
 # TSTORE
 
-把已定义 Local 或已发布 [Shared](../README.md#公共概念) 源的有效矩形写入 [GM](../README.md#公共概念)；CUBE 源按逻辑元素转换为 GM ND 排列。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
+把已定义 Local 或已发布 [Shared](../concepts.md#公共概念) 源的有效矩形写入 [GM](../concepts.md#公共概念)；CUBE 源按逻辑元素转换为 GM ND 排列。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -62,7 +62,7 @@ void TSTORE(G &dst, S &&src);
 
 ### 参与写回的 PE
 
-Shared 重载的 [PEMask](../README.md#公共概念) 为编译期参与 PE 选择，默认 15；各参与者使用自己的 GM 基址和行距。Shared 重载的 `PEMask` 可为 0、1、2、4、8、12、14、15；0 为严格 no-op。每个参与 PE 写所选源视图，mask 不自动切分源。
+Shared 重载的 [PEMask](../concepts.md#公共概念) 为编译期参与 PE 选择，默认 15；各参与者使用自己的 GM 基址和行距。Shared 重载的 `PEMask` 可为 0、1、2、4、8、12、14、15；0 为严格 no-op。每个参与 PE 写所选源视图，mask 不自动切分源。
 
 ## 示例
 
@@ -79,7 +79,7 @@ void example(float *output, V &src) {
 
 `output` 指向可写的 32×32 连续 float 区域，`src` 已定义。`src` 全为 3 时，GM 的 1024 个元素均写为 3。
 
-`V` 是 [Tile](../README.md#公共概念) 类型。`G` 是可写目标使用的 [GM 视图](../README.md#公共概念)。
+`V` 是 [Tile](../concepts.md#公共概念) 类型。`G` 是可写目标使用的 [GM 视图](../concepts.md#公共概念)。
 
 ### Shared 写回与故障边界
 

@@ -10,13 +10,13 @@
 
 ## 数学语义
 
-输入[有效形状](../README.md#公共概念)为 R×C：
+输入[有效形状](../concepts.md#公共概念)为 R×C：
 
 ```
 dst[r,0] = max(src[r,c], c = 0..C-1),  r = 0..R-1
 ```
 
-逻辑输出为 R×1，值归约的源目标 dtype 相同，不做广播、不读取旧 `dst`。归约范围由源的有效列数决定。[padding](../README.md#公共概念) 不参与计算。
+逻辑输出为 R×1，值归约的源目标 dtype 相同，不做广播、不读取旧 `dst`。归约范围由源的有效列数决定。[padding](../concepts.md#公共概念) 不参与计算。
 
 行归约按列号递增进行左折叠，MIN/MAX 从首个元素开始；NaN 及符号零由同一 MIN/MAX profile 处理。
 
@@ -59,7 +59,7 @@ void example(Output &dst, Input &src) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 输入 src[r,c]=r+c 时，结果为 dst[r,0]=r+31。
 
-`Input`、`Output` 是[Local Tile](../README.md#公共概念)类型。
+`Input`、`Output` 是[Local Tile](../concepts.md#公共概念)类型。
 
 ### 边界核对
 

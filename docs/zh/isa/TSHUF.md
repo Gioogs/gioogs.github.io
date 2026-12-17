@@ -68,7 +68,7 @@ void example(V &dst, V &src, V &controls) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 controls 全为 1 时，宽度 16 的段内相邻两行互换。
 
-`V` 是 [M16 CUBE Tile](../README.md#公共概念)别名。
+`V` 是 [M16 CUBE Tile](../concepts.md#公共概念)别名。
 
 ### 边界核对
 

@@ -107,7 +107,7 @@ void cas32(uint32_t *memory, uint32_t *old_out,
 
 没有并发写入，memory 与 expect 全为 5、repl 全为 9 时，old_out 全为 5，memory 变为 9。若某元素原为 6，则该元素返回 6 且保持 6。
 
-`Values` 是[Local Tile](../README.md#公共概念)类型，`GM`、`GMInput` 是 `global_tensor` 视图；[TLOAD](TLOAD.md) 与 [TSTORE](TSTORE.md) 用于准备输入与写回结果。
+`Values` 是[Local Tile](../concepts.md#公共概念)类型，`GM`、`GMInput` 是 `global_tensor` 视图；[TLOAD](TLOAD.md) 与 [TSTORE](TSTORE.md) 用于准备输入与写回结果。
 
 ### 范围重载
 

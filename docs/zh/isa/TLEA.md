@@ -52,7 +52,7 @@ void offsets(O &dst, I &index) { TLEA(dst, index, 16); }
 
 index 为 -1、0、3 时结果分别为 -2、0、6 字节。
 
-`I` 与 `O` 是元素为 int32_t / int64_t、形状 8×32 的 [Tile](../README.md#公共概念)。
+`I` 与 `O` 是元素为 int32_t / int64_t、形状 8×32 的 [Tile](../concepts.md#公共概念)。
 
 ### 边界核对
 

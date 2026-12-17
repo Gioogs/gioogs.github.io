@@ -58,7 +58,7 @@ void example(V &dst, V &src) {
 
 四个 PE 都调用本函数；各 PE 的 src 已定义且几何一致，输出独立，peer_tid=0。 每个 PE 得到 PE0 的 src。
 
-`V` 是[Local Tile](../README.md#公共概念)类型。
+`V` 是[Local Tile](../concepts.md#公共概念)类型。
 
 ### 边界核对
 

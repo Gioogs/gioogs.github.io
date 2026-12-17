@@ -60,7 +60,7 @@ void example(V &dst, V &src, V &rows) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 src[r,c]=100*r+c、rows[r,c]=31-r 时，dst[r,c]=100*(31-r)+c。
 
-`V` 是[Local Tile](../README.md#公共概念)类型。
+`V` 是[Local Tile](../concepts.md#公共概念)类型。
 
 ### CUBE 输出与索引边界
 
@@ -76,7 +76,7 @@ void gather_cube(Result &dst, Input &src, Input &index) {
 
 src[r,c]=100*r+c，index[r,c]=31-r时，dst的逻辑结果为100*(31-r)+c，物理存储采用M32，输入及输出容量均512B。index=32或负的signed索引在输出发布前拒绝；输出padding为Null。此例按固定规范推导。
 
-`Input` 是[Local Tile](../README.md#公共概念)类型，`Result` 是 [M32 CUBE Tile](../README.md#公共概念)别名。
+`Input` 是[Local Tile](../concepts.md#公共概念)类型，`Result` 是 [M32 CUBE Tile](../concepts.md#公共概念)别名。
 
 ## 类型、布局与容量
 

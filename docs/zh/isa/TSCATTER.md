@@ -60,7 +60,7 @@ void example(V &dst, V &src, V &rows) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 src[r,c]=100*r+c、rows[r,c]=31-r 时，dst[r,c]=100*(31-r)+c；每列索引为排列，无重复目标。
 
-`V` 是[Local Tile](../README.md#公共概念)类型。
+`V` 是[Local Tile](../concepts.md#公共概念)类型。
 
 ### 不同行数与重复索引
 
@@ -76,7 +76,7 @@ void expand_rows(Output &dst, Source &src, Source &index) {
 
 src[0,c]=10+c、src[1,c]=20+c，index[0,c]=2、index[1,c]=3 时，输出前两行全零，后两行分别为10+c、20+c。若同列两个index都为2，重复目标预检拒绝整次操作。两侧物理容量分别256B和512B；索引按目标Part局部行号解释。此例按固定规范推导。
 
-`Source`、`Output` 是[Local Tile](../README.md#公共概念)类型。
+`Source`、`Output` 是[Local Tile](../concepts.md#公共概念)类型。
 
 ## 类型、布局与容量
 

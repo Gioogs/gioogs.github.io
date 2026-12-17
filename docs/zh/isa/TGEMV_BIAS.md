@@ -12,7 +12,7 @@
 
 TGEMV 参数先写 mtx 后写 vec，但数学运算是 **vec[1,K]×mtx[K,N]**，D 为 1×N。输入顺序按声明中的 mtx、vec 传入。先从零累加乘积，再按列加上 bias，最后执行 options 选定的后处理；有效输出为 1×N，mtx 为 Right，vec 为 Left。
 
-逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。普通浮点输入使用 FP32 累加，有符号和无符号整数分别使用 S32、U32。基础操作从零开始；BIAS 在完整点积结束后按结果类型相加。偏置在K维乘积累加完成后通过MatrixBiasResult加入，浮点舍入顺序按这一顺序执行。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../README.md#公共概念) 不属于数学结果。GEMV 仅 Local，Left 的有效行数为 1；不支持 Shared、transpose 或 CScale。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
+逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。普通浮点输入使用 FP32 累加，有符号和无符号整数分别使用 S32、U32。基础操作从零开始；BIAS 在完整点积结束后按结果类型相加。偏置在K维乘积累加完成后通过MatrixBiasResult加入，浮点舍入顺序按这一顺序执行。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../concepts.md#公共概念) 不属于数学结果。GEMV 仅 Local，Left 的有效行数为 1；不支持 Shared、transpose 或 CScale。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
 
 ## C++ 接口
 
@@ -89,7 +89,7 @@ void product(D &by_attr, D &by_options, Row &row, A16 &a, B16 &b, Bias &bias) {
 | 2 | `product` 中的 `by_attr` 调用 |
 | 1 | `product` 中的 `by_options` 调用 |
 
-`A16` 为 vec（Left）、`B16` 为 mtx（Right）、`D` 为累加结果，是[Local Tile](../README.md#公共概念)类型。
+`A16` 为 vec（Left）、`B16` 为 mtx（Right）、`D` 为累加结果，是[Local Tile](../concepts.md#公共概念)类型。
 
 ### 后处理与辅助输出
 

@@ -59,7 +59,7 @@ void example(V &dst, V &src) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 src 全为 6 时，有效输出全为 2。
 
-`V` 是元素为 float、形状 32×32 的 [Tile](../README.md#公共概念)。
+`V` 是元素为 float、形状 32×32 的 [Tile](../concepts.md#公共概念)。
 
 ### 边界核对
 
