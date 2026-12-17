@@ -68,7 +68,7 @@ void example(uint32_t *memory, V &src, V &offset) {
 
 memory 指向对齐的 32 个可写 U32；offset 已按上述公式初始化；各访问地址合法，无并发写。 按 offset[0,c]=4*c 访问第 c 个 GM 元素；GM 得到对应 src 值。
 
-`V` 是[Local Tile](../concepts.md#公共概念)类型，`G` 是 `global_tensor` 视图。
+`V` 是[Local Tile](../terms.md#常用术语)类型，`G` 是 `global_tensor` 视图。
 
 ### 范围重载
 

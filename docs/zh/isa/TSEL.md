@@ -86,7 +86,7 @@ void choose(V &dst, V &left, V &right) {
 
 输入已定义时，每个输出位置选择较小输入的原始位（NaN 由比较规则决定）。
 
-`V` 是 M32 CUBE 布局的 [Tile](../concepts.md#公共概念)别名，`P` 是以 `V` 为 basis 的[谓词类型](../predicate.md)；`TCMP` 按 `CmpMode::LT` 生成比较谓词，见 [TCMP](TCMP.md)。
+`V` 是 M32 CUBE 布局的 [Tile](../terms.md#常用术语)别名，`P` 是以 `V` 为 basis 的[谓词类型](../predicate.md)；`TCMP` 按 `CmpMode::LT` 生成比较谓词，见 [TCMP](TCMP.md)。
 
 ### 单 word 与双 word GPR 重载
 
@@ -105,7 +105,7 @@ void two_words(B &dst, B &yes, B &no) {
 
 yes全1、no全2，输入已定义、输出独立。single_word仅[31,0]取1；two_words仅[15,4]取1；其他位置取2。单word与双word示例分别覆盖M32的两列FP32和M16的八列S8。四类8位dtype共用双word编码；每个数值输入仍独立满足载体合法性。
 
-`F` 是 M32、`B` 是 M16 CUBE 布局的 [Tile](../concepts.md#公共概念)别名。
+`F` 是 M32、`B` 是 M16 CUBE 布局的 [Tile](../terms.md#常用术语)别名。
 
 ## 类型、布局与容量
 

@@ -66,7 +66,7 @@ void truncate(F32 &dst, F32 &src) { TCVT<LINX_RTZ>(dst, src); }
 
 src 全为 1.75 时 narrow 输出 1.75，truncate 输出 1.0；源已定义，输出独立。
 
-`F32`、`F16` 是[Local Tile](../concepts.md#公共概念)类型。
+`F32`、`F16` 是[Local Tile](../terms.md#常用术语)类型。
 
 ### E8M0 指数 scale 的双向转换
 

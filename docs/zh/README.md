@@ -11,7 +11,7 @@
 | [辅助接口](helpers.md) | 分片读取、分阶段写入、公共类型与选项。 |
 | [Reader](reader.md) · [Writer](writer.md) | 公开声明、动态形状、迭代器和完整示例。 |
 | [编程模型](programming-model.md) | 单 PE 算子、四 PE 协作、CUBE 矩阵乘和 FP4 Attention 分片。 |
-| [公共概念](concepts.md) | Tile、GM、PE、存储位置与操作数协议等术语定义。 |
+| [常用术语](terms.md) | Tile、GM、PE、存储位置与操作数协议等术语速查。 |
 | [公共类型与单位](types.md) · [片段位置与范围](fragment-geometry.md) | Tile 形状、存储容量、CELL 偏移和 Reader/Writer 范围。 |
 | [操作数协议](operand-roles.md) · [存储边界](storage-boundaries.md) | 参数角色、生命周期和 Shared 发布合同。 |
 

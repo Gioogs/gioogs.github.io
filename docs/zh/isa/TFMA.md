@@ -66,7 +66,7 @@ void example(V &dst, V &src0, V &src1, V &src2) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 src0/src1/src2 分别全为 2/3/4 时，输出全为 10。
 
-`V` 是元素为 float、形状 32×32 的 [Tile](../concepts.md#公共概念)。
+`V` 是元素为 float、形状 32×32 的 [Tile](../terms.md#常用术语)。
 
 ### 边界核对
 

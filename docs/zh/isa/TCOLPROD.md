@@ -10,13 +10,13 @@
 
 ## 数学语义
 
-输入[有效形状](../concepts.md#公共概念)为 R×C：
+输入[有效形状](../terms.md#常用术语)为 R×C：
 
 ```
 dst[0,c] = product(src[r,c], r = 0..R-1),  c = 0..C-1
 ```
 
-逻辑输出为 1×C，值归约的源目标 dtype 相同，不做广播、不读取旧 `dst`。归约范围由源的有效行数决定。[padding](../concepts.md#公共概念) 不参与计算。
+逻辑输出为 1×C，值归约的源目标 dtype 相同，不做广播、不读取旧 `dst`。归约范围由源的有效行数决定。[padding](../terms.md#常用术语) 不参与计算。
 
 列归约按行号递增进行左折叠，PROD 从同类型一开始；整数乘积按位宽取模，浮点每步产生的状态按位或汇总，结果保持规定的折叠顺序。
 
@@ -59,7 +59,7 @@ void example(Output &dst, Input &src) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 输入 src[r,c]=1 时，每个结果为 1。
 
-`Input`、`Output` 是[Local Tile](../concepts.md#公共概念)类型。
+`Input`、`Output` 是[Local Tile](../terms.md#常用术语)类型。
 
 ### 边界核对
 

@@ -97,7 +97,7 @@ void example(V &dst, V &src0, V &src1) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 src0 全为 6、src1 全为 2 时，有效输出全为 6。
 
-`V` 是元素为 uint32_t、形状 32×32 的 [Tile](../concepts.md#公共概念)。
+`V` 是元素为 uint32_t、形状 32×32 的 [Tile](../terms.md#常用术语)。
 
 ### PredicateCell 与混合重载
 
@@ -121,7 +121,7 @@ void numeric_predicate(N &dst, N &x, InputPredicate &p) {
 
 p由合法比较产生且全true，q全false，x全为U8的2；每个函数的输出独立。predicates的结果全true，basis为U8；两个混合函数结果全为3。谓词布局与逻辑有效形状保持32×4，按各自存储几何校验。RowMajor packed谓词不满足这些专用重载。
 
-`N`、`F` 是 M32 CUBE 布局的 [Tile](../concepts.md#公共概念)别名，`InputPredicate`、`OutputPredicate` 是以对应数值类型为 basis 的[谓词类型](../predicate.md)。
+`N`、`F` 是 M32 CUBE 布局的 [Tile](../terms.md#常用术语)别名，`InputPredicate`、`OutputPredicate` 是以对应数值类型为 basis 的[谓词类型](../predicate.md)。
 
 ## 类型、布局与容量
 

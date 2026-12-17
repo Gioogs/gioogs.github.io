@@ -16,7 +16,7 @@
 dst[r,c] = s+c（descending=0）或 s-c（descending=1）
 ```
 
-dst(out) 不需初始化，s(in) 是起始值，没有默认实参。descending 默认 0，只能为 0/1。整数起点按目标宽度解释，结果按目标元素位宽取模。[padding](../concepts.md#公共概念) 不作为有效序列。
+dst(out) 不需初始化，s(in) 是起始值，没有默认实参。descending 默认 0，只能为 0/1。整数起点按目标宽度解释，结果按目标元素位宽取模。[padding](../terms.md#常用术语) 不作为有效序列。
 
 ## C++ 接口
 
@@ -59,7 +59,7 @@ void example(V &dst) {
 
 输出无需预先初始化。 输出为 10..41。
 
-`V` 是[Local Tile](../concepts.md#公共概念)类型。
+`V` 是[Local Tile](../terms.md#常用术语)类型。
 
 ### 边界核对
 

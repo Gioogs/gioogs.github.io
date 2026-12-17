@@ -57,7 +57,7 @@ void example(V &dst, V &a, V &b, I &indices) {
 
 a/b/indices 已定义，indices 与数值源不 alias，dst 独立。 indices 全为 0 时，每个输出字节取对应行片中 a 的局部表第 0 字节。
 
-`V`、`I` 是 [M16 CUBE Tile](../concepts.md#公共概念)别名。
+`V`、`I` 是 [M16 CUBE Tile](../terms.md#常用术语)别名。
 
 ### 边界核对
 

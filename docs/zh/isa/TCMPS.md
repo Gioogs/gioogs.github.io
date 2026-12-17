@@ -83,7 +83,7 @@ void example(P &dst, V &src) {
 
 输入 Tile 已初始化，输出与输入使用不同对象。 src 全为 1 时，各有效谓词为 true。
 
-`V` 是 M32 CUBE 布局的 [Tile](../concepts.md#公共概念)别名，`P` 是以 `V` 为 basis 的[谓词类型](../predicate.md)。
+`V` 是 M32 CUBE 布局的 [Tile](../terms.md#常用术语)别名，`P` 是以 `V` 为 basis 的[谓词类型](../predicate.md)。
 
 ### U8 双 word 掩码与选择
 
@@ -101,7 +101,7 @@ void select_below(U8 &dst, U8 &src, U8 &fallback) {
 
 src 与 fallback 的全部有效元素已初始化，dst 为独立输出对象。每个位置在 src 小于 128 时保留 src，否则选择 fallback；low 覆盖第 0..3 列，high 覆盖第 4..7 列。
 
-`U8` 是 M16 CUBE 布局的 [Tile](../concepts.md#公共概念)别名；`TSEL` 的 `GPRMask` 双 word 重载见 [TSEL](TSEL.md#数学语义)。
+`U8` 是 M16 CUBE 布局的 [Tile](../terms.md#常用术语)别名；`TSEL` 的 `GPRMask` 双 word 重载见 [TSEL](TSEL.md#数学语义)。
 
 ## 类型、布局与容量
 
