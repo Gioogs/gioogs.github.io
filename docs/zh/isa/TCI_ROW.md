@@ -16,7 +16,7 @@
 dst[r,c] = s + r
 ```
 
-TCI_ROW 等价于步长 (1,0)。dst(out) 不需初始化，s(in) 是起始值，没有默认实参。整数起点按目标宽度解释，结果按目标元素位宽取模。[padding](../concepts.md#公共概念) 不作为有效序列。
+TCI_ROW 等价于步长 (1,0)。dst(out) 不需初始化，s(in) 是起始值，没有默认实参。整数起点按目标宽度解释，结果按目标元素位宽取模。[padding](../terms.md#常用术语) 不作为有效序列。
 
 ## C++ 接口
 
@@ -58,7 +58,7 @@ void example(V &dst) {
 
 输出无需预先初始化。 第 r 行全为 10+r。
 
-`V` 是 [M16 CUBE Tile](../concepts.md#公共概念)别名。
+`V` 是 [M16 CUBE Tile](../terms.md#常用术语)别名。
 
 ### 边界核对
 

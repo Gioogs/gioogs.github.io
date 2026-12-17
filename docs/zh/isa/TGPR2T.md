@@ -60,7 +60,7 @@ void example(V &dst) {
 
 该 M16 示例将 plane 1 的第 0 行和 plane 8 的第 0 行设为 1，因此 dst[0,0]=2、dst[0,1]=1，其余元素为 0。这里的下标表示结果的逻辑坐标。
 
-`V` 是 [M16 CUBE Tile](../concepts.md#公共概念)别名。
+`V` 是 [M16 CUBE Tile](../terms.md#常用术语)别名。
 
 ### 边界核对
 

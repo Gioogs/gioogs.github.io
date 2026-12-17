@@ -72,7 +72,7 @@ void example(uint32_t *memory, V &src, V &offset, Mask &mask) {
 
 memory 指向对齐的 32 个可写 U32；offset 已按上述公式初始化，mask 全为 1；各访问地址合法，无并发写。 按 offset[0,c]=4*c 访问第 c 个 GM 元素；GM 得到对应 src 值。
 
-`V`、`Mask` 是[Local Tile](../concepts.md#公共概念)类型，`G` 是 `global_tensor` 视图。
+`V`、`Mask` 是[Local Tile](../terms.md#常用术语)类型，`G` 是 `global_tensor` 视图。
 
 ### 范围重载
 
@@ -112,7 +112,7 @@ void cube_mask(uint32_t *memory, V &src, V &offset, V &selector) {
 
 selector全为1、offset[r,c]=4*(4*r+c)，memory指向128个对齐U32时，所有位置参与访问。selector全0时，GM访问全部被抑制。调用者提供已定义的输入，gather输出独立；scatter输入保持已定义。
 
-`V` 是 [M32 CUBE Tile](../concepts.md#公共概念)别名，`P` 是以 `V` 为 basis 的[谓词类型](../predicate.md)；`TCMPS` 见 [TCMPS](TCMPS.md#数学语义)。
+`V` 是 [M32 CUBE Tile](../terms.md#常用术语)别名，`P` 是以 `V` 为 basis 的[谓词类型](../predicate.md)；`TCMPS` 见 [TCMPS](TCMPS.md#数学语义)。
 
 ## 类型、布局与容量
 

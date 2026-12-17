@@ -2,7 +2,7 @@
 ---
 # TLOAD
 
-将 [GM](../concepts.md#公共概念) 数据加载到 Local 或 [Shared](../concepts.md#公共概念) Tile；目标为 Local CUBE 时同时完成 ND→CELL 布局转换。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
+将 [GM](../terms.md#常用术语) 数据加载到 Local 或 [Shared](../terms.md#常用术语) Tile；目标为 Local CUBE 时同时完成 ND→CELL 布局转换。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -82,7 +82,7 @@ void TLOAD(D &&dst, const G &src);
 
 ### PEMask 与 PE 的对应
 
-[PEMask](../concepts.md#公共概念) 是四 PE 的语义位掩码，可编码值为 0、1、2、4、8、12、14、15。
+[PEMask](../terms.md#常用术语) 是四 PE 的语义位掩码，可编码值为 0、1、2、4、8、12、14、15。
 
 | PE | 位 | `PEMask` 取值 |
 | --- | --- | --- |

@@ -12,7 +12,7 @@
 
 TMATMUL 计算 A[M,K]×B[K,N]。对于逻辑形状为 M×K 的 A 和 K×N 的 B，输出为 M×N，每个输出元素沿 K 维累加乘积。先从零累加乘积，再按列加上 bias，最后执行 options 选定的后处理。有效输出为当前 PE 的 M×N。
 
-基础操作从零开始，BIAS 在完整点积结束后按结果类型相加。偏置在K维乘积累加完成后通过MatrixBiasResult加入，浮点舍入顺序按这一顺序执行。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../concepts.md#公共概念) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
+基础操作从零开始，BIAS 在完整点积结束后按结果类型相加。偏置在K维乘积累加完成后通过MatrixBiasResult加入，浮点舍入顺序按这一顺序执行。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../terms.md#常用术语) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
 
 ## C++ 接口
 
@@ -104,7 +104,7 @@ void product(D &by_attr, D &by_options, Row &row, A16 &a, B16 &b, Bias &bias) {
 | 1 | `product` 中的 `by_attr` 调用 |
 | 3 | `product` 中的 `by_options` 调用 |
 
-`A16`、`B16`、`D` 分别表达矩阵左输入、矩阵右输入、结果输出，`Bias` 为按列广播输入，是[Local Tile](../concepts.md#公共概念)类型。
+`A16`、`B16`、`D` 分别表达矩阵左输入、矩阵右输入、结果输出，`Bias` 为按列广播输入，是[Local Tile](../terms.md#常用术语)类型。
 
 ### Local A 与 Shared B：显式 groupM
 
