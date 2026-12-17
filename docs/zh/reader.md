@@ -64,4 +64,4 @@ void read_twice(Part &dst, Parent &src) {
 
 ## 支持的操作
 
-在[操作索引](README.md#操作索引)选择操作，检查参数角色中的 Reader 片段一列。
+在[操作索引](README.md#操作索引)选择操作，检查模板参数中的 [Readable](operand-roles.md#三类参数) 角色。

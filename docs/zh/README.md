@@ -7,8 +7,7 @@
 | 入口 | 内容 |
 | --- | --- |
 | [操作索引](#操作索引) | 按功能查询 131 个操作页和 271 条重载。 |
-| [变体索引](variants.md) | Writer 输出及需要显式选择的操作变体。 |
-| [辅助接口](helpers.md) | 分片读取、分阶段写入、公共类型与选项。 |
+| [Writer 输出索引](variants.md) | 接受 Writer 输出描述的全部 97 个操作。 |
 | [Reader](reader.md) · [Writer](writer.md) | 公开声明、动态形状、迭代器和完整示例。 |
 | [编程模型](programming-model.md) | 单 PE 算子、四 PE 协作、CUBE 矩阵乘和 FP4 Attention 分片。 |
 | [常用术语](terms.md) | Tile、GM、PE、存储位置与操作数协议等术语速查。 |
