@@ -27,8 +27,8 @@ void TUNPACK(D &&dst, S &&src, uint64_t control);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
-| `S` | `src` 的类型，Local Tile | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `S` | `src` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 ### 参数
 

@@ -63,11 +63,11 @@ void TLOAD(D &&dst, const G &src);
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
 | `Pad` | Local CUBE 尾部填充值：Zero、Max、Min、Null | 显式指定；仅 CUBE 重载 |
-| `D` | `dst` 的类型，Local Tile 或 Shared Tile | 由实参推导 |
-| `G` | GM 视图的元素类型、基址和访问属性 | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile 或 Shared Tile；[Writable](../operand-roles.md#三类参数) 或 [SharedWritable](../types.md#shared-操作数协议) | 由实参推导 |
+| `G` | GM 视图的元素类型、基址和访问属性；[GlobalMemoryView](../types.md#globalmemoryview) | 由实参推导 |
 | `shp` | Shared 形状类型 | 返回值形式须显式指定；目标实参形式可推导 |
 | `PEMask` | 编译期参与 PE 位掩码 | 普通 Shared 显式指定；权重重载为 1 |
-| `gm_shape` | GM 视图类型 | 由实参推导 |
+| `gm_shape` | GM 视图类型；[GlobalMemoryView](../types.md#globalmemoryview) | 由实参推导 |
 | `WeightLayout` | 权重源布局 | 显式指定 |
 
 ### 参数

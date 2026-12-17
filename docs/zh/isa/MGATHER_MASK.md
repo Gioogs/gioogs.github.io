@@ -37,10 +37,10 @@ void MGATHER_MASK(D &&dst, const G &src, I &&offset, M &&mask,
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
-| `I` | `offset` 的类型，Local Tile，字节位移载体 | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `I` | `offset` 的类型，Local Tile，字节位移载体；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 | `M` | `mask` 的类型，Local Tile，IndexedMaskReadable 掩码 | 由实参推导 |
-| `G` | GlobalMemoryView 的元素类型、基址和访问属性 | 由实参推导 |
+| `G` | [GlobalMemoryView](../types.md#globalmemoryview) 的元素类型、基址和访问属性 | 由实参推导 |
 | `Pad` | padding 方式 | `TmaPadValue::Null` |
 
 ### 参数

@@ -33,7 +33,7 @@ void TEXPANDS(D &&dst, element_type_t<D> s,
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
 
 D 推导目标计算视图；dst 为 out，s 为 in。没有数值输入；默认有效维度取目标计算视图。
 

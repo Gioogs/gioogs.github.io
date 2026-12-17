@@ -30,8 +30,8 @@ void GMOV(D &&dst, uint64_t peer_tid, S &&src);
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
 | `PEMask` | 编译期参与 PE 位掩码，可取 0、1、2、4、8、12、14、15；0 为严格 no-op | `15` |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
-| `S` | `src` 的类型，Local Tile | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `S` | `src` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 ### 参数
 

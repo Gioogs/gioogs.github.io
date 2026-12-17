@@ -25,7 +25,7 @@ void TPREFETCH(const G &src, uint32_t valid_col, uint32_t valid_row);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `G` | GlobalMemoryView 的元素类型、基址和访问属性 | 由实参推导 |
+| `G` | [GlobalMemoryView](../types.md#globalmemoryview) 的元素类型、基址和访问属性 | 由实参推导 |
 
 ### 参数
 

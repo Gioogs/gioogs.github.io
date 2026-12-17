@@ -35,10 +35,10 @@ void TFMA(D &&dst, A &&src0, B &&src1, C &&src2);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
-| `A` | `src0` 的类型，Local Tile | 由实参推导 |
-| `B` | `src1` 的类型，Local Tile | 由实参推导 |
-| `C` | `src2` 的类型，Local Tile | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `A` | `src0` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
+| `B` | `src1` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
+| `C` | `src2` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 D/A/B/C 独立推导输出及三个输入的计算视图；dst 为 out，src0/1/2 为 in，无默认参数。四者物理形状、有效形状、dtype 和所选布局相同。
 

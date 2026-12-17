@@ -33,8 +33,8 @@ void TCOLPROD(tile_shape_out &&dst, tile_shape_in &&src);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `tile_shape_out` | `dst` 的类型，Local Tile | 由实参推导 |
-| `tile_shape_in` | `src` 的类型，Local Tile | 由实参推导 |
+| `tile_shape_out` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `tile_shape_in` | `src` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 ### 参数
 

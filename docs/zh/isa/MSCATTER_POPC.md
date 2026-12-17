@@ -37,7 +37,7 @@ void MSCATTER_POPC(uint64_t base, I &&index,
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `I` | `index` 的类型，Local Tile，字节位移载体 | 由实参推导 |
+| `I` | `index` 的类型，Local Tile，字节位移载体；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 ### 参数
 

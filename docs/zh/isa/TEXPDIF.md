@@ -33,9 +33,9 @@ void TEXPDIF(D &&dst, A &&src0, B &&src1);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
-| `A` | `src0` 的类型，Local Tile | 由实参推导 |
-| `B` | `src1` 的类型，Local Tile | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `A` | `src0` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
+| `B` | `src1` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 D/A/B 分别是输出/左输入/右输入的计算视图；dst 为 out，src0/1 为 in，无默认参数。输入输出布局及逻辑有效形状相同。
 

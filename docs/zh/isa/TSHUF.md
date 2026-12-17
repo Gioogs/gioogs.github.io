@@ -38,9 +38,9 @@ void TSHUF(D &&dst, S &&src, C &&controls, uint64_t control);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
-| `S` | `src` 的类型，Local Tile，数值载体 | 由实参推导 |
-| `C` | `controls` 的类型，Local Tile，U32 控制视图 | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `S` | `src` 的类型，Local Tile，数值载体；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
+| `C` | `controls` 的类型，Local Tile，U32 控制视图；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 ### 参数
 

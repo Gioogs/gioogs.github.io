@@ -51,10 +51,10 @@ void TSTORE_ATOMIC_INC(G &dst, S &&src, P &&active);
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
 | `PEMask` | 编译期参与 PE 位掩码，含义及可用集合按本操作合同 | 15 |
-| `G` | GlobalMemoryView 的元素类型、基址和访问属性 | 由实参推导 |
-| `S` | 对应函数参数的计算视图类型，约束见声明 | 由实参推导 |
+| `G` | [GlobalMemoryView](../types.md#globalmemoryview) 的元素类型、基址和访问属性 | 由实参推导 |
+| `S` | 对应函数参数的计算视图类型，约束见声明；[Readable](../operand-roles.md#三类参数) 或 [SharedReadable](../types.md#shared-操作数协议) | 由实参推导 |
 | `PredInv` | 谓词形式：是否反选 active | false |
-| `P` | 对应函数参数的计算视图类型，约束见声明 | 由实参推导 |
+| `P` | 对应函数参数的计算视图类型，约束见声明；[PredicateReadable](../predicate.md) | 由实参推导 |
 
 | 参数 | 协议或存储角色 | 普通 Tile |
 | --- | --- | --- |

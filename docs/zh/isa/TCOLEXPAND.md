@@ -33,8 +33,8 @@ void TCOLEXPAND(D &&dst, S &&src);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
-| `S` | `src` 的类型，Local Tile，广播源 | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `S` | `src` 的类型，Local Tile，广播源；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 D 为输出类型，S 为广播源类型。模板独立是为了容纳不同形状，dtype 配对遵守本页规则。
 

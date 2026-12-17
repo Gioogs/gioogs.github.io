@@ -25,8 +25,8 @@ void TLEA(D &&dst, S &&src, unsigned element_bits);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型，Local Tile，S64/U64 输出 | 由实参推导 |
-| `S` | `src` 的类型，Local Tile，S32/S64/U32/U64 索引 | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile，S64/U64 输出；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `S` | `src` 的类型，Local Tile，S32/S64/U32/U64 索引；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 ### 参数
 

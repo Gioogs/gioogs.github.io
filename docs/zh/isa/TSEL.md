@@ -52,10 +52,10 @@ struct GPRMask { uint64_t low; uint64_t high; };
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的输出计算视图类型，Local Tile | 由实参推导 |
-| `P` | 谓词 Tile 重载中 `mask` 的谓词计算视图类型 | 由实参推导 |
-| `T` | `when_true` 的输入计算视图类型，Local Tile | 由实参推导 |
-| `F` | `when_false` 的输入计算视图类型，Local Tile | 由实参推导 |
+| `D` | `dst` 的输出计算视图类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `P` | 谓词 Tile 重载中 `mask` 的谓词计算视图类型；[PredicateReadable](../predicate.md) | 由实参推导 |
+| `T` | `when_true` 的输入计算视图类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
+| `F` | `when_false` 的输入计算视图类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 ### 参数
 

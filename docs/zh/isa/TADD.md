@@ -35,9 +35,9 @@ void TADD(D &&dst, A &&src0, B &&src1,
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
-| `A` | `src0` 的类型，Local Tile | 由实参推导 |
-| `B` | `src1` 的类型，Local Tile | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `A` | `src0` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
+| `B` | `src1` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 三个操作数为独立类型；计算视图的 dtype、物理形状、布局和容量匹配。
 

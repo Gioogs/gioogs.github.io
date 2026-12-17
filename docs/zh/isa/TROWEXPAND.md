@@ -36,8 +36,8 @@ BroadcastByteOffset 为编译期字节偏移，默认 0。
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
 | `BroadcastByteOffset` | ROW 广播字节偏移 | `0` |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
-| `S` | `src` 的类型，Local Tile，广播源 | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `S` | `src` 的类型，Local Tile，广播源；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 ### 参数
 

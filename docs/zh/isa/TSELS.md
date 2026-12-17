@@ -34,9 +34,9 @@ void TSELS(D &&dst, P &&predicate, element_type_t<S> false_scalar,
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
-| `P` | `predicate` 的类型，PredicateTile | 由实参推导 |
-| `S` | `src_true` 的类型，Local Tile | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `P` | `predicate` 的类型，PredicateTile；[PredicateReadable](../predicate.md) | 由实参推导 |
+| `S` | `src_true` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 D/P/S 独立推导；谓词逻辑有效形状和布局与 payload 匹配；比较 basis 不限制 payload 位宽，数值源目标 dtype 相同。
 
