@@ -47,8 +47,8 @@ void TSTORE(G &dst, S &&src);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `G` | `dst` 的类型，GM 视图（元素类型、基址和访问属性） | 由实参推导 |
-| `S` | `src` 的类型，Local Tile 或已发布 Shared 源 | 由实参推导 |
+| `G` | `dst` 的类型，GM 视图（元素类型、基址和访问属性）；[GlobalMemoryView](../types.md#globalmemoryview) | 由实参推导 |
+| `S` | `src` 的类型，Local Tile 或已发布 Shared 源；[Readable](../operand-roles.md#三类参数) 或 [SharedReadable](../types.md#shared-操作数协议) | 由实参推导 |
 | `PEMask` | 编译期参与 PE 位掩码，含义及可用集合按本操作合同 | 15 |
 
 ### 参数

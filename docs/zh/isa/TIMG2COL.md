@@ -70,8 +70,8 @@ void TIMG2COL(SharedTile<Shape> &dst, const G &src, TIMG2COLParams params);
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
 | `SourceOrder` | GM 图像顺序 NORM=NHWC、DN2ND=NCHW | Local 与四 PE Shared 重载默认 `NORM`；单 PE Shared 重载显式指定 |
-| `D` | Local 目标 Tile 类型或四 PE Shared 输出描述类型 | 由实参推导 |
-| `G` | GM 视图的元素类型、基址和访问属性 | 由实参推导 |
+| `D` | Local 目标 Tile 类型或四 PE Shared 输出描述类型；[SharedAssemblyOutput](../types.md#shared-操作数协议) | 由实参推导 |
+| `G` | GM 视图的元素类型、基址和访问属性；[GlobalMemoryView](../types.md#globalmemoryview) | 由实参推导 |
 | `PEMask` | 编译期参与 PE 位掩码，含义及可用集合按本操作合同 | 显式指定 |
 | `Shape` | 完整 Shared 形状类型 | 由实参推导 |
 

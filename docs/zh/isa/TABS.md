@@ -33,8 +33,8 @@ void TABS(D &&dst, S &&src);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
-| `S` | `src` 的类型，Local Tile | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `S` | `src` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 D/S 独立推导输出与输入视图类型；dst 为 out，src 为 in，均无默认实参。有效计算区域来自 src。源目标计算视图的 dtype、形状与布局须匹配。
 

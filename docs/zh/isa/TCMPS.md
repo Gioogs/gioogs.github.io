@@ -53,8 +53,8 @@ uint64_t TCMPS(S &&src, element_type_t<S> s);
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
 | `Mode` | 比较枚举 EQ/NE/LT/GT/LE/GE | 显式指定 |
-| `D` | 谓词 Tile 重载的目标计算视图类型 | 由实参推导 |
-| `S` | 数值源 src 的计算视图类型，Local Tile | 由实参推导 |
+| `D` | 谓词 Tile 重载的目标计算视图类型；[PredicateWritable](../predicate.md) | 由实参推导 |
+| `S` | 数值源 src 的计算视图类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 | `High` | GPR 重载中选择 8 位比较结果的高半部 | `false` |
 
 ### 参数

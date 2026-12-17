@@ -25,10 +25,10 @@ void TPERMUTE(D &&dst, A &&src0, B &&src1, I &&indices);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
-| `A` | `src0` 的类型，Local Tile，数值载体 | 由实参推导 |
-| `B` | `src1` 的类型，Local Tile，数值载体 | 由实参推导 |
-| `I` | `indices` 的类型，Local Tile，U8 字节索引 | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `A` | `src0` 的类型，Local Tile，数值载体；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
+| `B` | `src1` 的类型，Local Tile，数值载体；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
+| `I` | `indices` 的类型，Local Tile，U8 字节索引；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 ### 参数
 

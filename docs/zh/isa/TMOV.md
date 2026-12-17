@@ -60,8 +60,8 @@ void TMOV(D &dst, S &&src);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的目标计算视图类型 | 由实参推导 |
-| `S` | `src` 的源计算视图类型 | 由实参推导 |
+| `D` | `dst` 的目标计算视图类型；[Writable](../operand-roles.md#三类参数) 或 [SharedWritable](../types.md#shared-操作数协议) | 由实参推导 |
+| `S` | `src` 的源计算视图类型；[Readable](../operand-roles.md#三类参数) 或 [SharedReadable](../types.md#shared-操作数协议) | 由实参推导 |
 | `PEMask` | 编译期参与 PE 位掩码，含义及可用集合按本操作合同 | Local→Shared 显式指定；Shared→Local 默认 `15` |
 
 ### 参数

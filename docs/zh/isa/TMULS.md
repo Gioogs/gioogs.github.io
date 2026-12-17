@@ -33,8 +33,8 @@ void TMULS(D &&dst, S &&src, element_type_t<S> s);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型，Local Tile | 由实参推导 |
-| `S` | `src` 的类型，Local Tile | 由实参推导 |
+| `D` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `S` | `src` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 D/S 独立推导目标与源计算视图；dst 为 out，src 为 in，s 为 in，标量类型为 `element_type_t<S>`，无独立的「标量类型提升」模板参数。
 

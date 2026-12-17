@@ -54,10 +54,10 @@ void MGATHER_CAS(DstTile &&observedOld, uint64_t base,
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `DstTile` | `observedOld` 的类型，Local Tile | 由实参推导 |
-| `IndexTile` | `byteDisplacements` 的类型，Local Tile，字节位移载体 | 由实参推导 |
-| `ExpectedTile` | `expected` 的类型，Local Tile | 由实参推导 |
-| `ReplacementTile` | `replacement` 的类型，Local Tile | 由实参推导 |
+| `DstTile` | `observedOld` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `IndexTile` | `byteDisplacements` 的类型，Local Tile，字节位移载体；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
+| `ExpectedTile` | `expected` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
+| `ReplacementTile` | `replacement` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 ### 参数
 

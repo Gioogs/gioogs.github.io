@@ -65,9 +65,9 @@ void TOR(D &&dst, A &&src0, B &&src1,
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `D` | `dst` 的类型；数值与混合重载为 Local Tile，Predicate/Predicate 重载为 PredicateTile | 由实参推导 |
-| `A` | `src0` 的类型；数值重载为 Local Tile，谓词输入为 PredicateTile | 由实参推导 |
-| `B` | `src1` 的类型；数值重载为 Local Tile，谓词输入为 PredicateTile | 由实参推导 |
+| `D` | `dst` 的类型；数值与混合重载为 Local Tile，Predicate/Predicate 重载为 PredicateTile；[Writable](../operand-roles.md#三类参数) 或 [PredicateWritable](../predicate.md) | 由实参推导 |
+| `A` | `src0` 的类型；数值重载为 Local Tile，谓词输入为 PredicateTile；[Readable](../operand-roles.md#三类参数) 或 [PredicateReadable](../predicate.md) | 由实参推导 |
+| `B` | `src1` 的类型；数值重载为 Local Tile，谓词输入为 PredicateTile；[Readable](../operand-roles.md#三类参数) 或 [PredicateReadable](../predicate.md) | 由实参推导 |
 
 ### 参数
 
