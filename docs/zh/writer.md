@@ -118,4 +118,48 @@ TADD 等按输入选择计算维度的操作使用输入视图及 UserValidCol/R
 
 ## 支持的操作
 
-通过[Writer 输出索引](variants.md#writer-输出)查找使用 Writer 的操作，再检查该页的重载及参数角色。
+用对应的操作名传入 Writer 输出描述，再检查该操作页的重载、参数角色和专用约束。各分类的全部操作见[操作索引](README.md#操作索引)；下表列出模板参数接受 Writable 角色的 97 个操作。
+
+### 逐元素
+
+[TABS](isa/TABS.md)、[TADD](isa/TADD.md)、[TAND](isa/TAND.md)、[TDIV](isa/TDIV.md)、[TEXP](isa/TEXP.md)、[TEXPDIF](isa/TEXPDIF.md)、[TFMA](isa/TFMA.md)、[TLOG](isa/TLOG.md)、[TMAX](isa/TMAX.md)、[TMIN](isa/TMIN.md)、[TMUL](isa/TMUL.md)、[TNEG](isa/TNEG.md)、[TNOT](isa/TNOT.md)、[TOR](isa/TOR.md)、[TRECIP](isa/TRECIP.md)、[TRELU](isa/TRELU.md)、[TREM](isa/TREM.md)、[TRSQRT](isa/TRSQRT.md)、[TSEL](isa/TSEL.md)、[TSHL](isa/TSHL.md)、[TSHR](isa/TSHR.md)、[TSQRT](isa/TSQRT.md)、[TSUB](isa/TSUB.md)、[TXOR](isa/TXOR.md)
+
+### 标量
+
+[TADDS](isa/TADDS.md)、[TANDS](isa/TANDS.md)、[TDIVS](isa/TDIVS.md)、[TEXPANDS](isa/TEXPANDS.md)、[TMAXS](isa/TMAXS.md)、[TMINS](isa/TMINS.md)、[TMULS](isa/TMULS.md)、[TORS](isa/TORS.md)、[TREMS](isa/TREMS.md)、[TSELS](isa/TSELS.md)、[TSHLS](isa/TSHLS.md)、[TSHRS](isa/TSHRS.md)、[TSUBS](isa/TSUBS.md)、[TXORS](isa/TXORS.md)
+
+### 规约
+
+[TCOLARGMAX](isa/TCOLARGMAX.md)、[TCOLARGMIN](isa/TCOLARGMIN.md)、[TCOLMAX](isa/TCOLMAX.md)、[TCOLMIN](isa/TCOLMIN.md)、[TCOLPROD](isa/TCOLPROD.md)、[TCOLSUM](isa/TCOLSUM.md)、[TROWARGMAX](isa/TROWARGMAX.md)、[TROWARGMIN](isa/TROWARGMIN.md)、[TROWMAX](isa/TROWMAX.md)、[TROWMIN](isa/TROWMIN.md)、[TROWPROD](isa/TROWPROD.md)、[TROWSUM](isa/TROWSUM.md)
+
+### 广播
+
+[TCOLEXPAND](isa/TCOLEXPAND.md)、[TCOLEXPANDADD](isa/TCOLEXPANDADD.md)、[TCOLEXPANDDIV](isa/TCOLEXPANDDIV.md)、[TCOLEXPANDEXPDIF](isa/TCOLEXPANDEXPDIF.md)、[TCOLEXPANDMAX](isa/TCOLEXPANDMAX.md)、[TCOLEXPANDMIN](isa/TCOLEXPANDMIN.md)、[TCOLEXPANDMUL](isa/TCOLEXPANDMUL.md)、[TCOLEXPANDSUB](isa/TCOLEXPANDSUB.md)、[TROWEXPAND](isa/TROWEXPAND.md)、[TROWEXPANDADD](isa/TROWEXPANDADD.md)、[TROWEXPANDDIV](isa/TROWEXPANDDIV.md)、[TROWEXPANDEXPDIF](isa/TROWEXPANDEXPDIF.md)、[TROWEXPANDMAX](isa/TROWEXPANDMAX.md)、[TROWEXPANDMIN](isa/TROWEXPANDMIN.md)、[TROWEXPANDMUL](isa/TROWEXPANDMUL.md)、[TROWEXPANDSUB](isa/TROWEXPANDSUB.md)
+
+### 比较与转换
+
+[TCMP](isa/TCMP.md)、[TCMPS](isa/TCMPS.md)、[TCVT](isa/TCVT.md)
+
+### 序列与 Local 索引
+
+[TCI](isa/TCI.md)、[TCI_2D](isa/TCI_2D.md)、[TCI_COL](isa/TCI_COL.md)、[TCI_ROW](isa/TCI_ROW.md)、[TGATHER](isa/TGATHER.md)、[TSCATTER](isa/TSCATTER.md)、[TTRI](isa/TTRI.md)
+
+### 重排
+
+[TGPR2T](isa/TGPR2T.md)、[TPACK](isa/TPACK.md)、[TPERMUTE](isa/TPERMUTE.md)、[TSHUF](isa/TSHUF.md)、[TUNPACK](isa/TUNPACK.md)
+
+### 传输
+
+[GMOV](isa/GMOV.md)、[TLOAD](isa/TLOAD.md)、[TMOV](isa/TMOV.md)
+
+### 索引 GM
+
+[MGATHER](isa/MGATHER.md)、[MGATHER_MASK](isa/MGATHER_MASK.md)
+
+### 原子
+
+[MGATHER_ADD](isa/MGATHER_ADD.md)、[MGATHER_AND](isa/MGATHER_AND.md)、[MGATHER_CAS](isa/MGATHER_CAS.md)、[MGATHER_DEC](isa/MGATHER_DEC.md)、[MGATHER_EXCH](isa/MGATHER_EXCH.md)、[MGATHER_INC](isa/MGATHER_INC.md)、[MGATHER_MAX](isa/MGATHER_MAX.md)、[MGATHER_MIN](isa/MGATHER_MIN.md)、[MGATHER_OR](isa/MGATHER_OR.md)、[MGATHER_XOR](isa/MGATHER_XOR.md)
+
+### 地址与块操作
+
+[TLEA](isa/TLEA.md)
