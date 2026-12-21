@@ -27,6 +27,42 @@ struct Tile;
 | SubLayout/FractalSize | boxed 存储配置；不能凭默认 Tile 能构造就推定算子支持 boxed |
 | Pad/Compact/ElementProfile | 存储 profile 参数，由类型定义固定 |
 
+### 元素类型写法
+
+规范正文以 dtype（FP16、E4M3、S4X2 等）描述数值类型。`__` 前缀类型的 C++ 类型名由 Linx 编译器内建头 [linx_blkc.h](https://github.com/LinxISA/llvm-project/blob/dev-llvm15_56/clang/lib/Headers/linx_blkc.h) 定义；`double`、`float` 与定宽整型为 C++ 标准类型。规范示例代码统一包含 `<common/pto_tileop.hpp>`。示例列给出规范示例中使用该写法的页面，未出现者标 —。
+
+| dtype | C++ 类型名 | 示例 |
+| --- | --- | --- |
+| FP64 | `double` | — |
+| FP32 | `float` | 各操作页通用 |
+| TF32 | `__tf32` | — |
+| HF32 | `__hf32` | — |
+| FP16 | `__half` | [TGEMV](isa/TGEMV.md)、[TMATMUL](isa/TMATMUL.md) |
+| BF16 | `__bf16` | [TMATMUL](isa/TMATMUL.md)、[选项](options.md) |
+| HiF8 | `__hif8` | — |
+| E4M3 | `__fp8_e4m3` | [TGEMV_MX](isa/TGEMV_MX.md)、[TMATMUL_MX](isa/TMATMUL_MX.md) |
+| E5M2 | `__fp8_e5m2` | — |
+| E6M2 | `__fp8_e6m2` | [TCVT](isa/TCVT.md) |
+| RCPE6M2 | `__fp8_rcpe6m2` | [TCVT](isa/TCVT.md) |
+| E8M0 | `__fp8_e8m0` | [TCVT](isa/TCVT.md)、[矩阵规则](matrix-rules.md) |
+| E3M2 | `__fp6_e3m2` | — |
+| E2M3 | `__fp6_e2m3` | — |
+| E2M1X2 | `__fp4_e2m1x2` | [TCVT](isa/TCVT.md)、[矩阵规则](matrix-rules.md) |
+| E1M2X2 | `__fp4_e1m2x2` | [TCVT](isa/TCVT.md) |
+| HiF4X2 | `__fp4_hif4x2` | [矩阵规则](matrix-rules.md) |
+| S4X2 | `__int4x2` | [TCVT](isa/TCVT.md) |
+| S8 | `int8_t` | [TCVT](isa/TCVT.md)、[TSEL](isa/TSEL.md) |
+| S16 | `int16_t` | — |
+| S32 | `int32_t` | [TLEA](isa/TLEA.md)、[索引访存](indexed-memory-rules.md) |
+| S64 | `int64_t` | [TLEA](isa/TLEA.md) |
+| U8 | `uint8_t` | [TAND](isa/TAND.md)、[TXOR](isa/TXOR.md) |
+| U16 | `uint16_t` | — |
+| U32 | `uint32_t` | [TGATHER](isa/TGATHER.md)、[TPACK](isa/TPACK.md) |
+| U64 | `uint64_t` | [TMOV](isa/TMOV.md)、[选项](options.md) |
+| U4X2 | `__uint4x2` | — |
+
+E3M2 与 E2M3 为 6 位格式，类型名前缀为 `__fp6`。FP32 的类型名 `__fp32` 是 `float` 的别名，规范示例直接写作 `float`；S/U8/16/32/64 为 C++ 标准整型，规范示例使用 `<stdint.h>` 定宽写法。C++ 模式下 `__bf16` 由 `linx_blkc.h` 定义为 `__blkc_bf16` 的宏别名。
+
 ## 形状与容量
 
 | 量 | 来源 | 用途 |

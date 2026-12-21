@@ -118,6 +118,42 @@ F16容量512B，两种scale载体容量均为256B，均为M32、有效32×8。E6
 | `decode`，`0xff` | FP16 canonical quiet NaN | 无 |
 | `reciprocal_decode`，`0xff` | FP16 canonical quiet NaN | 无 |
 
+### 两种 packed 浮点格式
+
+```cpp
+#include <common/pto_tileop.hpp>
+using namespace pto;
+namespace tcvt_packed {
+using F32 = VecTileM32<float, 32, 8>;
+using E2M1 = VecTileM32<__fp4_e2m1x2, 32, 8>;
+using E1M2 = VecTileM32<__fp4_e1m2x2, 32, 8>;
+void encode_e2m1(E2M1 &dst, F32 &src) {
+  TCVT<LINX_RNE>(dst, src);
+}
+void decode_e2m1(F32 &dst, E2M1 &src) {
+  TCVT<LINX_RNE>(dst, src);
+}
+void encode_e1m2(E1M2 &dst, F32 &src) {
+  TCVT<LINX_RNE>(dst, src);
+}
+void decode_e1m2(F32 &dst, E1M2 &src) {
+  TCVT<LINX_RNE>(dst, src);
+}
+}
+```
+
+两个载体均为32×8逻辑元素。F32容量1024B，两种packed目标容量均为128B，每两个4位元素共享一个byte。输入全为1.0时，E2M1逐元素编码为 `0x2`，E1M2为 `0x4`；成对元素在载体中分别为 `0x22` 与 `0x44`。对应decode函数输出1.0，两次转换均精确。所有函数使用已初始化源和独立输出。
+
+| 编码函数与FP32输入 | 4位元素编码与数值 | 本次新增状态 |
+| --- | --- | --- |
+| `encode_e2m1`，1.25，RNE | `0x2`，1.0 | NX |
+| `encode_e1m2`，1.125，RNE | `0x4`，1.0 | NX |
+| 任一编码函数，−0 | `0x8`，−0 | 无 |
+| 任一编码函数，quiet NaN | `0x0`，+0 | 无 |
+| 任一编码函数，signaling NaN | `0x0`，+0 | NV |
+
+上表给出的编码以单个逻辑元素为单位，相邻元素按packed存储规则组合。特殊格式的类型配对与舍入规则见[数值参考](../numerics.md#tcvt-类型配对)。
+
 ### Packed 整数的扩展和截断
 
 ```cpp
