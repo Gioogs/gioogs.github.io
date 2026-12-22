@@ -13,7 +13,17 @@
       .pto-directory > summary { padding: .85rem 1rem; border-bottom: 1px solid #d9e4ee; cursor: pointer; font-weight: 700; }
       .pto-brand { margin-left: .4rem; }
       .pto-version { margin-left: .45rem; font: .78rem ui-monospace, monospace; color: #425a73; }
-      .pto-scroll { max-height: calc(100vh - 3.6rem); max-height: calc(100dvh - 3.6rem); overflow-y: auto; overscroll-behavior: contain; padding: .85rem .85rem 1.5rem; }
+      .pto-scroll { max-height: calc(100vh - 6rem); max-height: calc(100dvh - 6rem); overflow-y: auto; overscroll-behavior: contain; padding: .85rem .85rem 1.5rem; }
+      .pto-search { position: relative; padding: .5rem .85rem .15rem; }
+      #pto-search-input { box-sizing: border-box; width: 100%; padding: .28rem .55rem; font: .9rem/1.4 system-ui, "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; color: #142741; background: #fff; border: 1px solid #c7d6e3; border-radius: .4rem; }
+      #pto-search-input:focus-visible { outline: 2px solid #154b93; outline-offset: -1px; }
+      #pto-search-results { position: absolute; left: .85rem; right: .85rem; top: 2.6rem; z-index: 5; background: #fff; border: 1px solid #c7d6e3; border-radius: .4rem; max-height: 60vh; overflow-y: auto; box-shadow: 0 .3rem .9rem rgba(20,39,65,.18); }
+      .pto-search-item { display: block; padding: .38rem .6rem; text-decoration: none; border-bottom: 1px solid #eef3f8; }
+      .pto-search-item:last-child { border-bottom: 0; }
+      .pto-search-item:hover, .pto-search-item:focus-visible { background: #deeafa; outline: none; }
+      .pto-search-title { display: block; font-weight: 600; color: #154b93; font-size: .88rem; font-family: ui-monospace, Consolas, monospace; }
+      .pto-search-snippet { display: block; color: #425a73; font-size: .78rem; line-height: 1.45; }
+      .pto-search-empty { padding: .45rem .6rem; color: #425a73; font-size: .82rem; }
       #navigation ul { list-style: none; padding: 0; margin: .45rem 0; }
       #navigation a { display: block; padding: .23rem .6rem; border-radius: .35rem; text-decoration: none; line-height: 1.5; overflow-wrap: anywhere; color: #154b93; }
       #navigation a:hover, #navigation a[aria-current] { background: #deeafa; }
@@ -40,6 +50,10 @@
       <aside class="pto-sidebar">
         <details class="pto-directory" open>
           <summary><span class="pto-brand">TileOP 接口索引</span><span class="pto-version">独立维护版</span></summary>
+          <div class="pto-search">
+            <input id="pto-search-input" type="search" placeholder="搜索本站…" autocomplete="off" spellcheck="false" aria-label="搜索本站" aria-controls="pto-search-results" />
+            <div id="pto-search-results" hidden></div>
+          </div>
           <div class="pto-scroll">
             <nav id="navigation" aria-label="操作索引">
               {% include sidebar.html %}
@@ -100,6 +114,110 @@
             current.scrollIntoView({ block: 'nearest' });
           }
         }
+      })();
+    </script>
+    <script>
+      (function () {
+        var input = document.getElementById('pto-search-input');
+        var panel = document.getElementById('pto-search-results');
+        if (!input || !panel) return;
+        var pages = null, waiting = null, timer = null, lastQuery = '';
+
+        function fetchIndex(done) {
+          if (pages) { done(); return; }
+          if (waiting) { waiting.push(done); return; }
+          waiting = [done];
+          fetch('/search-index.json').then(function (r) { return r.json(); }).then(function (data) {
+            for (var i = 0; i < data.length; i++) {
+              data[i].text = (data[i].text || '').replace(/\s+/g, ' ');
+            }
+            pages = data;
+            var cbs = waiting; waiting = null;
+            cbs.forEach(function (f) { f(); });
+          }).catch(function () {
+            waiting = null;
+            panel.hidden = false;
+            panel.textContent = '搜索索引加载失败。';
+          });
+        }
+
+        function snippet(text, q) {
+          var i = text.toLowerCase().indexOf(q);
+          if (i < 0) return '';
+          var s = Math.max(0, i - 26);
+          var e = Math.min(text.length, i + q.length + 72);
+          return (s > 0 ? '…' : '') + text.slice(s, e) + (e < text.length ? '…' : '');
+        }
+
+        function render(q) {
+          panel.textContent = '';
+          var lq = q.toLowerCase();
+          var titleHits = [], textHits = [];
+          for (var i = 0; i < pages.length; i++) {
+            if ((pages[i].title || '').toLowerCase().indexOf(lq) >= 0) {
+              titleHits.push(pages[i]);
+              if (titleHits.length >= 30) break;
+            }
+          }
+          for (var j = 0; j < pages.length; j++) {
+            if (titleHits.indexOf(pages[j]) < 0 && pages[j].text.toLowerCase().indexOf(lq) >= 0) {
+              textHits.push(pages[j]);
+              if (textHits.length >= 40) break;
+            }
+          }
+          var results = titleHits.concat(textHits).slice(0, 12);
+          if (!results.length) {
+            var empty = document.createElement('div');
+            empty.className = 'pto-search-empty';
+            empty.textContent = '无匹配页面。';
+            panel.appendChild(empty);
+          } else {
+            for (var k = 0; k < results.length; k++) {
+              var a = document.createElement('a');
+              a.className = 'pto-search-item';
+              a.href = results[k].url;
+              var t = document.createElement('span');
+              t.className = 'pto-search-title';
+              t.textContent = results[k].title || results[k].url;
+              var sn = document.createElement('span');
+              sn.className = 'pto-search-snippet';
+              sn.textContent = snippet(results[k].text, q);
+              a.appendChild(t);
+              a.appendChild(sn);
+              panel.appendChild(a);
+            }
+          }
+          panel.hidden = false;
+        }
+
+        function run() {
+          var q = input.value.trim();
+          if (q === lastQuery) return;
+          lastQuery = q;
+          if (!q) { panel.hidden = true; panel.textContent = ''; return; }
+          fetchIndex(function () { render(q); });
+        }
+
+        var composing = false;
+        input.addEventListener('compositionstart', function () { composing = true; });
+        input.addEventListener('compositionend', function () { composing = false; run(); });
+        input.addEventListener('input', function () {
+          if (composing) return;
+          clearTimeout(timer);
+          timer = setTimeout(run, 140);
+        });
+        input.addEventListener('focus', function () { fetchIndex(function () {}); });
+        input.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            var first = panel.querySelector('a.pto-search-item');
+            if (first && !panel.hidden) { location.href = first.href; }
+          } else if (ev.key === 'Escape') {
+            panel.hidden = true;
+          }
+        });
+        document.addEventListener('click', function (ev) {
+          if (!ev.target.closest('.pto-search')) { panel.hidden = true; }
+        });
       })();
     </script>
   </body>
