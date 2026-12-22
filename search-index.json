@@ -1,8 +1,8 @@
 ---
 layout: flat
 ---
-{% capture items %}{% for p in site.pages %}{% if p.output_ext == ".html" and p.url != "/search-index.json" %}{% assign head = p.content | strip | newline_to_br | split: "<br />" | first | strip_html %}{% assign ttl = head | remove: "#" | strip | default: p.name | remove: ".md" %}
+{% capture items %}{% for p in site.html_pages %}{% assign head = p.content | strip | newline_to_br | split: "<br />" | first | strip_html %}{% assign ttl = head | remove: "#" | strip | default: p.name | remove: ".md" %}
 ,{"url":{{ p.url | jsonify }},"title":{{ ttl | jsonify }},"text":{{ p.content | markdownify | replace: "><", "> <" | strip_html | strip | replace: "&lt;", "<" | replace: "&gt;", ">" | replace: "&amp;", "&" | jsonify }}}
-{% endif %}{% endfor %}{% endcapture %}[
+{% endfor %}{% endcapture %}[
 {{ items | remove_first: "," }}
 ]
