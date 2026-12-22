@@ -171,4 +171,4 @@ Shared Matrix有任一4位primary时，K及该packed parent的物理列距均为
 
 MX 先解码每侧的 scale 并缩放对应逻辑输入，再执行 FP32 融合乘加。E8M0 的 0xff 使对应乘积项及累加结果成为 canonical NaN。HiF4 使用前述 U32 scale 和 64 元素分组条款。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。
 
-浮点异常值、渐进下溢和编码规则见[数值参考](numerics.md)。依据：[LinxISA 锁定文件](https://github.com/LinxISA/linx-isa/blob/7c658a8ce0ff89c1a7e0dd6ca47c9858aa062b27/isa/v0.59/pto-spec.lock.json)、[硬件数值规范的 matrix 与 arithmetic 条款](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/spec/hardware-conformance-profile.json)。
+浮点异常值、渐进下溢和编码规则见[数值参考](numerics.md)。

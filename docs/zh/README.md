@@ -1,6 +1,6 @@
 # PTO-C TileOP 接口规范
 
-本规范定义 TileOP 库接口：131 个操作页逐操作给出数学语义、C++ 接口、类型与约束；`TileReader` / `TileWriter` 分片接口及 `Readable` / `Writable` 操作数协议定义片段的借用与组装。接口为待实现设计，各页示例未经真实库编译、ASL 执行或硬件验证。
+本规范定义 TileOP 库接口：131 个操作页逐操作给出数学语义、C++ 接口、类型与约束。`TileReader` / `TileWriter` 分片接口及 `Readable` / `Writable` 操作数协议定义片段的借用与组装，为待实现设计；各页示例未经真实库编译、ASL 执行或硬件验证。
 
 ## 文档目录
 

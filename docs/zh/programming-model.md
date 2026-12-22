@@ -104,7 +104,7 @@ A 的有效形状为 64×32。B 的数学形状为 K×N，在默认转置设置�
 
 ## 从已有 Tile 读一片，把多个结果组装为一个 Tile
 
-SuperNPUBench 的 FP4 Attention kernel 在每轮 KV 循环中，把 softmax 产生的 BF16 数据分成四个 32×32 片段。每片分别求量化 scale 并转换成 FP4，后续矩阵乘使用组装完成的 FP4 Tile。这里沿不同输出位置放置四个量化片段，每个位置由对应的生产操作写入一次。采用 Reader/Writer 接口时，数据按下表流动。[原 kernel](https://github.com/LinxISA/SuperNPUBench/blob/e64df9aecd0db9784cbfb5f3ad62e35ee30c3ad3/benchmark/one-level-arch/kernels/basic_op/fa/fa_mxfp4_opt.hpp#L315-L405)
+一个 FP4 Attention kernel 在每轮 KV 循环中，把 softmax 产生的 BF16 数据分成四个 32×32 片段。每片分别求量化 scale 并转换成 FP4，后续矩阵乘使用组装完成的 FP4 Tile。这里沿不同输出位置放置四个量化片段，每个位置由对应的生产操作写入一次。采用 Reader/Writer 接口时，数据按下表流动。
 
 | 步骤 | 数据位置和读取时机 |
 | --- | --- |
@@ -115,4 +115,4 @@ SuperNPUBench 的 FP4 Attention kernel 在每轮 KV 循环中，把 softmax 产�
 | 取得 E8M0 scale Tile | 用 TSTORE_CUBE 将 `packedScaleWords` 的 128 B 存入 GM 临时区，再用 TLOAD_CUBE 从同一地址按 E8M0 加载为有效形状 32×4 的 `pScale`。这一步保留 scale 字节，并建立 TMATMUL_MX 所需的 E8M0 Tile 描述。 |
 | 计算 P×V | TMATMUL_MX 读取 `p`、`pScale`，以及已加载的 V 数据 `v` 和对应 scale `vScale`，产生本轮矩阵乘结果。 |
 
-分片偏移使用 128 B CELL，有效行列使用元素数。输入和输出 dtype 不同时，两侧迭代器可以遍历相同数量的片段，每次按各自的物理容量推进。完整的显式调用和迭代器写法见[该 kernel 的接口迁移示例](https://github.com/LinxISA/Linx-TileOP-API/issues/340)。[Reader](reader.md) · [Writer](writer.md) · [片段位置与范围](fragment-geometry.md)
+分片偏移使用 128 B CELL，有效行列使用元素数。输入和输出 dtype 不同时，两侧迭代器可以遍历相同数量的片段，每次按各自的物理容量推进。[Reader](reader.md) · [Writer](writer.md) · [片段位置与范围](fragment-geometry.md)
