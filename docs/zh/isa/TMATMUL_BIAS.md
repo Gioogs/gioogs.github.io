@@ -22,24 +22,28 @@ TMATMUL 计算 A[M,K]×B[K,N]。对于逻辑形状为 M×K 的 A 和 K×N 的 B�
 template <FixpAttr Attr = FixpAttr{}, typename tile_shape_c,
           typename tile_shape_a, typename tile_shape_b,
           typename tile_shape_bias>
+  requires(SameMatrixStorage<tile_shape_a, tile_shape_b>)
 void TMATMUL_BIAS(tile_shape_c &c, tile_shape_a &a, tile_shape_b &b,
                   tile_shape_bias &bias);
 
 template <FixpAttr Attr = FixpAttr{}, typename tile_shape_c,
           typename tile_shape_a, typename tile_shape_b,
           typename tile_shape_bias>
+  requires(LocalSharedMatrix<tile_shape_a, tile_shape_b>)
 void TMATMUL_BIAS(tile_shape_c &c, tile_shape_a &a, tile_shape_b &b,
                   tile_shape_bias &bias, size_t groupM);
 
 template <typename tile_shape_c, typename tile_shape_a,
           typename tile_shape_b, typename tile_shape_bias,
           typename Options>
+  requires(SameMatrixStorage<tile_shape_a, tile_shape_b>)
 void TMATMUL_BIAS(tile_shape_c &c, tile_shape_a &a, tile_shape_b &b,
                   tile_shape_bias &bias, const Options &options);
 
 template <typename tile_shape_c, typename tile_shape_a,
           typename tile_shape_b, typename tile_shape_bias,
           typename Options>
+  requires(LocalSharedMatrix<tile_shape_a, tile_shape_b>)
 void TMATMUL_BIAS(tile_shape_c &c, tile_shape_a &a, tile_shape_b &b,
                   tile_shape_bias &bias, const Options &options,
                   size_t groupM);

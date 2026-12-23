@@ -39,12 +39,12 @@ bit_index = row + (column % columns_per_word) * row_bits
 | GPR | `TCMPS<Mode, High>(src, s)` | 返回 uint64_t 掩码 |
 
 ```cpp
-template <CmpMode Mode, typename D, typename S>
+template <CmpMode Mode, PredicateWritable D, Readable S>
 void TCMPS(D &&dst, S &&src, element_type_t<S> s);
 ```
 
 ```cpp
-template <CmpMode Mode, bool High = false, typename S>
+template <CmpMode Mode, bool High = false, Readable S>
 uint64_t TCMPS(S &&src, element_type_t<S> s);
 ```
 

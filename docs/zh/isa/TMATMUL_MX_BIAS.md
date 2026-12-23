@@ -23,7 +23,8 @@ template <FixpAttr Attr = FixpAttr{}, typename tile_shape_d,
           typename tile_shape_a, typename tile_shape_sa,
           typename tile_shape_b, typename tile_shape_sb,
           typename tile_shape_bias>
-  requires(mx_scale_mask_v<tile_shape_a, tile_shape_b> == 3)
+  requires(SameMatrixStorage<tile_shape_a, tile_shape_b> &&
+           mx_scale_mask_v<tile_shape_a, tile_shape_b> == 3)
 void TMATMUL_MX_BIAS(tile_shape_d &d, tile_shape_a &a,
                      tile_shape_sa &scale_a, tile_shape_b &b,
                      tile_shape_sb &scale_b, tile_shape_bias &bias);
@@ -32,7 +33,8 @@ template <FixpAttr Attr = FixpAttr{}, typename tile_shape_d,
           typename tile_shape_a, typename tile_shape_sa,
           typename tile_shape_b, typename tile_shape_sb,
           typename tile_shape_bias>
-  requires(mx_scale_mask_v<tile_shape_a, tile_shape_b> == 3)
+  requires(LocalSharedMatrix<tile_shape_a, tile_shape_b> &&
+           mx_scale_mask_v<tile_shape_a, tile_shape_b> == 3)
 void TMATMUL_MX_BIAS(tile_shape_d &d, tile_shape_a &a,
                      tile_shape_sa &scale_a, tile_shape_b &b,
                      tile_shape_sb &scale_b, tile_shape_bias &bias,
@@ -42,7 +44,8 @@ template <int ScaleMask = 3, typename tile_shape_d,
           typename tile_shape_a, typename tile_shape_sa,
           typename tile_shape_b, typename tile_shape_sb,
           typename tile_shape_bias, typename Options>
-  requires(mx_scale_mask_v<tile_shape_a, tile_shape_b> == ScaleMask)
+  requires(SameMatrixStorage<tile_shape_a, tile_shape_b> &&
+           mx_scale_mask_v<tile_shape_a, tile_shape_b> == ScaleMask)
 void TMATMUL_MX_BIAS(tile_shape_d &d, tile_shape_a &a,
                      tile_shape_sa &scale_a, tile_shape_b &b,
                      tile_shape_sb &scale_b, tile_shape_bias &bias,
@@ -52,7 +55,8 @@ template <int ScaleMask = 3, typename tile_shape_d,
           typename tile_shape_a, typename tile_shape_sa,
           typename tile_shape_b, typename tile_shape_sb,
           typename tile_shape_bias, typename Options>
-  requires(mx_scale_mask_v<tile_shape_a, tile_shape_b> == ScaleMask)
+  requires(LocalSharedMatrix<tile_shape_a, tile_shape_b> &&
+           mx_scale_mask_v<tile_shape_a, tile_shape_b> == ScaleMask)
 void TMATMUL_MX_BIAS(tile_shape_d &d, tile_shape_a &a,
                      tile_shape_sa &scale_a, tile_shape_b &b,
                      tile_shape_sb &scale_b, tile_shape_bias &bias,
@@ -61,69 +65,81 @@ void TMATMUL_MX_BIAS(tile_shape_d &d, tile_shape_a &a,
 
 template <typename D, typename A, typename B, typename Bias,
           typename Options>
-  requires(mx_scale_mask_v<A, B> == 0)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 0)
 void TMATMUL_MX_BIAS(D &d, A &a, B &b, Bias &bias,
                                        const Options &options);
 
 template <typename D, typename A, typename SA, typename B,
           typename Bias, typename Options>
-  requires(mx_scale_mask_v<A, B> == 1)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 1)
 void TMATMUL_MX_BIAS(D &d, A &a, SA &sa, B &b, Bias &bias,
                                        const Options &options);
 
 template <typename D, typename A, typename B, typename SB,
           typename Bias, typename Options>
-  requires(mx_scale_mask_v<A, B> == 2)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 2)
 void TMATMUL_MX_BIAS(D &d, A &a, B &b, SB &sb, Bias &bias,
                                        const Options &options);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename A,
           typename B, typename Bias>
-  requires(mx_scale_mask_v<A, B> == 0)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 0)
 void TMATMUL_MX_BIAS(D &d, A &a, B &b, Bias &bias);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename A,
           typename SA, typename B, typename Bias>
-  requires(mx_scale_mask_v<A, B> == 1)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 1)
 void TMATMUL_MX_BIAS(D &d, A &a, SA &sa, B &b, Bias &bias);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename A,
           typename B, typename SB, typename Bias>
-  requires(mx_scale_mask_v<A, B> == 2)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 2)
 void TMATMUL_MX_BIAS(D &d, A &a, B &b, SB &sb, Bias &bias);
 
 // 显式核级行分配；scale 存在性由相应便利重载决定。
 template <typename D, typename A, typename B, typename Bias,
           typename Options>
-  requires(mx_scale_mask_v<A, B> == 0)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 0)
 void TMATMUL_MX_BIAS(D &d, A &a, B &b, Bias &bias,
                                        const Options &options, size_t groupM);
 
 template <typename D, typename A, typename SA, typename B,
           typename Bias, typename Options>
-  requires(mx_scale_mask_v<A, B> == 1)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 1)
 void TMATMUL_MX_BIAS(D &d, A &a, SA &sa, B &b, Bias &bias,
                                        const Options &options, size_t groupM);
 
 template <typename D, typename A, typename B, typename SB,
           typename Bias, typename Options>
-  requires(mx_scale_mask_v<A, B> == 2)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 2)
 void TMATMUL_MX_BIAS(D &d, A &a, B &b, SB &sb, Bias &bias,
                                        const Options &options, size_t groupM);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename A,
           typename B, typename Bias>
-  requires(mx_scale_mask_v<A, B> == 0)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 0)
 void TMATMUL_MX_BIAS(D &d, A &a, B &b, Bias &bias, size_t groupM);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename A,
           typename SA, typename B, typename Bias>
-  requires(mx_scale_mask_v<A, B> == 1)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 1)
 void TMATMUL_MX_BIAS(D &d, A &a, SA &sa, B &b, Bias &bias, size_t groupM);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename A,
           typename B, typename SB, typename Bias>
-  requires(mx_scale_mask_v<A, B> == 2)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 2)
 void TMATMUL_MX_BIAS(D &d, A &a, B &b, SB &sb, Bias &bias, size_t groupM);
 ```
 

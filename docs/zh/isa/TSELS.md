@@ -25,7 +25,7 @@ predicate 为 true 时复制 src_true 的原始载体位；为 false 时复制 f
 声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
 
 ```cpp
-template <typename D, typename P, typename S>
+template <Writable D, PredicateReadable P, Readable S>
 void TSELS(D &&dst, P &&predicate, element_type_t<S> false_scalar,
            S &&src_true);
 ```

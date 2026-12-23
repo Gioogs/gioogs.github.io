@@ -22,14 +22,16 @@ TMATMUL 计算 A[M,K]×B[K,N]。对于逻辑形状为 M×K 的 A 和 K×N 的 B�
 template <FixpAttr Attr = FixpAttr{}, typename tile_shape_c,
           typename tile_shape_a, typename tile_shape_ascale,
           typename tile_shape_b, typename tile_shape_bscale>
-  requires(mx_scale_mask_v<tile_shape_a, tile_shape_b> == 3)
+  requires(SameMatrixStorage<tile_shape_a, tile_shape_b> &&
+           mx_scale_mask_v<tile_shape_a, tile_shape_b> == 3)
 void TMATMUL_MX(tile_shape_c &c, tile_shape_a &a, tile_shape_ascale &ascale,
                 tile_shape_b &b, tile_shape_bscale &bscale);
 
 template <FixpAttr Attr = FixpAttr{}, typename tile_shape_c,
           typename tile_shape_a, typename tile_shape_ascale,
           typename tile_shape_b, typename tile_shape_bscale>
-  requires(mx_scale_mask_v<tile_shape_a, tile_shape_b> == 3)
+  requires(LocalSharedMatrix<tile_shape_a, tile_shape_b> &&
+           mx_scale_mask_v<tile_shape_a, tile_shape_b> == 3)
 void TMATMUL_MX(tile_shape_c &c, tile_shape_a &a, tile_shape_ascale &ascale,
                 tile_shape_b &b, tile_shape_bscale &bscale, size_t groupM);
 
@@ -37,7 +39,8 @@ template <int ScaleMask = 3, typename tile_shape_c,
           typename tile_shape_a, typename tile_shape_ascale,
           typename tile_shape_b, typename tile_shape_bscale,
           typename Options>
-  requires(mx_scale_mask_v<tile_shape_a, tile_shape_b> == ScaleMask)
+  requires(SameMatrixStorage<tile_shape_a, tile_shape_b> &&
+           mx_scale_mask_v<tile_shape_a, tile_shape_b> == ScaleMask)
 void TMATMUL_MX(tile_shape_c &c, tile_shape_a &a, tile_shape_ascale &ascale,
                 tile_shape_b &b, tile_shape_bscale &bscale,
                 const Options &options);
@@ -46,75 +49,88 @@ template <int ScaleMask = 3, typename tile_shape_c,
           typename tile_shape_a, typename tile_shape_ascale,
           typename tile_shape_b, typename tile_shape_bscale,
           typename Options>
-  requires(mx_scale_mask_v<tile_shape_a, tile_shape_b> == ScaleMask)
+  requires(LocalSharedMatrix<tile_shape_a, tile_shape_b> &&
+           mx_scale_mask_v<tile_shape_a, tile_shape_b> == ScaleMask)
 void TMATMUL_MX(tile_shape_c &c, tile_shape_a &a, tile_shape_ascale &ascale,
                 tile_shape_b &b, tile_shape_bscale &bscale,
                 const Options &options,
                                size_t groupM);
 
 template <typename D, typename A, typename B, typename Options>
-  requires(mx_scale_mask_v<A, B> == 0)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 0)
 void TMATMUL_MX(D &d, A &a, B &b,
                                    const Options &options);
 
 template <typename D, typename A, typename SA, typename B,
           typename Options>
-  requires(mx_scale_mask_v<A, B> == 1)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 1)
 void TMATMUL_MX(D &d, A &a, SA &sa, B &b,
                                    const Options &options);
 
 template <typename D, typename A, typename B, typename SB,
           typename Options>
-  requires(mx_scale_mask_v<A, B> == 2)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 2)
 void TMATMUL_MX(D &d, A &a, B &b, SB &sb,
                                    const Options &options);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename A,
           typename B>
-  requires(mx_scale_mask_v<A, B> == 0)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 0)
 void TMATMUL_MX(D &d, A &a, B &b);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename A,
           typename SA, typename B>
-  requires(mx_scale_mask_v<A, B> == 1)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 1)
 void TMATMUL_MX(D &d, A &a, SA &sa, B &b);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename A,
           typename B, typename SB>
-  requires(mx_scale_mask_v<A, B> == 2)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 2)
 void TMATMUL_MX(D &d, A &a, B &b, SB &sb);
 
 // 显式核级行分配；scale 存在性由相应便利重载决定。
 template <typename D, typename A, typename B, typename Options>
-  requires(mx_scale_mask_v<A, B> == 0)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 0)
 void TMATMUL_MX(D &d, A &a, B &b,
                                    const Options &options, size_t groupM);
 
 template <typename D, typename A, typename SA, typename B,
           typename Options>
-  requires(mx_scale_mask_v<A, B> == 1)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 1)
 void TMATMUL_MX(D &d, A &a, SA &sa, B &b,
                                    const Options &options, size_t groupM);
 
 template <typename D, typename A, typename B, typename SB,
           typename Options>
-  requires(mx_scale_mask_v<A, B> == 2)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 2)
 void TMATMUL_MX(D &d, A &a, B &b, SB &sb,
                                    const Options &options, size_t groupM);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename A,
           typename B>
-  requires(mx_scale_mask_v<A, B> == 0)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 0)
 void TMATMUL_MX(D &d, A &a, B &b, size_t groupM);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename A,
           typename SA, typename B>
-  requires(mx_scale_mask_v<A, B> == 1)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 1)
 void TMATMUL_MX(D &d, A &a, SA &sa, B &b, size_t groupM);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename A,
           typename B, typename SB>
-  requires(mx_scale_mask_v<A, B> == 2)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 2)
 void TMATMUL_MX(D &d, A &a, B &b, SB &sb, size_t groupM);
 ```
 

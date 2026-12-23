@@ -32,13 +32,13 @@ bit_index  = row + (column % columns_per_word) * row_bits
 | 双 word GPR | `predicate::GPRMask` | 按 low/high 位掩码选择 8 位元素 |
 
 ```cpp
-template <typename D, typename P, typename T, typename F>
+template <Writable D, PredicateReadable P, Readable T, Readable F>
 void TSEL(D &&dst, P &&mask, T &&when_true, F &&when_false);
 
-template <typename D, typename T, typename F>
+template <Writable D, Readable T, Readable F>
 void TSEL(D &&dst, uint64_t mask, T &&when_true, F &&when_false);
 
-template <typename D, typename T, typename F>
+template <Writable D, Readable T, Readable F>
 void TSEL(D &&dst, predicate::GPRMask mask, T &&when_true, F &&when_false);
 ```
 

@@ -29,22 +29,26 @@ D = selected_postprocess(acc)
 template <FixpAttr Attr = FixpAttr{}, typename tile_shape_d,
           typename tile_shape_c, typename tile_shape_a,
           typename tile_shape_b>
+  requires(SameMatrixStorage<tile_shape_a, tile_shape_b>)
 void TMATMUL_ACC(tile_shape_d &d, tile_shape_c &c,
                  tile_shape_a &a, tile_shape_b &b);
 
 template <FixpAttr Attr = FixpAttr{}, typename tile_shape_d,
           typename tile_shape_c, typename tile_shape_a,
           typename tile_shape_b>
+  requires(LocalSharedMatrix<tile_shape_a, tile_shape_b>)
 void TMATMUL_ACC(tile_shape_d &d, tile_shape_c &c,
                  tile_shape_a &a, tile_shape_b &b, size_t groupM);
 
 template <typename tile_shape_d, typename tile_shape_c,
           typename tile_shape_a, typename tile_shape_b, typename Options>
+  requires(SameMatrixStorage<tile_shape_a, tile_shape_b>)
 void TMATMUL_ACC(tile_shape_d &d, tile_shape_c &c,
                  tile_shape_a &a, tile_shape_b &b, const Options &options);
 
 template <typename tile_shape_d, typename tile_shape_c,
           typename tile_shape_a, typename tile_shape_b, typename Options>
+  requires(LocalSharedMatrix<tile_shape_a, tile_shape_b>)
 void TMATMUL_ACC(tile_shape_d &d, tile_shape_c &c,
                  tile_shape_a &a, tile_shape_b &b, const Options &options,
                  size_t groupM);

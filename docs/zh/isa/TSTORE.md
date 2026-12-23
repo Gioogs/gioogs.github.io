@@ -29,7 +29,7 @@ GM[dst.base + r * row_stride_bytes + c * sizeof(element)] = src[r,c]
 
 ```cpp
 // TSTORE(dst, src)：接收 Local 源
-template <typename G, typename S>
+template <GlobalMemoryView G, Readable S>
 void TSTORE(G &dst, S &&src);
 
 // Shared 形式见下方带 PEMask 的重载。
@@ -37,7 +37,7 @@ void TSTORE(G &dst, S &&src);
 
 ```cpp
 // TSTORE<PEMask>(dst, src)：接收已发布 Shared 源
-template <int PEMask = 15, typename G, typename S>
+template <int PEMask = 15, GlobalMemoryView G, SharedReadable S>
 void TSTORE(G &dst, S &&src);
 ```
 

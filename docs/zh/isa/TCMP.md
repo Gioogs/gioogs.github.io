@@ -21,7 +21,7 @@
 声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
 
 ```cpp
-template <CmpMode Mode, typename D, typename A, typename B>
+template <CmpMode Mode, PredicateWritable D, Readable A, Readable B>
 void TCMP(D &&dst, A &&src0, B &&src1);
 ```
 

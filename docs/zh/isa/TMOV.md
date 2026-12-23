@@ -37,22 +37,22 @@ ND→CUBE 不支持 M16 b64；M32 b64 使用双 CELL 映射。Shared 源必须�
 | Shared→Local CUBE | Shared 源、完整 Local CUBE 目标 | 默认 `15` |
 
 ```cpp
-template <typename D, typename S>
+template <Writable D, Readable S>
 void TMOV(D &&dst, S &&src);
 ```
 
 ```cpp
-template <int PEMask, typename D, typename S>
+template <int PEMask, SharedWritable D, Readable S>
 void TMOV(D &&dst, S &&src);
 ```
 
 ```cpp
-template <int PEMask = 15, typename D, typename S>
+template <int PEMask = 15, LocalNDWritable D, SharedReadable S>
 void TMOV(D &&dst, S &&src);
 ```
 
 ```cpp
-template <int PEMask = 15, typename D, typename S>
+template <int PEMask = 15, FullLocalCube D, SharedReadable S>
 void TMOV(D &dst, S &&src);
 ```
 

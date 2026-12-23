@@ -23,7 +23,8 @@ template <FixpAttr Attr = FixpAttr{}, typename tile_shape_d,
           typename tile_shape_c, typename tile_shape_a,
           typename tile_shape_sa, typename tile_shape_b,
           typename tile_shape_sb>
-  requires(mx_scale_mask_v<tile_shape_a, tile_shape_b> == 3)
+  requires(SameMatrixStorage<tile_shape_a, tile_shape_b> &&
+           mx_scale_mask_v<tile_shape_a, tile_shape_b> == 3)
 void TMATMUL_MX_ACC(tile_shape_d &d, tile_shape_c &c, tile_shape_a &a,
                     tile_shape_sa &scale_a, tile_shape_b &b,
                     tile_shape_sb &scale_b);
@@ -32,7 +33,8 @@ template <FixpAttr Attr = FixpAttr{}, typename tile_shape_d,
           typename tile_shape_c, typename tile_shape_a,
           typename tile_shape_sa, typename tile_shape_b,
           typename tile_shape_sb>
-  requires(mx_scale_mask_v<tile_shape_a, tile_shape_b> == 3)
+  requires(LocalSharedMatrix<tile_shape_a, tile_shape_b> &&
+           mx_scale_mask_v<tile_shape_a, tile_shape_b> == 3)
 void TMATMUL_MX_ACC(tile_shape_d &d, tile_shape_c &c, tile_shape_a &a,
                     tile_shape_sa &scale_a, tile_shape_b &b,
                     tile_shape_sb &scale_b, size_t groupM);
@@ -41,7 +43,8 @@ template <int ScaleMask = 3, typename tile_shape_d, typename tile_shape_c,
           typename tile_shape_a, typename tile_shape_sa,
           typename tile_shape_b, typename tile_shape_sb,
           typename Options>
-  requires(mx_scale_mask_v<tile_shape_a, tile_shape_b> == ScaleMask)
+  requires(SameMatrixStorage<tile_shape_a, tile_shape_b> &&
+           mx_scale_mask_v<tile_shape_a, tile_shape_b> == ScaleMask)
 void TMATMUL_MX_ACC(tile_shape_d &d, tile_shape_c &c, tile_shape_a &a,
                     tile_shape_sa &scale_a, tile_shape_b &b,
                     tile_shape_sb &scale_b, const Options &options);
@@ -50,7 +53,8 @@ template <int ScaleMask = 3, typename tile_shape_d, typename tile_shape_c,
           typename tile_shape_a, typename tile_shape_sa,
           typename tile_shape_b, typename tile_shape_sb,
           typename Options>
-  requires(mx_scale_mask_v<tile_shape_a, tile_shape_b> == ScaleMask)
+  requires(LocalSharedMatrix<tile_shape_a, tile_shape_b> &&
+           mx_scale_mask_v<tile_shape_a, tile_shape_b> == ScaleMask)
 void TMATMUL_MX_ACC(tile_shape_d &d, tile_shape_c &c, tile_shape_a &a,
                     tile_shape_sa &scale_a, tile_shape_b &b,
                     tile_shape_sb &scale_b, const Options &options,
@@ -58,69 +62,81 @@ void TMATMUL_MX_ACC(tile_shape_d &d, tile_shape_c &c, tile_shape_a &a,
 
 template <typename D, typename C, typename A, typename B,
           typename Options>
-  requires(mx_scale_mask_v<A, B> == 0)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 0)
 void TMATMUL_MX_ACC(D &d, C &c, A &a, B &b,
                                       const Options &options);
 
 template <typename D, typename C, typename A, typename SA,
           typename B, typename Options>
-  requires(mx_scale_mask_v<A, B> == 1)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 1)
 void TMATMUL_MX_ACC(D &d, C &c, A &a, SA &sa, B &b,
                                       const Options &options);
 
 template <typename D, typename C, typename A, typename B,
           typename SB, typename Options>
-  requires(mx_scale_mask_v<A, B> == 2)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 2)
 void TMATMUL_MX_ACC(D &d, C &c, A &a, B &b, SB &sb,
                                       const Options &options);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename C,
           typename A, typename B>
-  requires(mx_scale_mask_v<A, B> == 0)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 0)
 void TMATMUL_MX_ACC(D &d, C &c, A &a, B &b);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename C,
           typename A, typename SA, typename B>
-  requires(mx_scale_mask_v<A, B> == 1)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 1)
 void TMATMUL_MX_ACC(D &d, C &c, A &a, SA &sa, B &b);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename C,
           typename A, typename B, typename SB>
-  requires(mx_scale_mask_v<A, B> == 2)
+  requires(SameMatrixStorage<A, B> &&
+           mx_scale_mask_v<A, B> == 2)
 void TMATMUL_MX_ACC(D &d, C &c, A &a, B &b, SB &sb);
 
 // 显式核级行分配；scale 存在性由相应便利重载决定。
 template <typename D, typename C, typename A, typename B,
           typename Options>
-  requires(mx_scale_mask_v<A, B> == 0)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 0)
 void TMATMUL_MX_ACC(D &d, C &c, A &a, B &b,
                                       const Options &options, size_t groupM);
 
 template <typename D, typename C, typename A, typename SA,
           typename B, typename Options>
-  requires(mx_scale_mask_v<A, B> == 1)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 1)
 void TMATMUL_MX_ACC(D &d, C &c, A &a, SA &sa, B &b,
                                       const Options &options, size_t groupM);
 
 template <typename D, typename C, typename A, typename B,
           typename SB, typename Options>
-  requires(mx_scale_mask_v<A, B> == 2)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 2)
 void TMATMUL_MX_ACC(D &d, C &c, A &a, B &b, SB &sb,
                                       const Options &options, size_t groupM);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename C,
           typename A, typename B>
-  requires(mx_scale_mask_v<A, B> == 0)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 0)
 void TMATMUL_MX_ACC(D &d, C &c, A &a, B &b, size_t groupM);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename C,
           typename A, typename SA, typename B>
-  requires(mx_scale_mask_v<A, B> == 1)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 1)
 void TMATMUL_MX_ACC(D &d, C &c, A &a, SA &sa, B &b, size_t groupM);
 
 template <FixpAttr Attr = FixpAttr{}, typename D, typename C,
           typename A, typename B, typename SB>
-  requires(mx_scale_mask_v<A, B> == 2)
+  requires(LocalSharedMatrix<A, B> &&
+           mx_scale_mask_v<A, B> == 2)
 void TMATMUL_MX_ACC(D &d, C &c, A &a, B &b, SB &sb, size_t groupM);
 ```
 

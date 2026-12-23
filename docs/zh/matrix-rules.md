@@ -8,6 +8,13 @@
 
 ## 选择操作
 
+`TMATMUL` 及其变体的签名用以下约束区分两个主输入的存储组合。A、B 的布局、类型和分片限制仍按各操作页执行。
+
+| 约束 | A、B 的存储位置 | `groupM` |
+| --- | --- | --- |
+| `SameMatrixStorage<A, B>` | 均为 Local 或均为 Shared | 不传 |
+| `LocalSharedMatrix<A, B>` | A 为 Local，B 为 Shared | 必传 |
+
 | 族 | 初始累加值 | 额外数学输入 |
 | --- | --- | --- |
 | TMATMUL / TGEMV | 零 | 无 |

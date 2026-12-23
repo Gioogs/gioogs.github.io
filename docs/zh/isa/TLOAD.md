@@ -24,27 +24,27 @@ Local 的 R/C 来自目标计算视图；Shared 的 R/C 来自 parent 有效区�
 
 ```cpp
 // TLOAD(dst, src)：Local 目标；CUBE 目标使用 Zero padding
-template <typename D, typename G>
+template <Writable D, GlobalMemoryView G>
 void TLOAD(D &&dst, const G &src);
 
 // TLOAD<Pad>(dst, src)：Local CUBE 目标，Pad 显式指定
-template <TmaPadValue Pad, typename D, typename G>
+template <TmaPadValue Pad, Writable D, GlobalMemoryView G>
 void TLOAD(D &&dst, const G &src);
 
 // TLOAD<shp, PEMask>(src)：返回完整 SharedTile
-template <typename shp, int PEMask, typename gm_shape>
+template <typename shp, int PEMask, GlobalMemoryView gm_shape>
 SharedTile<shp> TLOAD(const gm_shape &src);
 
 // TLOAD<WeightLayout, PEMask>(dst, src, params)：完整 Shared 权重目标
 template <WeightLayoutEnum WeightLayout, int PEMask = 1,
-          typename shp, typename gm_shape>
+          typename shp, GlobalMemoryView gm_shape>
 void TLOAD(SharedTile<shp> &dst, const gm_shape &src,
            WeightTLOADParams params);
 ```
 
 ```cpp
 // TLOAD<PEMask>(dst, src)：Shared 目标
-template <int PEMask, typename D, typename G>
+template <int PEMask, SharedWritable D, GlobalMemoryView G>
 void TLOAD(D &&dst, const G &src);
 ```
 

@@ -21,12 +21,12 @@ mask 满足 IndexedMaskReadable：RowMajor 使用 Numeric U8；CUBE_M16/M32 支�
 声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。不提供访问范围时选择无 range 的重载；能给出全部访问起点的字节边界时，选择 IndexedByteRange 重载。范围不改变索引寻址语义。
 
 ```cpp
-template <typename S, typename I, typename M, typename G>
+template <typename S, typename I, IndexedMaskReadable M, typename G>
 void MSCATTER_MASK(G &dst, S &&src, I &&offset, M &&mask);
 ```
 
 ```cpp
-template <typename S, typename I, typename M, typename G>
+template <typename S, typename I, IndexedMaskReadable M, typename G>
 void MSCATTER_MASK(G &dst, S &&src, I &&offset, M &&mask,
                    IndexedByteRange range);
 ```

@@ -35,7 +35,7 @@ dst[r,c] = src0[r,c] & src1[r,c]
 
 ```cpp
 // Numeric、Numeric：输出 Numeric
-template <typename D, typename A, typename B>
+template <Writable D, Readable A, Readable B>
 void TAND(D &&dst, A &&src0, B &&src1,
           unsigned UserValidCol = 0, unsigned UserValidRow = 0,
           unsigned UserPhysicalCol = 0);
@@ -43,19 +43,19 @@ void TAND(D &&dst, A &&src0, B &&src1,
 
 ```cpp
 // Predicate、Predicate：输出 U8-basis Predicate
-template <typename D, typename A, typename B>
+template <PredicateWritable D, PredicateReadable A, PredicateReadable B>
 void TAND(D &&dst, A &&src0, B &&src1,
           unsigned UserValidCol = 0, unsigned UserValidRow = 0,
           unsigned UserPhysicalCol = 0);
 
 // Predicate、Numeric U8：输出 Numeric U8
-template <typename D, typename A, typename B>
+template <Writable D, PredicateReadable A, Readable B>
 void TAND(D &&dst, A &&src0, B &&src1,
           unsigned UserValidCol = 0, unsigned UserValidRow = 0,
           unsigned UserPhysicalCol = 0);
 
 // Numeric U8、Predicate：输出 Numeric U8
-template <typename D, typename A, typename B>
+template <Writable D, Readable A, PredicateReadable B>
 void TAND(D &&dst, A &&src0, B &&src1,
           unsigned UserValidCol = 0, unsigned UserValidRow = 0,
           unsigned UserPhysicalCol = 0);

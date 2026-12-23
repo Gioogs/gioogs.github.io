@@ -40,21 +40,21 @@ K = KH * KW * C1 * C0
 struct TIMG2COLParams { uint64_t param0, param1, param2; };
 
 template <LayoutCvtEnum SourceOrder = NORM,
-          typename D, typename G>
+          FullLocalCube D, GlobalMemoryView G>
 void TIMG2COL(D &dst, const G &src,
               uint64_t param0, uint64_t param1, uint64_t param2);
 
 template <LayoutCvtEnum SourceOrder = NORM,
-          typename D, typename G>
+          FullLocalCube D, GlobalMemoryView G>
 void TIMG2COL(D &dst, const G &src, uint64_t param0,
               uint64_t param1, uint64_t param2, size_t groupRows);
 
 template <LayoutCvtEnum SourceOrder = NORM,
-          typename D, typename G>
+          SharedAssemblyOutput D, GlobalMemoryView G>
 void TIMG2COL(D &&dst, const G &src, TIMG2COLParams params);
 
 template <LayoutCvtEnum SourceOrder, unsigned PEMask,
-          typename Shape, typename G>
+          typename Shape, GlobalMemoryView G>
 void TIMG2COL(SharedTile<Shape> &dst, const G &src, TIMG2COLParams params);
 ```
 
