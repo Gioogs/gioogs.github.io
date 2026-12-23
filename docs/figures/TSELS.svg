@@ -1,48 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="320" viewBox="0 0 620 320">
+<svg xmlns="http://www.w3.org/2000/svg" width="584" height="367" viewBox="59 -5 584 367">
+  <title>TSELS 指令示意图</title>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#475569"/>
     </marker>
     <style>
-      .tile { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
-      .dtile { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
-      .stile { fill:#fff3d6; stroke:#b8860b; stroke-width:1; }
-      .ptile { fill:#f3e0f5; stroke:#8a4a9a; stroke-width:1; }
-      .grid { stroke:#4a6fa5; stroke-width:0.7; fill:none; }
-      .dgrid { stroke:#4a7c50; stroke-width:0.7; fill:none; }
-      .lbl { font:14px sans-serif; fill:#222; }
-      .num { font:13px sans-serif; fill:#333; }
-      .opbox { font:bold 16px sans-serif; fill:#fff; }
+      text { font:14px Arial, Microsoft YaHei, sans-serif; text-anchor:middle; fill:#1e293b }
+      .op { font:bold 16px Arial, Microsoft YaHei, sans-serif; fill:#fff }
+      .note { font:13px Arial, Microsoft YaHei, sans-serif; fill:#475569 }
+      .label { font:bold 14px sans-serif }
+      .src { fill:#e8f0fe; stroke:#7294c7 }
+      .dst { fill:#dcf2df; stroke:#68a276 }
+      .gm { fill:#f1f5f9; stroke:#94a3b8 }
+      .mask { fill:#f1e8ff; stroke:#a78bce }
+      .scalar { fill:#fff3d6; stroke:#c78b21 }
     </style>
   </defs>
-  <text x="100" y="24" text-anchor="middle" class="lbl">predicate（R×C）</text>
-  <rect class="ptile" x="50" y="36" width="100" height="100"/>
-  <path class="grid" d="M 100 36 V 136 M 50 86 H 150"/>
-  <g class="num" text-anchor="middle">
-    <text x="75" y="65">1</text><text x="125" y="65">0</text><text x="75" y="115">1</text><text x="125" y="115">0</text>
-  </g>
-
-  <text x="100" y="140" text-anchor="middle" class="lbl">src_true（R×C）</text>
-  <rect class="tile" x="50" y="152" width="100" height="100"/>
-  <path class="grid" d="M 100 152 V 252 M 50 202 H 150"/>
-  <g class="num" text-anchor="middle">
-    <text x="75" y="181">5</text><text x="125" y="181">6</text><text x="75" y="231">5</text><text x="125" y="231">6</text>
-  </g>
-
-  <text x="100" y="260" text-anchor="middle" class="lbl">false_scalar</text>
-  <rect class="stile" x="50" y="268" width="100" height="40" rx="8"/>
-  <text x="100" y="293" text-anchor="middle" class="num">9</text>
-
-  <line x1="153" y1="86" x2="296" y2="158" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="153" y1="202" x2="296" y2="170" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="153" y1="288" x2="296" y2="182" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="302" y="143" width="108" height="54" rx="8" fill="#2563eb"/>
-  <text x="356" y="176" text-anchor="middle" class="opbox">TSELS</text>
-  <line x1="414" y1="170" x2="454" y2="170" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="510" y="108" text-anchor="middle" class="lbl">dst = predicate ? src_true : false_scalar</text>
-  <rect class="dtile" x="460" y="120" width="100" height="100"/>
-  <path class="dgrid" d="M 510 120 V 220 M 460 170 H 560"/>
-  <g class="num" text-anchor="middle">
-    <text x="485" y="149">5</text><text x="535" y="149">9</text><text x="485" y="199">5</text><text x="535" y="199">9</text>
-  </g>
+  <text class="label" x="130" y="33">predicate</text>
+  <rect class="mask" x="82" y="46" width="48" height="29"/>
+  <text class="value" x="106" y="65.5">1</text>
+  <rect class="mask" x="130" y="46" width="48" height="29"/>
+  <text class="value" x="154" y="65.5">0</text>
+  <rect class="mask" x="82" y="75" width="48" height="29"/>
+  <text class="value" x="106" y="94.5">0</text>
+  <rect class="mask" x="130" y="75" width="48" height="29"/>
+  <text class="value" x="154" y="94.5">1</text>
+  <text class="label" x="130" y="130">src_true</text>
+  <rect class="src" x="82" y="143" width="48" height="29"/>
+  <text class="value" x="106" y="162.5">5</text>
+  <rect class="src" x="130" y="143" width="48" height="29"/>
+  <text class="value" x="154" y="162.5">6</text>
+  <rect class="src" x="82" y="172" width="48" height="29"/>
+  <text class="value" x="106" y="191.5">7</text>
+  <rect class="src" x="130" y="172" width="48" height="29"/>
+  <text class="value" x="154" y="191.5">8</text>
+  <text class="label" x="130" y="227">false_scalar</text>
+  <rect class="scalar" x="82" y="240" width="96" height="38"/>
+  <text class="value" x="130" y="264">9</text>
+  <text class="label" x="572" y="108">dst</text>
+  <rect class="dst" x="524" y="121" width="48" height="38"/>
+  <text class="value" x="548" y="145">5</text>
+  <rect class="dst" x="572" y="121" width="48" height="38"/>
+  <text class="value" x="596" y="145">9</text>
+  <rect class="dst" x="524" y="159" width="48" height="38"/>
+  <text class="value" x="548" y="183">9</text>
+  <rect class="dst" x="572" y="159" width="48" height="38"/>
+  <text class="value" x="596" y="183">8</text>
+  <line x1="185" y1="75" x2="281" y2="143" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="185" y1="172" x2="281" y2="159" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="185" y1="259" x2="281" y2="175" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="note" x="352" y="336">dst = predicate ? src_true : false_scalar</text>
+  <rect x="289" y="132" width="130" height="54" rx="8" fill="#2563eb"/>
+  <text class="op" x="354" y="165">TSELS</text>
+  <line x1="426" y1="159" x2="500" y2="159" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
 </svg>

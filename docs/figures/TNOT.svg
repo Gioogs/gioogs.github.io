@@ -1,33 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="320" viewBox="0 0 620 320">
+<svg xmlns="http://www.w3.org/2000/svg" width="612" height="176" viewBox="45 70 612 176">
+  <title>TNOT 指令示意图</title>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#475569"/>
     </marker>
     <style>
-      .tile { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
-      .dtile { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
-      .grid { stroke:#4a6fa5; stroke-width:0.7; fill:none; }
-      .dgrid { stroke:#4a7c50; stroke-width:0.7; fill:none; }
-      .lbl { font:14px sans-serif; fill:#222; }
-      .num { font:13px sans-serif; fill:#333; }
-      .opbox { font:bold 16px sans-serif; fill:#fff; }
+      text { font:14px Arial, Microsoft YaHei, sans-serif; text-anchor:middle; fill:#1e293b }
+      .op { font:bold 16px Arial, Microsoft YaHei, sans-serif; fill:#fff }
+      .note { font:13px Arial, Microsoft YaHei, sans-serif; fill:#475569 }
+      .label { font:bold 14px sans-serif }
+      .src { fill:#e8f0fe; stroke:#7294c7 }
+      .dst { fill:#dcf2df; stroke:#68a276 }
+      .gm { fill:#f1f5f9; stroke:#94a3b8 }
+      .mask { fill:#f1e8ff; stroke:#a78bce }
+      .scalar { fill:#fff3d6; stroke:#c78b21 }
     </style>
   </defs>
-  <text x="110" y="98" text-anchor="middle" class="lbl">src（R×C）</text>
-  <rect class="tile" x="60" y="110" width="100" height="100"/>
-  <path class="grid" d="M 60 160 H 160"/>
-  <g class="num" text-anchor="middle">
-    <text x="85" y="139">0</text><text x="85" y="189">0</text>
-  </g>
-
-  <line x1="163" y1="160" x2="296" y2="168" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="302" y="143" width="108" height="54" rx="8" fill="#2563eb"/>
-  <text x="356" y="176" text-anchor="middle" class="opbox">TNOT</text>
-  <line x1="414" y1="170" x2="454" y2="170" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="510" y="108" text-anchor="middle" class="lbl">dst = ~src</text>
-  <rect class="dtile" x="460" y="120" width="100" height="100"/>
-  <path class="dgrid" d="M 510 120 V 220 M 460 170 H 560"/>
-  <g class="num" text-anchor="middle">
-    <text x="485" y="149">0xffffffff</text><text x="535" y="149">0xffffffff</text>
-  </g>
+  <text class="label" x="130" y="108">src（U8）</text>
+  <rect class="src" x="68" y="121" width="62" height="38"/>
+  <text class="value" x="99" y="145">0x00</text>
+  <rect class="src" x="130" y="121" width="62" height="38"/>
+  <text class="value" x="161" y="145">0x01</text>
+  <rect class="src" x="68" y="159" width="62" height="38"/>
+  <text class="value" x="99" y="183">0xAA</text>
+  <rect class="src" x="130" y="159" width="62" height="38"/>
+  <text class="value" x="161" y="183">0xFF</text>
+  <text class="label" x="572" y="108">dst（U8）</text>
+  <rect class="dst" x="510" y="121" width="62" height="38"/>
+  <text class="value" x="541" y="145">0xFF</text>
+  <rect class="dst" x="572" y="121" width="62" height="38"/>
+  <text class="value" x="603" y="145">0xFE</text>
+  <rect class="dst" x="510" y="159" width="62" height="38"/>
+  <text class="value" x="541" y="183">0x55</text>
+  <rect class="dst" x="572" y="159" width="62" height="38"/>
+  <text class="value" x="603" y="183">0x00</text>
+  <line x1="199" y1="159" x2="281" y2="159" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="note" x="352" y="220">dst = ~src   ·   每个 U8 元素的 8 个比特分别取反。</text>
+  <rect x="289" y="132" width="130" height="54" rx="8" fill="#2563eb"/>
+  <text class="op" x="354" y="165">TNOT</text>
+  <line x1="426" y1="159" x2="500" y2="159" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
 </svg>

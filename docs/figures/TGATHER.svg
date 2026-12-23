@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="400" viewBox="0 0 680 400">
+<svg xmlns="http://www.w3.org/2000/svg" width="610" height="414" viewBox="17 -8 610 414">
+  <title>TGATHER 指令示意图</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
@@ -9,10 +10,10 @@
       .stile { fill:#fff3d6; stroke:#b8860b; stroke-width:1; }
       .grid { stroke:#4a6fa5; stroke-width:0.7; fill:none; }
       .dgrid { stroke:#4a7c50; stroke-width:0.7; fill:none; }
-      .lbl { font:14px sans-serif; fill:#222; }
-      .dim { font:12px sans-serif; fill:#777; }
-      .num { font:13px sans-serif; fill:#333; }
-      .opbox { font:bold 16px sans-serif; fill:#fff; }
+      .lbl { font:14px Arial, Microsoft YaHei, sans-serif; fill:#222; }
+      .dim { font:12px Arial, Microsoft YaHei, sans-serif; fill:#475569; }
+      .num { font:13px Arial, Microsoft YaHei, sans-serif; fill:#333; }
+      .opbox { font:bold 16px Arial, Microsoft YaHei, sans-serif; fill:#fff; }
     </style>
   </defs>
   <text class="lbl" x="90" y="28" text-anchor="middle">src（R×C）</text>
@@ -23,8 +24,8 @@
   <rect class="tile" x="40" y="212" width="144" height="144"/>
   <path class="grid" d="M 76 212 V 356 M 112 212 V 356 M 148 212 V 356 M 40 248 H 184 M 40 284 H 184 M 40 320 H 184 "/>
   <g class="num" text-anchor="middle"><text x="58" y="234" text-anchor="middle">3</text><text x="94" y="234" text-anchor="middle">3</text><text x="130" y="234" text-anchor="middle">3</text><text x="166" y="234" text-anchor="middle">3</text><text x="58" y="270" text-anchor="middle">2</text><text x="94" y="270" text-anchor="middle">2</text><text x="130" y="270" text-anchor="middle">2</text><text x="166" y="270" text-anchor="middle">2</text><text x="58" y="306" text-anchor="middle">1</text><text x="94" y="306" text-anchor="middle">1</text><text x="130" y="306" text-anchor="middle">1</text><text x="166" y="306" text-anchor="middle">1</text><text x="58" y="342" text-anchor="middle">0</text><text x="94" y="342" text-anchor="middle">0</text><text x="130" y="342" text-anchor="middle">0</text><text x="166" y="342" text-anchor="middle">0</text></g>
-  <line x1="152" y1="94" x2="280" y2="188" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="152" y1="266" x2="280" y2="200" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="193" y1="94" x2="280" y2="188" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="193" y1="266" x2="280" y2="200" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
   <rect x="288" y="170" width="110" height="56" rx="8" fill="#0e7490"/>
   <text class="opbox" x="343" y="205" text-anchor="middle">TGATHER</text>
   <line x1="402" y1="198" x2="440" y2="198" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>

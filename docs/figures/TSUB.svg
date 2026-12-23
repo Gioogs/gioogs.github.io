@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="320" viewBox="0 0 620 320">
+<svg xmlns="http://www.w3.org/2000/svg" width="546" height="313" viewBox="37 4 546 313">
+  <title>TSUB 指令示意图</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
@@ -8,9 +9,9 @@
       .dtile { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
       .grid { stroke:#4a6fa5; stroke-width:0.7; fill:none; }
       .dgrid { stroke:#4a7c50; stroke-width:0.7; fill:none; }
-      .lbl { font:14px sans-serif; fill:#222; }
-      .num { font:13px sans-serif; fill:#333; }
-      .opbox { font:bold 16px sans-serif; fill:#fff; }
+      .lbl { font:14px Arial, Microsoft YaHei, sans-serif; fill:#222; }
+      .num { font:13px Arial, Microsoft YaHei, sans-serif; fill:#333; }
+      .opbox { font:bold 16px Arial, Microsoft YaHei, sans-serif; fill:#fff; }
     </style>
   </defs>
   <text x="110" y="40" text-anchor="middle" class="lbl">src0（R×C）</text>

@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="700" height="360" viewBox="0 0 700 360">
+<svg xmlns="http://www.w3.org/2000/svg" width="671" height="382" viewBox="17 -6 671 382">
+  <title>GMOV 指令示意图</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
@@ -10,10 +11,10 @@
       .dgrid { stroke:#4a7c50; stroke-width:0.7; fill:none; }
       .pebox { fill:#fff; stroke:#666; stroke-width:1; }
       .peer { fill:#ffe0b2; stroke:#b8860b; stroke-width:1.4; }
-      .lbl { font:14px sans-serif; fill:#222; }
-      .dim { font:12px sans-serif; fill:#777; }
-      .num { font:13px sans-serif; fill:#333; }
-      .opbox { font:bold 16px sans-serif; fill:#fff; }
+      .lbl { font:14px Arial, Microsoft YaHei, sans-serif; fill:#222; }
+      .dim { font:12px Arial, Microsoft YaHei, sans-serif; fill:#475569; }
+      .num { font:13px Arial, Microsoft YaHei, sans-serif; fill:#333; }
+      .opbox { font:bold 16px Arial, Microsoft YaHei, sans-serif; fill:#fff; }
     </style>
   </defs>
   <text class="lbl" x="130" y="30" text-anchor="middle">四 PE 的 Local src</text>

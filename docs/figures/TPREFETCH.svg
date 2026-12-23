@@ -1,36 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="700" height="320" viewBox="0 0 700 320">
+<svg xmlns="http://www.w3.org/2000/svg" width="710" height="340" viewBox="19 2 710 340">
+  <title>TPREFETCH 指令示意图</title>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#475569"/>
     </marker>
     <style>
-      .tile { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
-      .dtile { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
-      .grid { stroke:#4a6fa5; stroke-width:0.7; fill:none; }
-      .dgrid { stroke:#4a7c50; stroke-width:0.7; fill:none; }
-      .pebox { fill:#fff; stroke:#666; stroke-width:1; }
-      .peer { fill:#ffe0b2; stroke:#b8860b; stroke-width:1.4; }
-      .lbl { font:14px sans-serif; fill:#222; }
-      .dim { font:12px sans-serif; fill:#777; }
-      .num { font:13px sans-serif; fill:#333; }
-      .opbox { font:bold 16px sans-serif; fill:#fff; }
+      text { font:14px Arial, Microsoft YaHei, sans-serif; text-anchor:middle; fill:#1e293b }
+      .op { font:bold 16px Arial, Microsoft YaHei, sans-serif; fill:#fff }
+      .note { font:13px Arial, Microsoft YaHei, sans-serif; fill:#475569 }
+      .label { font:bold 14px sans-serif }
+      .src { fill:#e8f0fe; stroke:#7294c7 }
+      .dst { fill:#dcf2df; stroke:#68a276 }
+      .gm { fill:#f1f5f9; stroke:#94a3b8 }
+      .mask { fill:#f1e8ff; stroke:#a78bce }
+      .scalar { fill:#fff3d6; stroke:#c78b21 }
     </style>
   </defs>
-  <text class="lbl" x="160" y="30" text-anchor="middle">GM 矩形（32×32 float）</text>
-  <rect class="tile" x="60" y="44" width="200" height="220"/>
-  <path class="grid" d="M 110 44 V 264 M 160 44 V 264 M 210 44 V 260 M 60 96 H 260 M 60 148 H 260 M 60 200 H 260"/>
-  <rect x="60" y="44" width="200" height="104" fill="#ffe0b2" stroke="#b8860b" stroke-width="1.2"/>
-  <path d="M 110 44 V 148 M 160 44 V 148 M 210 44 V 148 M 60 96 H 260" stroke="#b8860b" stroke-width="0.7" fill="none"/>
-  <text class="num" x="160" y="100" text-anchor="middle">前 16 行</text>
-  <text class="num" x="160" y="124" text-anchor="middle">每行 32 个 float</text>
-  <text class="dim" x="160" y="200" text-anchor="middle">（其余行不参与）</text>
-  <line x1="264" y1="96" x2="330" y2="96" stroke="#b8860b" stroke-width="2.2" marker-end="url(#arrow)"/>
-  <rect x="338" y="68" width="120" height="56" rx="8" fill="#0e7490"/>
-  <text class="opbox" x="398" y="102" text-anchor="middle">TPREFETCH</text>
-  <rect x="500" y="70" width="170" height="52" rx="8" fill="none" stroke="#888" stroke-width="1.2" stroke-dasharray="6 4"/>
-  <text class="dim" x="585" y="92" text-anchor="middle">无 Tile 输出</text>
-  <text class="dim" x="585" y="110" text-anchor="middle">仅预取请求</text>
-  <text class="dim" x="350" y="200" text-anchor="middle">TPREFETCH(src, 32, 16)：valid_col=32、valid_row=16，元素单位</text>
-  <text class="dim" x="350" y="224" text-anchor="middle">为四个 PE 请求 GM 矩形预取，不更新有效区元数据</text>
-  <text class="dim" x="350" y="248" text-anchor="middle">调用不替代 TLOAD 或同步；不能把预取完成当作数据已装入 Tile</text>
+  <text class="label" x="147" y="40">GM（32 × 32 float）</text>
+  <rect class="scalar" x="42" y="56" width="210" height="82"/>
+  <rect class="gm" x="42" y="138" width="210" height="82"/>
+  <text class="value" x="147" y="90">前 16 行</text>
+  <text class="value" x="147" y="114">每行 32 个 float</text>
+  <text class="value" x="147" y="184">其余 16 行不参与</text>
+  <line x1="260" y1="97" x2="308" y2="97" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="316" y="70" width="152" height="54" rx="8" fill="#0e7490"/>
+  <text class="op" x="392" y="103">TPREFETCH</text>
+  <line x1="476" y1="97" x2="524" y2="97" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect class="gm" x="532" y="66" width="174" height="62" rx="6" stroke-dasharray="5 4"/>
+  <text class="value" x="619" y="94">仅发出预取请求</text>
+  <text class="note" x="619" y="115">无 Tile 输出</text>
+  <text class="note" x="370" y="268">TPREFETCH(src, 32, 16)   ·   有效列数 32，有效行数 16</text>
+  <text class="note" x="370" y="292">为四个 PE 请求 GM 矩形预取，不更新有效区元数据。</text>
+  <text class="note" x="370" y="316">预取不能替代 TLOAD 或同步，预取完成也不表示数据已装入 Tile。</text>
 </svg>

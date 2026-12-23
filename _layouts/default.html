@@ -33,6 +33,22 @@
       #navigation details.category a { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
       #navigation details.category ul { border-left: 1px solid #d9e4ee; margin-left: .85rem; }
       main.pto-main { width: 100%; min-width: 0; }
+      .markdown-body img[src*="/figures/"][src$=".svg"] {
+        display: block;
+        margin-inline: auto;
+        max-width: 100%;
+        height: auto;
+        background: white;
+      }
+      @media screen {
+        .markdown-body p:has(> img[src*="/figures/"][src$=".svg"]) {
+          overflow-x: auto;
+          overscroll-behavior-x: contain;
+        }
+        .markdown-body p:has(> img) > img[src*="/figures/"][src$=".svg"] {
+          max-width: none;
+        }
+      }
       @media (max-width: 54rem) {
         .pto-layout { display: block; }
         .pto-sidebar { height: auto; border-right: 0; }

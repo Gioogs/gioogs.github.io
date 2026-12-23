@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="430" viewBox="0 0 800 430">
+<svg xmlns="http://www.w3.org/2000/svg" width="815" height="452" viewBox="-42 -2 815 452">
+  <title>TLOAD 指令示意图</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
@@ -8,9 +9,9 @@
       .loc { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
       .cube { fill:#e6ddf5; stroke:#7c3aed; stroke-width:1; }
       .sh { fill:#cfe8cf; stroke:#2f6f2f; stroke-width:1; }
-      .lbl { font:14px sans-serif; fill:#222; }
-      .dim { font:12px sans-serif; fill:#777; }
-      .num { font:11px sans-serif; fill:#555; }
+      .lbl { font:14px Arial, Microsoft YaHei, sans-serif; fill:#222; }
+      .dim { font:12px Arial, Microsoft YaHei, sans-serif; fill:#475569; }
+      .num { font:12px Arial, Microsoft YaHei, sans-serif; fill:#555; }
     </style>
   </defs>
 
@@ -22,7 +23,7 @@
   <circle cx="62" cy="48" r="3" fill="#b05a5a"/>
   <text x="70" y="62" class="num">base</text>
   <line x1="48" y1="52" x2="48" y2="86" stroke="#555" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-  <text x="42" y="72" text-anchor="end" class="num">row_stride</text>
+  <text x="37" y="72" text-anchor="end" class="num">row_stride</text>
   <g class="num" text-anchor="start" fill="#2f6f2f">
     <text x="346" y="67">区间 0</text>
     <text x="346" y="102">区间 1</text>

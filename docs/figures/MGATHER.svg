@@ -1,56 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320">
+<svg xmlns="http://www.w3.org/2000/svg" width="828" height="245" viewBox="-5 -3 828 245">
+  <title>MGATHER 指令示意图</title>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#475569"/>
     </marker>
     <style>
-      .tile { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
-      .dtile { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
-      .stile { fill:#fff3d6; stroke:#b8860b; stroke-width:1; }
-      .gm { fill:#f0f0f0; stroke:#666; stroke-width:1; }
-      .grid { stroke:#4a6fa5; stroke-width:0.7; fill:none; }
-      .dgrid { stroke:#4a7c50; stroke-width:0.7; fill:none; }
-      .lbl { font:14px sans-serif; fill:#222; }
-      .dim { font:12px sans-serif; fill:#777; }
-      .num { font:13px sans-serif; fill:#333; }
-      .opbox { font:bold 16px sans-serif; fill:#fff; }
+      text { font:14px Arial, Microsoft YaHei, sans-serif; text-anchor:middle; fill:#1e293b }
+      .op { font:bold 16px Arial, Microsoft YaHei, sans-serif; fill:#fff }
+      .note { font:13px Arial, Microsoft YaHei, sans-serif; fill:#475569 }
+      .label { font:bold 14px sans-serif }
+      .src { fill:#e8f0fe; stroke:#7294c7 }
+      .dst { fill:#dcf2df; stroke:#68a276 }
+      .gm { fill:#f1f5f9; stroke:#94a3b8 }
+      .mask { fill:#f1e8ff; stroke:#a78bce }
+      .scalar { fill:#fff3d6; stroke:#c78b21 }
     </style>
   </defs>
-  <text class="lbl" x="170" y="30" text-anchor="middle">GM（base + 字节位移）</text>
-  <rect class="gm" x="40" y="44" width="46" height="40"/>
-  <text class="num" x="63" y="70" text-anchor="middle">A</text>
-  <rect class="gm" x="90" y="44" width="46" height="40"/>
-  <text class="num" x="113" y="70" text-anchor="middle">B</text>
-  <rect class="gm" x="140" y="44" width="46" height="40"/>
-  <text class="num" x="163" y="70" text-anchor="middle">C</text>
-  <rect class="gm" x="190" y="44" width="46" height="40"/>
-  <text class="num" x="213" y="70" text-anchor="middle">D</text>
-  <rect class="gm" x="240" y="44" width="46" height="40"/>
-  <text class="num" x="263" y="70" text-anchor="middle">E</text>
-  <rect class="gm" x="290" y="44" width="46" height="40"/>
-  <text class="num" x="313" y="70" text-anchor="middle">F</text>
-  <g class="dim" text-anchor="middle">
-    <text x="63" y="104">0</text><text x="113" y="104">4</text><text x="163" y="104">8</text><text x="213" y="104">12</text><text x="263" y="104">16</text><text x="313" y="104">20</text>
-  </g>
-  <text class="dim" x="170" y="126" text-anchor="middle">offset 单位为字节；G 的行列步长不参与地址计算</text>
-  <line x1="63" y1="94" x2="366" y2="136" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="163" y1="94" x2="366" y2="142" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="374" y="90" width="110" height="56" rx="8" fill="#0e7490"/>
-  <text class="opbox" x="429" y="123" text-anchor="middle">MGATHER</text>
-  <line x1="488" y1="118" x2="530" y2="118" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
-  <text class="lbl" x="620" y="110" text-anchor="middle">dst（R×C）</text>
-  <rect class="dtile" x="540" y="122" width="40" height="40"/>
-  <text class="num" x="560" y="148" text-anchor="middle">A</text>
-  <rect class="dtile" x="584" y="122" width="40" height="40"/>
-  <text class="num" x="604" y="148" text-anchor="middle">B</text>
-  <rect class="dtile" x="628" y="122" width="40" height="40"/>
-  <text class="num" x="648" y="148" text-anchor="middle">C</text>
-  <rect class="dtile" x="672" y="122" width="40" height="40"/>
-  <text class="num" x="692" y="148" text-anchor="middle">D</text>
-  <rect class="dtile" x="716" y="122" width="40" height="40"/>
-  <text class="num" x="736" y="148" text-anchor="middle">E</text>
-  <rect class="dtile" x="760" y="122" width="40" height="40"/>
-  <text class="num" x="780" y="148" text-anchor="middle">F</text>
-  <text class="dim" x="360" y="200" text-anchor="middle">对每个活动索引读入 base + offset[r,c] 处的元素；成功后完整物理目标标为已定义</text>
-  <text class="dim" x="360" y="222" text-anchor="middle">offset[0,c] = 4*c 时按序取第 c 个 U32</text>
+  <text class="label" x="132" y="35">GM 原值（U32）</text>
+  <rect class="gm" x="18" y="48" width="38" height="38"/>
+  <text class="value" x="37" y="72">10</text>
+  <rect class="gm" x="56" y="48" width="38" height="38"/>
+  <text class="value" x="75" y="72">20</text>
+  <rect class="gm" x="94" y="48" width="38" height="38"/>
+  <text class="value" x="113" y="72">30</text>
+  <rect class="gm" x="132" y="48" width="38" height="38"/>
+  <text class="value" x="151" y="72">40</text>
+  <rect class="gm" x="170" y="48" width="38" height="38"/>
+  <text class="value" x="189" y="72">50</text>
+  <rect class="gm" x="208" y="48" width="38" height="38"/>
+  <text class="value" x="227" y="72">60</text>
+  <text class="label" x="132" y="117">offset（字节）</text>
+  <rect class="scalar" x="18" y="130" width="38" height="38"/>
+  <text class="value" x="37" y="154">4</text>
+  <rect class="scalar" x="56" y="130" width="38" height="38"/>
+  <text class="value" x="75" y="154">0</text>
+  <rect class="scalar" x="94" y="130" width="38" height="38"/>
+  <text class="value" x="113" y="154">12</text>
+  <rect class="scalar" x="132" y="130" width="38" height="38"/>
+  <text class="value" x="151" y="154">8</text>
+  <rect class="scalar" x="170" y="130" width="38" height="38"/>
+  <text class="value" x="189" y="154">20</text>
+  <rect class="scalar" x="208" y="130" width="38" height="38"/>
+  <text class="value" x="227" y="154">16</text>
+  <line x1="265" y1="67" x2="302" y2="89" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="265" y1="149" x2="302" y2="109" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="310" y="72" width="186" height="54" rx="8" fill="#0e7490"/>
+  <text class="op" x="403" y="105">MGATHER</text>
+  <line x1="502" y1="99" x2="540" y2="99" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="label" x="674" y="67">dst（U32）</text>
+  <rect class="dst" x="548" y="80" width="42" height="38"/>
+  <text class="value" x="569" y="104">20</text>
+  <rect class="dst" x="590" y="80" width="42" height="38"/>
+  <text class="value" x="611" y="104">10</text>
+  <rect class="dst" x="632" y="80" width="42" height="38"/>
+  <text class="value" x="653" y="104">40</text>
+  <rect class="dst" x="674" y="80" width="42" height="38"/>
+  <text class="value" x="695" y="104">30</text>
+  <rect class="dst" x="716" y="80" width="42" height="38"/>
+  <text class="value" x="737" y="104">60</text>
+  <rect class="dst" x="758" y="80" width="42" height="38"/>
+  <text class="value" x="779" y="104">50</text>
+  <text class="note" x="400" y="216">每个元素占 4 字节。从 src.base + offset[r,c] 读取元素，写入 dst[r,c]。</text>
 </svg>

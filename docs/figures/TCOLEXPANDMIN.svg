@@ -1,43 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="400" viewBox="0 0 760 400">
+<svg xmlns="http://www.w3.org/2000/svg" width="728" height="367" viewBox="32 -7 728 367">
+  <title>TCOLEXPANDMIN 指令示意图</title>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#475569"/>
     </marker>
     <style>
-      .src { fill:#e8f0fe; stroke:#4a6fa5; stroke-width:1; }
-      .hot { fill:#ffe3bd; stroke:#c07820; stroke-width:1.5; }
-      .dst { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
-      .lbl { font:14px sans-serif; fill:#222; }
-      .dim { font:12px sans-serif; fill:#777; }
-      .num { font:12px sans-serif; fill:#333; }
-      .op { font:bold 15px sans-serif; fill:#fff; }
+      text { font:14px Arial, Microsoft YaHei, sans-serif; text-anchor:middle; fill:#1e293b }
+      .op { font:bold 16px Arial, Microsoft YaHei, sans-serif; fill:#fff }
+      .note { font:13px Arial, Microsoft YaHei, sans-serif; fill:#475569 }
+      .label { font:bold 14px sans-serif }
+      .src { fill:#e8f0fe; stroke:#7294c7 }
+      .dst { fill:#dcf2df; stroke:#68a276 }
+      .gm { fill:#f1f5f9; stroke:#94a3b8 }
+      .mask { fill:#f1e8ff; stroke:#a78bce }
+      .scalar { fill:#fff3d6; stroke:#c78b21 }
     </style>
   </defs>
-  <text class="lbl" x="140" y="30" text-anchor="middle">src0（R×C）</text>
-  <rect class="src" x="40" y="40" width="200" height="170"/>
-  <path d="M 40 83 V 210 M 90 83 V 210 M 140 83 V 210 M 190 83 V 210 M 40 97 H 240 M 40 151 H 240 M 40 205 H 240" stroke="#4a6fa5" stroke-width="0.6" fill="none"/>
-  <g class="num" text-anchor="middle">
-    <text x="65" y="76">6</text><text x="115" y="76">6</text><text x="165" y="76">6</text><text x="215" y="76">6</text>
-    <text x="65" y="130">6</text><text x="115" y="130">6</text><text x="165" y="130">6</text><text x="215" y="130">6</text>
-  </g>
-  <text class="lbl" x="140" y="262" text-anchor="middle">src1（Rb×C，取第0行）</text>
-  <rect class="hot" x="40" y="272" width="200" height="44"/>
-  <path d="M 40 294 H 240 M 90 272 V 316 M 140 272 V 316 M 190 272 V 316" stroke="#c07820" stroke-width="0.6" fill="none"/>
-  <g class="num" text-anchor="middle">
-    <text x="65" y="299">2</text><text x="115" y="299">2</text><text x="165" y="299">2</text><text x="215" y="299">2</text>
-  </g>
-  <line x1="244" y1="115" x2="372" y2="115" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="248" y1="284" x2="372" y2="140" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="380" y="97" width="120" height="56" rx="8" fill="#0e7490"/>
-  <text class="op" x="440" y="131" text-anchor="middle">TCOLEXPANDMIN</text>
-  <line x1="504" y1="125" x2="552" y2="125" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
-  <text class="lbl" x="640" y="30" text-anchor="middle">dst（R×C）</text>
-  <rect class="dst" x="560" y="40" width="160" height="170"/>
-  <path d="M 560 83 V 210 M 613 83 V 210 M 667 83 V 210 M 560 97 H 720 M 560 151 H 720 M 560 205 H 720" stroke="#4a7c50" stroke-width="0.6" fill="none"/>
-  <g class="num" text-anchor="middle">
-    <text x="586" y="76">2</text><text x="640" y="76">2</text><text x="693" y="76">2</text>
-    <text x="586" y="130">2</text><text x="640" y="130">2</text><text x="693" y="130">2</text>
-    <text x="586" y="184">2</text><text x="640" y="184">2</text><text x="693" y="184">2</text>
-  </g>
-  <text class="dim" x="380" y="380" text-anchor="middle">dst[r,c] = min(x,v)；x=src0[r,c]，v=src1[0,c]</text>
+  <text class="label" x="136" y="31">src0（R × C）</text>
+  <rect class="src" x="58" y="44" width="52" height="34"/>
+  <text class="value" x="84" y="66">6</text>
+  <rect class="src" x="110" y="44" width="52" height="34"/>
+  <text class="value" x="136" y="66">6</text>
+  <rect class="src" x="162" y="44" width="52" height="34"/>
+  <text class="value" x="188" y="66">6</text>
+  <rect class="src" x="58" y="78" width="52" height="34"/>
+  <text class="value" x="84" y="100">6</text>
+  <rect class="src" x="110" y="78" width="52" height="34"/>
+  <text class="value" x="136" y="100">6</text>
+  <rect class="src" x="162" y="78" width="52" height="34"/>
+  <text class="value" x="188" y="100">6</text>
+  <rect class="src" x="58" y="112" width="52" height="34"/>
+  <text class="value" x="84" y="134">6</text>
+  <rect class="src" x="110" y="112" width="52" height="34"/>
+  <text class="value" x="136" y="134">6</text>
+  <rect class="src" x="162" y="112" width="52" height="34"/>
+  <text class="value" x="188" y="134">6</text>
+  <line x1="221" y1="95" x2="285" y2="134" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="label" x="136" y="200">src1（第 0 行）</text>
+  <rect class="scalar" x="55" y="213" width="54" height="34"/>
+  <text class="value" x="82" y="235">1</text>
+  <rect class="scalar" x="109" y="213" width="54" height="34"/>
+  <text class="value" x="136" y="235">2</text>
+  <rect class="scalar" x="163" y="213" width="54" height="34"/>
+  <text class="value" x="190" y="235">3</text>
+  <line x1="224" y1="230" x2="285" y2="158" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="294" y="119" width="212" height="54" rx="8" fill="#0e7490"/>
+  <text class="op" x="400" y="152">TCOLEXPANDMIN</text>
+  <line x1="513" y1="146" x2="553" y2="146" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="label" x="650" y="76">dst（R × C）</text>
+  <rect class="dst" x="563" y="89" width="58" height="38"/>
+  <text class="value" x="592" y="113">1</text>
+  <rect class="dst" x="621" y="89" width="58" height="38"/>
+  <text class="value" x="650" y="113">2</text>
+  <rect class="dst" x="679" y="89" width="58" height="38"/>
+  <text class="value" x="708" y="113">3</text>
+  <rect class="dst" x="563" y="127" width="58" height="38"/>
+  <text class="value" x="592" y="151">1</text>
+  <rect class="dst" x="621" y="127" width="58" height="38"/>
+  <text class="value" x="650" y="151">2</text>
+  <rect class="dst" x="679" y="127" width="58" height="38"/>
+  <text class="value" x="708" y="151">3</text>
+  <rect class="dst" x="563" y="165" width="58" height="38"/>
+  <text class="value" x="592" y="189">1</text>
+  <rect class="dst" x="621" y="165" width="58" height="38"/>
+  <text class="value" x="650" y="189">2</text>
+  <rect class="dst" x="679" y="165" width="58" height="38"/>
+  <text class="value" x="708" y="189">3</text>
+  <text class="note" x="388" y="334">dst[r,c] = min(x,v)；x=src0[r,c]，v=src1[0,c]</text>
 </svg>

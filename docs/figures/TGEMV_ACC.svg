@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="780" height="450" viewBox="0 0 780 450">
+<svg xmlns="http://www.w3.org/2000/svg" width="755" height="388" viewBox="6 6 755 388">
+  <title>TGEMV_ACC 指令示意图</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
@@ -9,31 +10,31 @@
       .c { fill:#fff3d6; stroke:#b08a2e; stroke-width:1; }
       .s { fill:#efe6f7; stroke:#7c5aa0; stroke-width:1; }
       .d { fill:#cfe8cf; stroke:#4a7c50; stroke-width:1; }
-      .lbl { font:14px sans-serif; fill:#222; }
-      .dim { font:12px sans-serif; fill:#777; }
-      .mid { font:13px sans-serif; fill:#444; }
-      .num { font:bold 20px sans-serif; fill:#2f6f2f; }
-      .op { font:bold 15px sans-serif; fill:#fff; }
-      .opsub { font:11px sans-serif; fill:#fff; }
-      .tag { font:bold 12px sans-serif; }
-      .stag { font:11px sans-serif; fill:#5b3d80; }
-      .stagB { font:10px sans-serif; fill:#3d5a80; }
-      .x22 { font:22px sans-serif; fill:#222; }
-      .x18 { font:18px sans-serif; fill:#222; }
-      .x16 { font:16px sans-serif; fill:#222; }
+      .lbl { font:14px Arial, Microsoft YaHei, sans-serif; fill:#222; }
+      .dim { font:12px Arial, Microsoft YaHei, sans-serif; fill:#475569; }
+      .mid { font:13px Arial, Microsoft YaHei, sans-serif; fill:#444; }
+      .num { font:bold 20px Arial, Microsoft YaHei, sans-serif; fill:#2f6f2f; }
+      .op { font:bold 15px Arial, Microsoft YaHei, sans-serif; fill:#fff; }
+      .opsub { font:12px Arial, Microsoft YaHei, sans-serif; fill:#fff; }
+      .tag { font:bold 12px Arial, Microsoft YaHei, sans-serif; }
+      .stag { font:12px Arial, Microsoft YaHei, sans-serif; fill:#5b3d80; }
+      .stagB { font:12px Arial, Microsoft YaHei, sans-serif; fill:#3d5a80; }
+      .x22 { font:22px Arial, Microsoft YaHei, sans-serif; fill:#222; }
+      .x18 { font:18px Arial, Microsoft YaHei, sans-serif; fill:#222; }
+      .x16 { font:16px Arial, Microsoft YaHei, sans-serif; fill:#222; }
     </style>
   </defs>
 
   <text x="105" y="42" text-anchor="middle" class="lbl">vec · Left（1×K）</text>
   <rect x="30" y="84" width="150" height="36" class="a"/>
   <path d="M 55 84 V 120 M 80 84 V 120 M 105 84 V 120 M 130 84 V 120 M 155 84 V 120" stroke="#4a6fa5" stroke-width="0.6" fill="none"/>
-  <text x="105" y="108" text-anchor="middle" class="mid">全 1</text>
+  <text x="105" y="108" text-anchor="middle" class="mid" style="paint-order:stroke;stroke:white;stroke-width:3;stroke-opacity:.85">全 1</text>
   <text x="212" y="108" text-anchor="middle" class="x22">×</text>
   <text x="315" y="42" text-anchor="middle" class="lbl">B · Right（K×N）</text>
   <rect x="240" y="54" width="150" height="96" class="b"/>
   <path d="M 240 54 V 150 M 277.5 54 V 150 M 315 54 V 150 M 352.5 54 V 150" stroke="#b05a5a" stroke-width="0.6" fill="none"/>
   <path d="M 240 86 H 390 M 240 118 H 390" stroke="#b05a5a" stroke-width="0.6" fill="none"/>
-  <text x="315" y="110" text-anchor="middle" class="mid">全 1</text>
+  <text x="315" y="110" text-anchor="middle" class="mid" style="paint-order:stroke;stroke:white;stroke-width:3;stroke-opacity:.85">全 1</text>
   <line x1="396" y1="102" x2="428" y2="102" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
   <rect x="436" y="76" width="120" height="48" rx="8" fill="#7c3aed"/>
   <text x="496" y="97" text-anchor="middle" class="op">CUBE 引擎</text>
@@ -41,7 +42,7 @@
   <text x="670" y="42" text-anchor="middle" class="lbl">D · 输出（1×N）</text>
   <rect x="602" y="84" width="136" height="36" class="d"/>
   <path d="M 636 84 V 120 M 670 84 V 120 M 704 84 V 120" stroke="#4a7c50" stroke-width="0.6" fill="none"/>
-  <text x="670" y="108" text-anchor="middle" class="num">37</text>
+  <text x="670" y="108" text-anchor="middle" class="num" style="paint-order:stroke;stroke:white;stroke-width:3;stroke-opacity:.85">37</text>
   <text x="30" y="200" class="dim">有效 K=35（物理 K=64）、N=8；vec 有效行数 1</text>
   <rect x="441" y="168" width="110" height="34" class="c"/>
   <text x="496" y="190" text-anchor="middle" class="mid">C = 2</text>
