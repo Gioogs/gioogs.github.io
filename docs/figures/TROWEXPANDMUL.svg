@@ -2,18 +2,18 @@
   <title>TROWEXPANDMUL 指令示意图</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0L10 5L0 10Z" fill="#475569"/>
+      <path d="M0 0L10 5L0 10Z" fill="#334155"/>
     </marker>
     <style>
       text { font:14px Arial, Microsoft YaHei, sans-serif; text-anchor:middle; fill:#1e293b }
       .op { font:bold 16px Arial, Microsoft YaHei, sans-serif; fill:#fff }
       .note { font:13px Arial, Microsoft YaHei, sans-serif; fill:#475569 }
       .label { font:bold 14px sans-serif }
-      .src { fill:#e8f0fe; stroke:#7294c7 }
-      .dst { fill:#dcf2df; stroke:#68a276 }
+      .src { fill:#e8f0fe; stroke:#42689c; stroke-width:1.6 }
+      .dst { fill:#dcf2df; stroke:#346844; stroke-width:1.6 }
       .gm { fill:#f1f5f9; stroke:#94a3b8 }
       .mask { fill:#f1e8ff; stroke:#a78bce }
-      .scalar { fill:#fff3d6; stroke:#c78b21 }
+      .scalar { fill:#fff3d6; stroke:#98600c; stroke-width:1.6 }
     </style>
   </defs>
   <text class="label" x="136" y="31">src0（R × C）</text>
@@ -35,7 +35,7 @@
   <text class="value" x="136" y="134">6</text>
   <rect class="src" x="162" y="112" width="52" height="34"/>
   <text class="value" x="188" y="134">6</text>
-  <line x1="221" y1="95" x2="285" y2="134" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="221" y1="95" x2="285" y2="134" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
   <text class="label" x="136" y="173">src1（选定列 slot）</text>
   <rect class="scalar" x="109" y="186" width="54" height="34"/>
   <text class="value" x="136" y="208">1</text>
@@ -43,10 +43,10 @@
   <text class="value" x="136" y="242">2</text>
   <rect class="scalar" x="109" y="254" width="54" height="34"/>
   <text class="value" x="136" y="276">3</text>
-  <line x1="170" y1="237" x2="285" y2="158" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="170" y1="237" x2="285" y2="158" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
   <rect x="294" y="119" width="212" height="54" rx="8" fill="#0e7490"/>
   <text class="op" x="400" y="152">TROWEXPANDMUL</text>
-  <line x1="513" y1="146" x2="553" y2="146" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="513" y1="146" x2="553" y2="146" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
   <text class="label" x="650" y="76">dst（R × C）</text>
   <rect class="dst" x="563" y="89" width="58" height="38"/>
   <text class="value" x="592" y="113">6</text>
