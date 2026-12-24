@@ -92,8 +92,6 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | --- | --- |
 | FP64、FP32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M16/M32，三个参数必须一致 |
 
-**数值语义限制**　当前引用的 [TADD 指令规范](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/docs/tile/elementwise-tile-tile/arithmetic/TADD.md#L62) 允许 TF32、HF32、E4M3 和 E5M2，但该版本的 ASL 参考模型未定义这四种类型的逐元素加法结果。计算、舍入及溢出行为的规范依据仍待确认。详见[数值规则](../numerics.md#逐元素执行合同)。
-
 - [M16 使用非 b64 backing，M32 的 b64 每逻辑列占两个 CELL](../elementwise-rules.md#readerwriter-与别名)。
 - 三个操作数为独立类型；计算视图的 dtype、物理形状、布局和容量匹配。
 - 存储为 Local；不接受 Shared 作为普通逐元素输入。

@@ -46,13 +46,9 @@ TEXP/TLOG/TRECIP/TSQRT/TRSQRT 的近似精度、NaN 传播、浮点规约次序�
 
 ## 逐元素执行合同
 
-下列定义以本页固定 PTO 提交为准。逐元素及标量操作采用相同的元素函数，广播仅改变源坐标。计算使用所选操作 dtype。整数加减乘按该位宽取模，逻辑运算保留低位且不产生数值状态。
+下列定义以本页固定 PTO 提交为准。逐元素及标量操作采用相同的元素函数；广播仅改变源坐标。计算使用所选操作 dtype；整数加减乘按该位宽取模，逻辑运算保留低位且不产生数值状态。浮点加减乘除由 `TileProfileBinaryWithFlags` 调用 `ScalarFPBinaryProfile`，默认控制使用 RNE。浮点 REM 采用 `ReferenceTileFloatingModulo`。MIN/MAX 通过 `TileFloatingMinMaxValue` 使用 `HardwareNumericFloatingMinMax` 的 NaN、符号零和 invalid 选择规则。
 
-浮点加减乘除由 [`TileProfileBinaryWithFlags`](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/execution/elementwise.asl#L309-L325) 调用 [`ScalarFPBinaryProfile`](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/scalar/model/fsu/scalar-fp.asl#L378-L385)。该版本的 ASL 参考模型仅为 FP64、FP32、FP16 和 BF16 定义了这条计算路径的逐元素结果，默认舍入模式为 RNE。
-
-**参考模型的适用范围**　对于使用上述路径的逐元素、标量和行列广播操作，即使指令允许 TF32、HF32、E4M3 或 E5M2，也不能仅凭默认舍入模式推断这些类型的结果和状态位。具体示例见 [TADD](isa/TADD.md#类型布局与容量)。
-
-浮点 REM 采用 `ReferenceTileFloatingModulo`。MIN/MAX 通过 `TileFloatingMinMaxValue` 使用 `HardwareNumericFloatingMinMax` 的 NaN、符号零和 invalid 选择规则。低精度计算逐元素使用其操作 dtype，不隐式提升为 FP32。TEXPDIF 的显式混合精度配对单独规定。
+这些函数同时定义结果与状态位，具体 profile 的编码规则构成本接口的逐位数值依据。低精度计算逐元素使用其操作 dtype，不隐式提升为 FP32；TEXPDIF 的显式混合精度配对单独规定。
 
 依据：[TileProfileBinaryWithFlags、TileIntegerDivRemValue、TileSignedModulo](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/execution/elementwise.asl)；[TileFloatingMinMaxValue](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/execution/minmax.asl).
 
