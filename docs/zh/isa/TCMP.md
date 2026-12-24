@@ -70,6 +70,8 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | --- | --- |
 | FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64 | [谓词 Tile](../predicate.md)，物理存储按 Predicate 布局 |
 
+FP64、S64 和 U64 数值输入支持 RowMajor 布局。使用 CUBE 布局时，仅支持采用双 CELL 映射的 CUBE_M32，不支持 CUBE_M16。详见[谓词类型与布局](../predicate.md)。
+
 - 谓词载体使用 [PredicateTile](../predicate.md)，不以普通 U8 Tile 代替。
 - 数值源允许等位宽非 packed backing 重解释；比较的操作数值类型由源合同确定。packed 4-bit 不参与等位宽重解释规则。
 - 两个数值源的计算几何须匹配；谓词输出与数值源匹配逻辑有效行列、布局和比较 basis。

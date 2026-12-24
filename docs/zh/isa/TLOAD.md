@@ -66,7 +66,7 @@ void TLOAD(D &&dst, const G &src);
 | `D` | `dst` 的类型，Local Tile 或 Shared Tile；[Writable](../operand-roles.md#三类参数) 或 [SharedWritable](../types.md#shared-操作数协议) | 由实参推导 |
 | `G` | GM 视图的元素类型、基址和访问属性；[GlobalMemoryView](../types.md#globalmemoryview) | 由实参推导 |
 | `shp` | Shared 形状类型 | 返回值形式须显式指定；目标实参形式可推导 |
-| `PEMask` | 编译期参与 PE 位掩码 | 普通 Shared 显式指定；权重重载为 1 |
+| `PEMask` | 编译期参与 PE 位掩码，权重加载仅允许 1、2、4、8 | 普通 Shared 重载须显式指定，权重重载默认为 1 |
 | `gm_shape` | GM 视图类型；[GlobalMemoryView](../types.md#globalmemoryview) | 由实参推导 |
 | `WeightLayout` | 权重源布局 | 显式指定 |
 
@@ -78,7 +78,9 @@ void TLOAD(D &&dst, const G &src);
 | `src` | 全部加载重载 | in | 可读 GM 视图 | 必填 |
 | `params` | 权重加载 | in | WeightTLOADParams 权重形状与 N/K 元素窗口参数 | 必填 |
 
-`Pad` 为 Local CUBE 尾部填充值，取 Zero、Max、Min 或 Null，仅 CUBE 重载有效。`PEMask` 为编译期参与 PE 位掩码：普通 Shared 重载显式指定，权重重载为 1。返回值形式 `TLOAD<shp, PEMask>(src)` 直接返回完整 SharedTile。
+`Pad` 为 Local CUBE 尾部填充值，取 Zero、Max、Min 或 Null，仅 CUBE 重载有效。返回值形式 `TLOAD<shp, PEMask>(src)` 直接返回完整 SharedTile。
+
+普通 Shared 加载须显式指定 `PEMask`。Shared 权重加载的 `PEMask` 默认为 1，选中 PE3。显式指定 1、2、4、8 时，分别选中 PE3、PE2、PE1、PE0。
 
 ### PEMask 与 PE 的对应
 

@@ -112,7 +112,7 @@ A 的有效形状为 64×32。B 的数学形状为 K×N，在默认转置设置�
 | 量化并写入 Writer | 每片 FP4 结果占 512 B。最后的 TCVT 将结果直接写入目标的 0、4、8、12 CELL 处。四次生产操作依次使用 first、middle、middle、last 输出描述。 |
 | 交出 FP4 结果 | LAST 完成组装后，finish 返回完整的 FP4 Tile `p`。 |
 | 压紧 scale | 四组 scale code 分别转换成 U32 Tile，经三次 TPACK 得到 `packedScaleWords`，每个字内的字节顺序为 group0、group1、group2、group3。 |
-| 取得 E8M0 scale Tile | 用 TSTORE_CUBE 将 `packedScaleWords` 的 128 B 存入 GM 临时区，再用 TLOAD_CUBE 从同一地址按 E8M0 加载为有效形状 32×4 的 `pScale`。这一步保留 scale 字节，并建立 TMATMUL_MX 所需的 E8M0 Tile 描述。 |
+| 取得 E8M0 scale Tile | 使用 [TSTORE](isa/TSTORE.md) 通过 U32 视图将 `packedScaleWords` 的 128 B 数据写入 GM 临时区。随后为同一 GM 区域建立 E8M0 读取视图，使用 [TLOAD](isa/TLOAD.md) 将数据加载至有效形状为 32×4 的 `pScale`，供后续 `TMATMUL_MX` 使用。整个过程保留缩放因子的原始字节，不执行数值转换。 |
 | 计算 P×V | TMATMUL_MX 读取 `p`、`pScale`，以及已加载的 V 数据 `v` 和对应 scale `vScale`，产生本轮矩阵乘结果。 |
 
 分片偏移使用 128 B CELL，有效行列使用元素数。输入和输出 dtype 不同时，两侧迭代器可以遍历相同数量的片段，每次按各自的物理容量推进。[Reader](reader.md) · [Writer](writer.md) · [片段位置与范围](fragment-geometry.md)
