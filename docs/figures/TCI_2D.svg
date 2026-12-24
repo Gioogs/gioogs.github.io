@@ -21,7 +21,8 @@
   <text class="num" x="105" y="124" text-anchor="middle">10</text>
   <line x1="154" y1="118" x2="206" y2="118" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
   <rect x="212" y="90" width="140" height="56" rx="8" fill="#0e7490"/>
-  <text class="opbox" x="282" y="125" text-anchor="middle">TCI_2D&lt;1,1&gt;</text>
+  <text class="opbox" x="282" y="125" text-anchor="middle">TCI_2D</text>
+  <text class="dim" x="282" y="168" text-anchor="middle">row_step = 1，col_step = 1</text>
   <line x1="358" y1="118" x2="374" y2="118" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
   <text class="lbl" x="446" y="26" text-anchor="middle">dst（R×C，CUBE）</text>
   <rect class="dtile" x="380" y="40" width="132" height="132"/>
