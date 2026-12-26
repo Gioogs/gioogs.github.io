@@ -1,26 +1,26 @@
-title: PTO-C 操作页
+title: PTO-C TileOP 接口规范
 description: Linx TileOP 接口操作参考
 theme: jekyll-theme-primer
+baseurl: ""
+nav_prefix: ""
 markdown: kramdown
 kramdown:
   input: GFM
   auto_ids: true
-# 三个入口页（根 README 与两个文档索引页）在站点上使用目录地址；
-# 所有页面统一走 _layouts/default.html（左侧目录树布局）
+# gioogs 用户站点：镜像 LinxISA/PTO-C 正式站（linxisa.github.io/PTO-C/），同一套页面源平铺构建。
+# baseurl 为空（用户站点发布于账号根）；nav_prefix 为空（页面平铺于仓库根，与正式站一致）。
+# legacy_root 不设置：镜像不含 legacy/ 与 0.59/ 归档，总览页归档入口与旧锚点重定向自动跳过。
+# 操作总览（README.md）与算子索引（isa/README.md）使用目录地址。
 defaults:
   - scope:
       path: ""
     values:
       layout: default
   - scope:
-      path: README.md
+      path: "README.md"
     values:
       permalink: /
   - scope:
-      path: docs/zh/README.md
+      path: "isa/README.md"
     values:
-      permalink: /docs/zh/
-  - scope:
-      path: docs/zh/isa/README.md
-    values:
-      permalink: /docs/zh/isa/
+      permalink: /isa/

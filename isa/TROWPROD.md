@@ -1,0 +1,92 @@
+---
+---
+# TROWPROD
+
+沿列归约 src[r,0..C−1]，输出有效形状为 R×1；dst[r,0] 保存积。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
+
+## 指令示意图
+
+![TROWPROD](../figures/TROWPROD.svg)
+
+## 数学语义
+
+输入[有效形状](../terms.md#常用术语)为 R×C：
+
+```
+dst[r,0] = product(src[r,c], c = 0..C-1),  r = 0..R-1
+```
+
+逻辑输出为 R×1，值归约的源目标 dtype 相同，不做广播、不读取旧 `dst`。归约范围由源的有效列数决定。[padding](../terms.md#常用术语) 不参与计算。
+
+行归约按列号递增进行左折叠，PROD 从同类型一开始；整数乘积按位宽取模，浮点每步产生的状态按位或汇总，结果保持规定的折叠顺序。
+
+## C++ 接口
+
+声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`：
+
+```cpp
+template <typename tile_shape_out, typename tile_shape_in>
+void TROWPROD(tile_shape_out &&dst, tile_shape_in &&src);
+```
+
+### 模板参数
+
+| 模板参数 | 含义或约束 | 默认值 / 推导 |
+| --- | --- | --- |
+| `tile_shape_out` | `dst` 的类型，Local Tile；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `tile_shape_in` | `src` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
+
+### 参数
+
+| 参数 | 方向 | 含义及单位 | 默认值 |
+| --- | --- | --- | --- |
+| `dst` | out | 能容纳 R 个归约结果；普通结果描述有效列为 1 | 必填 |
+| `src` | in | 已定义的 R×C 区域；R、C 均为正且不超过物理形状 | 必填 |
+
+参数均无默认值，输入有效行列须为正。有效维度来自 src，物理容量不扩大归约范围。维度选择、计算区域校验及输出元数据遵守[公共有效维度规则](../types.md#有效维度与输出元数据)。
+
+## 示例
+
+```cpp
+#include <common/pto_tileop.hpp>
+using namespace pto;
+using Input = Tile<Location::Vec, float, 32, 32>;
+using Output = Tile<Location::Vec, float, 32, 1>;
+void example(Output &dst, Input &src) {
+  TROWPROD(dst, src);
+}
+```
+
+输入 Tile 已初始化，输出与输入使用不同对象。 输入 src[r,c]=1 时，每个结果为 1。
+
+`Input`、`Output` 是[Local Tile](../terms.md#常用术语)类型。
+
+### 边界核对
+
+沿归约轴仅有一个有效元素2时，结果为2；其余物理padding不参与计算。 RowMajor行结果物理列为1；M16/M32行结果物理列保持源物理列。 这些结果由固定规范推导；编译和硬件运行未执行。
+
+## 类型、布局与容量
+
+Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见[公共类型与单位](../types.md)。
+
+| 源的布局 | 元素类型（输入输出相同） | 结果的布局 |
+| --- | --- | --- |
+| 普通 RowMajor | FP64、FP32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64（实现待验证） | RowMajor，物理列数为 1 |
+| CUBE M16 / M32 | 同上（实现待验证）；b64 的 CUBE 形式使用 M32 | 保持 M16/M32 CELL 布局；结果的数学形状仍为 R×1，物理列数保持源物理列数 |
+
+- [RowMajor 行结果的物理列数为 1](../reduction-rules.md#合法组合)，物理行数由目标容量和目标 dtype 推导。CUBE 行结果的物理列数保持源物理列数，物理行为 M16 的 16 或 M32 的 32。
+- 逻辑 R×1 或 1×C 不要求物理载体恰好如此窄；尤其不足 128 B 的结果仍需合法分配容量。保留布局时不得将输出 padding 当成有效元素。
+- 输入为 Local Tile，输出使用可承载相应行结果的 Local 布局。目标使用与源不同的 Tile。
+- 源可使用等宽非 packed 解释，RCPE6M2 不作为归约 backing。
+
+## 约束
+
+| 约束的对象 | 条件 |
+| --- | --- |
+| 动态 R、C | 从 `src` 读取。调用者需保证合法范围，不能认为所有动态错误都会先由 C++ wrapper 捕获 |
+| `dst`、`src` 的 dtype | 值归约的源目标 dtype 相同 |
+| `dst` 与 `src` | 目标与源使用不同 Tile |
+| 输出 padding | 不应读取。默认 Null padding 未定义；其他 padding 按操作 dtype 确定 |
+| 结果发布 | 预检完整输入 definedness、编码、形状、目标容量和分配；失败发生在发布前。完成时将有效结果、所选 padding 和累计数值状态一并发布 |
+
+编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

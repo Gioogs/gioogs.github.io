@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {% seo %}
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="{{ site.baseurl }}/assets/css/style.css">
     <style>
       body { margin: 0; }
       .pto-layout { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); align-items: start; }
@@ -147,7 +147,7 @@
           if (pages) { done(); return; }
           if (waiting) { waiting.push(done); return; }
           waiting = [done];
-          fetch('/search-index.json').then(function (r) { return r.json(); }).then(function (data) {
+          fetch('{{ site.baseurl }}/search-index.json').then(function (r) { return r.json(); }).then(function (data) {
             for (var i = 0; i < data.length; i++) {
               data[i].text = (data[i].text || '').replace(/\s+/g, ' ');
             }
