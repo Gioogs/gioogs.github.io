@@ -18,7 +18,7 @@ dst[0,c] = max(src[r,c], r = 0..R-1),  c = 0..C-1
 
 逻辑输出为 1×C，值归约的源目标 dtype 相同，不做广播、不读取旧 `dst`。归约范围由源的有效行数决定。[padding](../terms.md#常用术语) 不参与计算。
 
-列归约按行号递增进行左折叠，MIN/MAX 从首个元素开始；NaN 及符号零由同一 MIN/MAX profile 处理。
+列归约在每个非空 [Bank](../terms.md#常用术语) 内按局部行号递增进行左折叠，MIN/MAX 从首个元素开始，每个非空 Bank 产生一行局部结果，空 Bank 不产生结果；各局部结果行经收集后二次规约合成整列结果，行数推导与收集路径见[列规约的分片执行](../reduction-rules.md#列规约的分片执行)。NaN 及符号零由同一 MIN/MAX profile 处理。
 
 ## C++ 接口
 

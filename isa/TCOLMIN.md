@@ -18,7 +18,7 @@ dst[0,c] = min(src[r,c], r = 0..R-1),  c = 0..C-1
 
 逻辑输出为 1×C，值归约的源目标 dtype 相同，不做广播、不读取旧 `dst`。归约范围由源的有效行数决定。[padding](../terms.md#常用术语) 不参与计算。
 
-列归约按行号递增进行左折叠，MIN/MAX 从首个元素开始；NaN 及符号零由同一 MIN/MAX profile 处理。
+列归约按行号递增进行左折叠，MIN/MAX 从首个元素开始，不套用[列规约的分片执行](../reduction-rules.md#列规约的分片执行)方案；NaN 及符号零由同一 MIN/MAX profile 处理。
 
 ## C++ 接口
 
