@@ -142,6 +142,9 @@
         var panel = document.getElementById('pto-search-results');
         if (!input || !panel) return;
         var pages = null, waiting = null, timer = null, lastQuery = '';
+        var QKEY = 'pto-search-query';
+        try { input.value = sessionStorage.getItem(QKEY) || ''; } catch (e) {}
+        var selectRestored = !!input.value;
 
         function fetchIndex(done) {
           if (pages) { done(); return; }
@@ -214,6 +217,7 @@
           var q = input.value.trim();
           if (q === lastQuery) return;
           lastQuery = q;
+          try { sessionStorage.setItem(QKEY, q); } catch (e) {}
           if (!q) { panel.hidden = true; panel.textContent = ''; return; }
           fetchIndex(function () { render(q); });
         }
@@ -226,7 +230,12 @@
           clearTimeout(timer);
           timer = setTimeout(run, 140);
         });
-        input.addEventListener('focus', function () { fetchIndex(function () {}); });
+        input.addEventListener('focus', function () {
+          if (selectRestored) { selectRestored = false; input.select(); }
+          fetchIndex(function () {
+            if (input.value.trim() && panel.hidden) { lastQuery = ''; run(); }
+          });
+        });
         input.addEventListener('keydown', function (ev) {
           if (ev.key === 'Enter') {
             var first = panel.querySelector('a.pto-search-item');
