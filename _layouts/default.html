@@ -143,8 +143,11 @@
         if (!input || !panel) return;
         var pages = null, waiting = null, timer = null, lastQuery = '';
         var QKEY = 'pto-search-query';
+        var JKEY = 'pto-search-jump';
         try { input.value = sessionStorage.getItem(QKEY) || ''; } catch (e) {}
-        var selectRestored = !!input.value;
+        var restored = !!input.value;
+        var jumped = false;
+        try { jumped = !!sessionStorage.getItem(JKEY); sessionStorage.removeItem(JKEY); } catch (e) {}
 
         function fetchIndex(done) {
           if (pages) { done(); return; }
@@ -226,12 +229,13 @@
         input.addEventListener('compositionstart', function () { composing = true; });
         input.addEventListener('compositionend', function () { composing = false; run(); });
         input.addEventListener('input', function () {
+          restored = false;
           if (composing) return;
           clearTimeout(timer);
           timer = setTimeout(run, 140);
         });
         input.addEventListener('focus', function () {
-          if (selectRestored) { selectRestored = false; input.select(); }
+          if (restored) { setTimeout(function () { input.select(); }, 0); }
           fetchIndex(function () {
             if (input.value.trim() && panel.hidden) { lastQuery = ''; run(); }
           });
@@ -239,14 +243,24 @@
         input.addEventListener('keydown', function (ev) {
           if (ev.key === 'Enter') {
             var first = panel.querySelector('a.pto-search-item');
-            if (first && !panel.hidden) { location.href = first.href; }
+            if (first && !panel.hidden) {
+              try { sessionStorage.setItem(JKEY, '1'); } catch (e) {}
+              location.href = first.href;
+            }
           } else if (ev.key === 'Escape') {
             panel.hidden = true;
+            input.blur();
+          }
+        });
+        panel.addEventListener('click', function (ev) {
+          if (ev.target.closest && ev.target.closest('a.pto-search-item')) {
+            try { sessionStorage.setItem(JKEY, '1'); } catch (e) {}
           }
         });
         document.addEventListener('click', function (ev) {
           if (!ev.target.closest('.pto-search')) { panel.hidden = true; }
         });
+        if (jumped && restored) input.focus();
       })();
     </script>
   </body>
