@@ -109,9 +109,9 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 输出形式 | 操作类型 | 布局 |
 | --- | --- | --- |
-| RowMajor packed Predicate | FP64、FP32、TF32、HF32、FP16、BF16、E4M3、E5M2、S/U8、S/U16、S/U32、S/U64 | RowMajor |
-| CUBE PredicateTile | FP32、TF32、HF32、FP16、BF16、E4M3、E5M2、S32、S16、S8、U32、U16、U8；CUBE_M32 另支持 FP64、S64、U64 | CUBE_M16/M32，basis 为操作 dtype，存储为规范 U8 PredicateCell |
-| GPR 返回值 | FP32/TF32/HF32/FP16/BF16/S32/S16/U32/U16/U8/S8/E4M3/E5M2；M32 另支持 FP64/S64/U64 | Vec 位置、CUBE_M16/M32，正有效区域 |
+| RowMajor packed Predicate | S/U 8、16、32、64、FP16、BF16、FP32 | RowMajor |
+| CUBE PredicateTile | S8、S16、S32、U8、U16、U32、FP16、BF16、FP32；CUBE_M32 另支持 S64、U64 | CUBE_M16/M32，basis 为操作 dtype，存储为规范 U8 PredicateCell |
+| GPR 返回值 | FP32/FP16/BF16/S32/S16/U32/U16/U8/S8；M32 另支持 S64/U64 | Vec 位置、CUBE_M16/M32，正有效区域 |
 
 - GPR 形式的有效形状按下表限定。有效列数从 1 起，每次调用返回一个 64 位 word。表中的位宽适用于受支持的操作类型；“—”表示该组合不可用。
 
@@ -121,7 +121,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | M32 | 1..32 | 4 | 2 | 2 | 2 |
 
 - 操作 dtype 与 backing 分别校验；通过 reinterpret_tile 选择跨类型解释时须等位宽且为非四位 carrier。M32 的 b64 backing 使用每逻辑列两个 CELL。
-- High=true 适用于 U8/S8/E4M3/E5M2；其他操作类型使用 High=false。操作类型由 src 的计算 dtype 决定。
+- High=true 适用于 U8/S8；其他操作类型使用 High=false。操作类型由 src 的计算 dtype 决定。
 - 谓词载体使用 [PredicateTile](../predicate.md)，不以普通 U8 Tile 代替。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 

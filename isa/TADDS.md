@@ -73,7 +73,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 元素类型 | 布局 |
 | --- | --- |
-| FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64（实现待验证） | 一致的 RowMajor 或已支持的 Local CUBE_M16/M32 |
+| S/U 8、16、32、64、FP16、BF16、FP32（实现待验证） | 一致的 RowMajor 或已支持的 Local CUBE_M16/M32 |
 
 - [M16 排除 b64，M32 的 b64 使用双 CELL](../scalar-rules.md#编码发布与边界)。
 - 输出 dtype 等于操作 dtype；标量按计算 dtype 解释，源可使用合法的等宽非 packed reinterpret 输入。

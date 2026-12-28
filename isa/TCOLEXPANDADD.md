@@ -75,9 +75,9 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 元素类型 | 布局 |
 | --- | --- |
-| FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64 | Local 源目标布局必须一致；RowMajor 及受支持的 CUBE_M 布局使用相应广播视图 |
+| S/U 8、16、32、64、FP16、BF16、FP32 | Local 源目标布局必须一致；RowMajor 及受支持的 CUBE_M 布局使用相应广播视图 |
 
-- [普通算术广播：同 dtype，支持 FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2、S/U8、16、32、64](../broadcast-rules.md#合法组合与数值)。
+- [算术广播类型域：加减与 min/max 为 S/U 8、16、32、64、FP16、BF16、FP32；乘法为 S/U 16、32、64、FP16、BF16、FP32](../broadcast-rules.md#合法组合与数值)。
 - 不接受 Shared handle 代替 Local 数学输入。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 

@@ -78,7 +78,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 元素类型 | 布局 |
 | --- | --- |
-| FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64 | Local 源目标布局必须一致；RowMajor 及受支持的 CUBE_M 布局使用相应广播视图 |
+| S/U 8、16、32、64、FP16、BF16、FP32 | Local 源目标布局必须一致；RowMajor 及受支持的 CUBE_M 布局使用相应广播视图 |
 
 - [RowMajor 只允许偏移 0，slot=0；CUBE_M16/M32 的偏移编码范围为 0..7](../broadcast-rules.md#广播偏移)。令 E 为操作 dtype 的元素字节数，要求偏移是 E 的倍数，slot=offset/E，小于广播源有效列数及该类型每 CELL 的逻辑列数。M16 偏移必须小于 8；M32 非 b64 必须小于 4，b64 M32 使用双 CELL 的 8 字节组，且只允许偏移 0。M16 不支持 b64。
 - 不接受 Shared handle 代替 Local 数学输入。

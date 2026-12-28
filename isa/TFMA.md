@@ -18,7 +18,7 @@ dst[r,c] = src0[r,c]*src1[r,c]+src2[r,c]
 
 不读取旧 `dst`。
 
-浮点结果执行融合乘加：乘积保持中间精度，最后按目标 numeric profile 舍入一次。S64/U64 结果按 64 位取模。例：2、3、4 产生 10；U64 的 `UINT64_MAX * 1 + 1` 产生 0。
+浮点结果执行融合乘加：乘积保持中间精度，最后按目标 numeric profile 舍入一次。整数结果按目标位宽取模。例：2、3、4 产生 10；U64 的 `UINT64_MAX * 1 + 1` 产生 0。
 
 浮点 signaling NaN、0×∞、∞×0，以及无限乘积加反号无穷，产生 quiet NaN 并记录 invalid。
 
@@ -78,12 +78,12 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 元素类型 | 布局 |
 | --- | --- |
-| FP64、S64、U64、FP16、FP32、BF16（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M32，四个操作数必须一致 |
-| FP16、FP32、BF16（实现待验证） | Local CUBE_M16，四个操作数必须一致 |
+| S/U 16、32、64、FP16、BF16、FP32（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M32，四个操作数必须一致 |
+| S/U 16、32、FP16、BF16、FP32（实现待验证） | Local CUBE_M16，四个操作数必须一致 |
 
 - [M16 使用非 b64 backing，M32 的 b64 每逻辑列占两个 CELL](../elementwise-rules.md#readerwriter-与别名)。
 - 四者物理形状、有效形状、dtype 和所选布局相同。
-- M32 的 FP64/S64/U64 使用每逻辑列两个 CELL 的映射。
+- M32 的 S64/U64 使用每逻辑列两个 CELL 的映射。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 
 ## 约束

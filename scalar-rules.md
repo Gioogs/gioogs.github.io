@@ -28,9 +28,9 @@ D/S 独立推导目标与源计算视图。dst 为 out，src 为 in，s 为 in�
 
 | 操作 | 操作 dtype |
 | --- | --- |
-| TADDS、TEXPANDS | FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2、S/U8/16/32/64 |
-| TSUBS、TMAXS、TMINS | FP64/32/16、BF16、S/U8/16/32/64 |
-| TMULS | FP64/32/16、BF16、S/U16/32/64 |
+| TADDS、TEXPANDS | S/U 8/16/32/64、FP16、BF16、FP32 |
+| TSUBS、TMAXS、TMINS | S/U 8/16/32/64、FP16、BF16、FP32 |
+| TMULS | S/U 16/32/64、FP16、BF16、FP32 |
 | TFMAS | S/U16/32/64、FP16、BF16、FP32 |
 
 AND/OR/XOR 使用整数集合。TSHLS/TSHRS 使用 S/U8、16、32、64 操作 dtype。元素位宽为 W 时，实际移位量取标量的无符号低 log2(W) 位；左移保留低 W 位，有符号右移补符号位，无符号右移补零。例如 U32 的移位量 33 等效于 1。整数加减乘按元素位宽取模；浮点边界及精确 profile 见 [逐元素执行合同](numerics.md#逐元素执行合同)。

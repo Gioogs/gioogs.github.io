@@ -38,7 +38,7 @@ ROW 广播源可含多列；仅选择 slot 列作为每行广播值，其余列�
 
 ## 合法组合与数值
 
-普通算术广播：同 dtype，支持 FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2、S/U8、16、32、64。EXPDIF 广播的（源操作类型，目标类型）配对为 FP64→FP64、FP32→FP32、FP16→FP16、BF16→BF16、FP16→FP32、BF16→FP32。EX2DIF 广播的（源操作类型，目标类型）配对为 FP16→FP16、BF16→BF16、FP32→FP32、FP16→FP32、BF16→FP32。混合精度先精确扩展到 FP32，再做 FP32 减法和指数。Local 源目标布局必须一致，RowMajor 及受支持的 CUBE_M 布局使用相应广播视图；不接受 Shared handle 代替 Local 数学输入。
+算术加/减/min/max 广播：同 dtype，支持 S/U 8、16、32、64、FP16、BF16、FP32；乘法广播：同 dtype，支持 S/U 16、32、64、FP16、BF16、FP32。EXPDIF 广播的（源操作类型，目标类型）配对为 FP64→FP64、FP32→FP32、FP16→FP16、BF16→BF16、FP16→FP32、BF16→FP32。EX2DIF 广播的（源操作类型，目标类型）配对为 FP16→FP16、BF16→BF16、FP32→FP32、FP16→FP32、BF16→FP32。混合精度先精确扩展到 FP32，再做 FP32 减法和指数。Local 源目标布局必须一致，RowMajor 及受支持的 CUBE_M 布局使用相应广播视图；不接受 Shared handle 代替 Local 数学输入。
 
 结果为新目标；src/src0/src1 均须已经定义。普通同名源/目标按操作前快照计算。EXPAND复制所选源位模式，保持NaN位且不产生数值状态；其他后缀使用 [逐元素执行合同](numerics.md#逐元素执行合同)。默认Null padding未定义，其他padding按所选dtype填充。合法性、容量、分配和全部源快照先于结果发布；完整结果与状态一起发布，Writer遵守对应阶段。
 
