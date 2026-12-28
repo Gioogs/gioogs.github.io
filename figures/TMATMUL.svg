@@ -33,7 +33,7 @@
   <text x="490" y="111" text-anchor="middle" class="op">CUBE 引擎</text>
   <line x1="558" y1="105" x2="596" y2="105" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
 
-  <text x="668" y="38" text-anchor="middle" class="lbl">D · 本 PE 输出（M×N）</text>
+  <text x="668" y="38" text-anchor="middle" class="lbl">D · 输出（M×N）</text>
   <rect x="600" y="50" width="136" height="110" class="d"/>
   <path d="M 600 50 V 160 M 634 50 V 160 M 668 50 V 160 M 702 50 V 160" stroke="#4a7c50" stroke-width="0.6" fill="none"/>
   <path d="M 600 78 H 736 M 600 105 H 736 M 600 133 H 736" stroke="#4a7c50" stroke-width="0.6" fill="none"/>
@@ -61,17 +61,17 @@
   <text x="442" y="297" text-anchor="middle" class="tag" fill="#2f6f2f">D</text>
   <text x="30" y="336" class="dim">各片段的部分乘积相加，得到同一个 D</text>
 
-  <!-- 四 PE 协作 -->
-  <text x="545" y="216" class="lbl">四 PE 协作</text>
-  <text x="545" y="240" class="dim">D 的行在四个 PE 间分配</text>
+  <!-- Bank 行分布 -->
+  <text x="545" y="216" class="lbl">Bank 行分布</text>
+  <text x="545" y="240" class="dim">D 的有效行按 Bank 分布</text>
   <rect x="545" y="252" width="150" height="128" class="d"/>
   <path d="M 545 284 H 695 M 545 316 H 695 M 545 348 H 695" stroke="#4a7c50" stroke-width="1.2" fill="none"/>
   <g class="tag" text-anchor="middle">
-    <text x="620" y="273" fill="#2f6f2f">PE0</text>
-    <text x="620" y="305" fill="#2f6f2f">PE1</text>
-    <text x="620" y="337" fill="#2f6f2f">PE2</text>
-    <text x="620" y="369" fill="#2f6f2f">PE3</text>
+    <text x="620" y="273" text-anchor="middle" fill="#2f6f2f">Bank0</text>
+    <text x="620" y="305" text-anchor="middle" fill="#2f6f2f">Bank1</text>
+    <text x="620" y="337" text-anchor="middle" fill="#2f6f2f">Bank2</text>
+    <text x="620" y="369" text-anchor="middle" fill="#2f6f2f">Bank3</text>
   </g>
-  <text x="620" y="402" text-anchor="middle" class="dim">groupM = 四个 PE 合计的行数</text>
-  <text x="620" y="420" text-anchor="middle" class="dim">每个 PE 产出连续的一段行</text>
+  <text x="620" y="402" text-anchor="middle" class="dim">groupM = 核级的总行数</text>
+  <text x="620" y="420" text-anchor="middle" class="dim">每个 Bank 分得连续的一段行</text>
 </svg>

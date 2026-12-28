@@ -47,21 +47,21 @@ Local Writer 状态为 Empty→first→Open→middle*→last→Complete→finish
 
 ## Shared Writer：目标身份与阶段透传
 
-`TileWriter<SharedTile<Shape>>` 保存 Shared 目标身份、Parent 几何及输出描述所需的信息。同一协作输出在各 PE 上的对象须绑定同一个 Core-wide Sx；这是库与 lowering 的目标身份合同，不能由各 PE 独立分配成不同 Sx；各 PE 通过本地对象引用该共同身份。
+`TileWriter<SharedTile<Shape>>` 保存 Shared 目标身份、Parent 几何及输出描述所需的信息。同一 Shared 目标的各 Writer 对象须绑定同一个 Core-wide Sx；这是库与 lowering 的目标身份合同，不能各自独立分配成不同 Sx；各对象通过本地引用该共同身份。
 
-first/middle/last/single 构造阶段描述，由消费描述的 TileOP 透传到底层。first 生成分配目标的 B.IOS 与 INIT；middle/last 通过同一个 Sx 的 source-form B.IOS（保留 .reuse）和紧邻的 B.ASSEMBLE 选择正在组装的 generation。合法性由整个 generation 的阶段、覆盖及发布规则决定，不要求每个 PE 的 Writer 对象独立经历 first 到 last。
+first/middle/last/single 构造阶段描述，由消费描述的 TileOP 透传到底层。first 生成分配目标的 B.IOS 与 INIT；middle/last 通过同一个 Sx 的 source-form B.IOS（保留 .reuse）和紧邻的 B.ASSEMBLE 选择正在组装的 generation。合法性由整个 generation 的阶段、覆盖及发布规则决定，不要求单个 Writer 对象独立经历 first 到 last。
 
-因此，一个 PE 可以只消费 middle 或 last，而 first 由另一个 PE 执行。描述仍只能消费一次，不能遗漏协议要求的参与阶段；single 表示 INIT_LAST，是否允许由具体操作及 generation 合同决定，不能解释为“每个 PE 各写一次”。
+因此，一次调用可以只消费 middle 或 last，而 first 由更早的调用执行。描述仍只能消费一次，不能遗漏协议要求的参与阶段；single 表示 INIT_LAST，是否允许由具体操作及 generation 合同决定，不能解释为“每个提交各写一次”。
 
-Shared finish 交出指向同一 Sx 的 SharedTile 句柄，不需要读取另一个 PE 保存的 INIT 结果，也不要求当前 PE 的对象执行过 last。它不发指令、不补 LAST、不等待或完成同步，也不证明 generation 已发布。句柄的 payload 只能按 Shared 发布、就绪和消费规则读取，不能借 finish 绕过未完成 generation 的输入限制。阶段执行与消费者的顺序仍须满足底层合同。
+Shared finish 交出指向同一 Sx 的 SharedTile 句柄，不需要读取其他对象保存的 INIT 结果，也不要求当前对象执行过 last。它不发指令、不补 LAST、不等待或完成同步，也不证明 generation 已发布。句柄的 payload 只能按 Shared 发布、就绪和消费规则读取，不能借 finish 绕过未完成 generation 的输入限制。阶段执行与消费者的顺序仍须满足底层合同。
 
-具体协作方式见[Shared 存储合同](storage-boundaries.md#shared-writer)与 [TIMG2COL](isa/TIMG2COL.md)。下述迭代器是同一调用者完整消费一个输出序列的便利接口，不自动分派跨 PE 阶段。
+具体合同见[Shared 存储合同](storage-boundaries.md#shared-writer)。下述迭代器是同一调用者完整消费一个输出序列的便利接口，不自动分派跨调用点的提交阶段。
 
 ### 普通 Shared TLSU 的提交映射
 
-Shared generation 按参与 PE 集合和 ordinal 识别。每个匹配参与者加入一次；完整且无重叠的覆盖与所有参与者就绪共同决定发布。
+Shared generation 按提交集合和 ordinal 识别。每个匹配提交加入一次；完整且无重叠的覆盖与全部提交就绪共同决定发布。
 
-普通 Shared TMOV 已有明确的协作 single 路径：四 PE 在同一生产位置各提交一次 INIT_LAST，使用相同 Sx、parent 和 mask，每 PE 使用独立 offset；owner 收齐参与者与合法覆盖后统一发布。完整输入、调用和输出见 [TMOV 四 PE single](isa/TMOV.md#四pe各提交一次的-shared-single)。single 编码在到达顺序下由 owner 归并为一次 generation。普通 Shared TLSU 的跨调用点 first/middle/last 映射仍在接口设计核对范围中。
+普通 Shared TMOV 已有明确的 single 路径：单线程在同一生产位置依次提交 INIT_LAST，使用相同 Sx 和 parent，每次提交使用独立 offset；owner 收齐全部提交与合法覆盖后统一发布。完整输入、调用和输出见 [TMOV single](isa/TMOV.md#单线程依次提交的-shared-single)。single 编码在到达顺序下由 owner 归并为一次 generation。普通 Shared TLSU 的跨调用点 first/middle/last 映射仍在接口设计核对范围中。
 
 ## 顺序迭代器
 
@@ -118,23 +118,23 @@ TADD 等按输入选择计算维度的操作使用输入视图及 UserValidCol/R
 
 ## 支持的操作
 
-用对应的操作名传入 Writer 输出描述，再检查该操作页的重载、参数角色和专用约束。各分类的全部操作见[操作索引](README.md#操作索引)；下表列出模板参数接受 Writable 角色的 97 个操作。
+用对应的操作名传入 Writer 输出描述，再检查该操作页的重载、参数角色和专用约束。各分类的全部操作见[操作索引](README.md#操作索引)；下表列出模板参数接受 Writable 角色的 93 个操作。
 
 ### 逐元素
 
-[TABS](isa/TABS.md)、[TADD](isa/TADD.md)、[TAND](isa/TAND.md)、[TDIV](isa/TDIV.md)、[TEXP](isa/TEXP.md)、[TEXPDIF](isa/TEXPDIF.md)、[TFMA](isa/TFMA.md)、[TLOG](isa/TLOG.md)、[TMAX](isa/TMAX.md)、[TMIN](isa/TMIN.md)、[TMUL](isa/TMUL.md)、[TNEG](isa/TNEG.md)、[TNOT](isa/TNOT.md)、[TOR](isa/TOR.md)、[TRECIP](isa/TRECIP.md)、[TRELU](isa/TRELU.md)、[TREM](isa/TREM.md)、[TRSQRT](isa/TRSQRT.md)、[TSEL](isa/TSEL.md)、[TSHL](isa/TSHL.md)、[TSHR](isa/TSHR.md)、[TSQRT](isa/TSQRT.md)、[TSUB](isa/TSUB.md)、[TXOR](isa/TXOR.md)
+[TABS](isa/TABS.md)、[TADD](isa/TADD.md)、[TAND](isa/TAND.md)、[TEX2](isa/TEX2.md)、[TEX2DIF](isa/TEX2DIF.md)、[TEXP](isa/TEXP.md)、[TEXPDIF](isa/TEXPDIF.md)、[TFMA](isa/TFMA.md)、[TFMAS](isa/TFMAS.md)、[TLG2](isa/TLG2.md)、[TLOG](isa/TLOG.md)、[TMAX](isa/TMAX.md)、[TMIN](isa/TMIN.md)、[TMUL](isa/TMUL.md)、[TNEG](isa/TNEG.md)、[TNOT](isa/TNOT.md)、[TOR](isa/TOR.md)、[TRECIP](isa/TRECIP.md)、[TRELU](isa/TRELU.md)、[TRSQRT](isa/TRSQRT.md)、[TSEL](isa/TSEL.md)、[TSHL](isa/TSHL.md)、[TSHR](isa/TSHR.md)、[TSQRT](isa/TSQRT.md)、[TSUB](isa/TSUB.md)、[TXOR](isa/TXOR.md)
 
 ### 标量
 
-[TADDS](isa/TADDS.md)、[TANDS](isa/TANDS.md)、[TDIVS](isa/TDIVS.md)、[TEXPANDS](isa/TEXPANDS.md)、[TMAXS](isa/TMAXS.md)、[TMINS](isa/TMINS.md)、[TMULS](isa/TMULS.md)、[TORS](isa/TORS.md)、[TREMS](isa/TREMS.md)、[TSELS](isa/TSELS.md)、[TSHLS](isa/TSHLS.md)、[TSHRS](isa/TSHRS.md)、[TSUBS](isa/TSUBS.md)、[TXORS](isa/TXORS.md)
+[TADDS](isa/TADDS.md)、[TANDS](isa/TANDS.md)、[TEXPANDS](isa/TEXPANDS.md)、[TMAXS](isa/TMAXS.md)、[TMINS](isa/TMINS.md)、[TMULS](isa/TMULS.md)、[TORS](isa/TORS.md)、[TSELS](isa/TSELS.md)、[TSHLS](isa/TSHLS.md)、[TSHRS](isa/TSHRS.md)、[TSUBS](isa/TSUBS.md)、[TXORS](isa/TXORS.md)
 
 ### 规约
 
-[TCOLARGMAX](isa/TCOLARGMAX.md)、[TCOLARGMIN](isa/TCOLARGMIN.md)、[TCOLMAX](isa/TCOLMAX.md)、[TCOLMIN](isa/TCOLMIN.md)、[TCOLPROD](isa/TCOLPROD.md)、[TCOLSUM](isa/TCOLSUM.md)、[TROWARGMAX](isa/TROWARGMAX.md)、[TROWARGMIN](isa/TROWARGMIN.md)、[TROWMAX](isa/TROWMAX.md)、[TROWMIN](isa/TROWMIN.md)、[TROWPROD](isa/TROWPROD.md)、[TROWSUM](isa/TROWSUM.md)
+[TCOLARGMAX](isa/TCOLARGMAX.md)、[TCOLARGMIN](isa/TCOLARGMIN.md)、[TCOLMAX](isa/TCOLMAX.md)、[TCOLMIN](isa/TCOLMIN.md)、[TCOLSUM](isa/TCOLSUM.md)、[TROWARGMAX](isa/TROWARGMAX.md)、[TROWARGMIN](isa/TROWARGMIN.md)、[TROWMAX](isa/TROWMAX.md)、[TROWMIN](isa/TROWMIN.md)、[TROWSUM](isa/TROWSUM.md)
 
 ### 广播
 
-[TCOLEXPAND](isa/TCOLEXPAND.md)、[TCOLEXPANDADD](isa/TCOLEXPANDADD.md)、[TCOLEXPANDDIV](isa/TCOLEXPANDDIV.md)、[TCOLEXPANDEXPDIF](isa/TCOLEXPANDEXPDIF.md)、[TCOLEXPANDMAX](isa/TCOLEXPANDMAX.md)、[TCOLEXPANDMIN](isa/TCOLEXPANDMIN.md)、[TCOLEXPANDMUL](isa/TCOLEXPANDMUL.md)、[TCOLEXPANDSUB](isa/TCOLEXPANDSUB.md)、[TROWEXPAND](isa/TROWEXPAND.md)、[TROWEXPANDADD](isa/TROWEXPANDADD.md)、[TROWEXPANDDIV](isa/TROWEXPANDDIV.md)、[TROWEXPANDEXPDIF](isa/TROWEXPANDEXPDIF.md)、[TROWEXPANDMAX](isa/TROWEXPANDMAX.md)、[TROWEXPANDMIN](isa/TROWEXPANDMIN.md)、[TROWEXPANDMUL](isa/TROWEXPANDMUL.md)、[TROWEXPANDSUB](isa/TROWEXPANDSUB.md)
+[TCOLEXPAND](isa/TCOLEXPAND.md)、[TCOLEXPANDADD](isa/TCOLEXPANDADD.md)、[TCOLEXPANDEX2DIF](isa/TCOLEXPANDEX2DIF.md)、[TCOLEXPANDEXPDIF](isa/TCOLEXPANDEXPDIF.md)、[TCOLEXPANDMAX](isa/TCOLEXPANDMAX.md)、[TCOLEXPANDMIN](isa/TCOLEXPANDMIN.md)、[TCOLEXPANDMUL](isa/TCOLEXPANDMUL.md)、[TCOLEXPANDSUB](isa/TCOLEXPANDSUB.md)、[TROWEXPAND](isa/TROWEXPAND.md)、[TROWEXPANDADD](isa/TROWEXPANDADD.md)、[TROWEXPANDEX2DIF](isa/TROWEXPANDEX2DIF.md)、[TROWEXPANDEXPDIF](isa/TROWEXPANDEXPDIF.md)、[TROWEXPANDMAX](isa/TROWEXPANDMAX.md)、[TROWEXPANDMIN](isa/TROWEXPANDMIN.md)、[TROWEXPANDMUL](isa/TROWEXPANDMUL.md)、[TROWEXPANDSUB](isa/TROWEXPANDSUB.md)
 
 ### 比较与转换
 
@@ -142,11 +142,11 @@ TADD 等按输入选择计算维度的操作使用输入视图及 UserValidCol/R
 
 ### 序列与 Local 索引
 
-[TCI](isa/TCI.md)、[TCI_2D](isa/TCI_2D.md)、[TCI_COL](isa/TCI_COL.md)、[TCI_ROW](isa/TCI_ROW.md)、[TGATHER](isa/TGATHER.md)、[TSCATTER](isa/TSCATTER.md)、[TTRI](isa/TTRI.md)
+[TCI](isa/TCI.md)、[TCI_2D](isa/TCI_2D.md)、[TCI_COL](isa/TCI_COL.md)、[TCI_ROW](isa/TCI_ROW.md)、[TGATHER](isa/TGATHER.md)、[TSCATTER](isa/TSCATTER.md)
 
 ### 重排
 
-[TGPR2T](isa/TGPR2T.md)、[TPACK](isa/TPACK.md)、[TPERMUTE](isa/TPERMUTE.md)、[TSHUF](isa/TSHUF.md)、[TUNPACK](isa/TUNPACK.md)
+[TPACK](isa/TPACK.md)、[TPERMUTE](isa/TPERMUTE.md)、[TSHUFFLE](isa/TSHUFFLE.md)、[TUNPACK](isa/TUNPACK.md)
 
 ### 传输
 

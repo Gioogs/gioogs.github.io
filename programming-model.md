@@ -4,7 +4,7 @@
 
 本页给出 TileOP 的基本使用模型。
 
-## 一个 PE 计算一块数据
+## 单线程计算一块数据
 
 下面的设备函数将 GM（全局内存）中两个 32×32 的 FP32 矩阵逐元素相加，并把结果写回 GM。调用者提供两个已初始化的输入区域和一个独立的可写区域，每个区域容纳 1024 个 float。
 
@@ -26,26 +26,54 @@ void add32(float *out, const float *left, const float *right) {
 }
 ```
 
-`gx`、`gy` 和 `gz` 描述 GM 区域的位置、形状和布局。声明 `x`、`y` 和 `z` 则给出了当前 PE（处理单元）的 Local Tile 类型。第一次加载前，输入值在 GM 中。两次 TLOAD 分别产生可供 TADD 读取的 x 和 y，TADD 产生 z，最后的 TSTORE 读取 z 并更新 out。若 left 全为 1、right 全为 2，写回的 1024 个元素均为 3。[TLOAD](isa/TLOAD.md) · [TADD](isa/TADD.md) · [TSTORE](isa/TSTORE.md)
+`gx`、`gy` 和 `gz` 描述 GM 区域的位置、形状和布局。声明 `x`、`y` 和 `z` 则给出了本线程的 Local Tile 类型。第一次加载前，输入值在 GM 中。两次 TLOAD 分别产生可供 TADD 读取的 x 和 y，TADD 产生 z，最后的 TSTORE 读取 z 并更新 out。若 left 全为 1、right 全为 2，写回的 1024 个元素均为 3。[TLOAD](isa/TLOAD.md) · [TADD](isa/TADD.md) · [TSTORE](isa/TSTORE.md)
 
-四个 PE 可以各自执行这个函数。假设三个 GM 数组各有 4096 个元素，调用者已取得当前 PE 的编号 `pe`（0 至 3）。各 PE 调用 `add32(out + 1024 * pe, left + 1024 * pe, right + 1024 * pe)`，便会写入四段不重叠的 GM 输出。每个 PE 使用自己的 x、y 和 z。GM 分块由调用者传入的指针决定。
+一个线程也可以分批执行这个函数。假设三个 GM 数组各有 4096 个元素，线程在循环中以变量 `i`（0 至 3）调用 `add32(out + 1024 * i, left + 1024 * i, right + 1024 * i)`，便会依次写入四段不重叠的 GM 输出。每轮使用独立的 x、y 和 z。GM 分块由调用者传入的指针决定。
 
-## 四个 PE 共同产生一个 Shared Tile
+## 把有效行分到多个 Bank
 
-下面是设备函数体内的一段 Local→Shared 搬运代码。同一 core 的四个 PE 执行到同一个 `TMOV<15>` 调用位置，各自持有已初始化的 `local`（类型为 `Shape`）和编号 `pe`（0 至 3）。四次提交写入同一轮的同一个 Shared 目标。
+Local Tile 的物理行分属 4 个 Bank。`Tile` 模板的第 13 个参数 `BankDist` 描述 Bank 行分布：默认 `Contiguous` 按物理行连续填充，`Split` 将有效行按 Bank 均分。物理 128 行、65 行有效的加载按下表落入各 Bank。
+
+| 分布 | 各 Bank 的有效行数 |
+| --- | --- |
+| Contiguous（默认） | 32 / 32 / 1 / 0 |
+| Split | 17 / 16 / 16 / 16 |
+
+```cpp
+using V = Tile<Location::Vec, float, 128, 64, BLayout::RowMajor, 65, 64>;
+using S = Tile<Location::Vec, float, 128, 64, BLayout::RowMajor,
+               65, 64, SLayout::NoneBox, 512, PadValue::Null,
+               CompactMode::Null, false, BankDist::Split>;
+
+V x;
+S y, z, out;
+TLOAD(x, gx);       // 32 / 32 / 1 / 0
+TLOAD(y, gy);       // 17 / 16 / 16 / 16
+TLOAD(z, gz);
+TADD(out, y, z);    // 两个源同分布，按片计算
+TSTORE(go, out);
+```
+
+`gx`、`gy`、`gz` 为同形状 GM 输入视图，`go` 为可写视图。Split 只改变有效行在各 Bank 的落点，不改变元素坐标与总量；`TADD` 等双源算子按片检查两个源，结果继承主源分布。显式写出第 13 个参数时，第 8–12 项默认值须逐项手填；不能将已装入 `x` 的数据原地改成 Split，需要改变实际放置时应重新加载或经合法搬运重排。[TLOAD](isa/TLOAD.md) · [TADD](isa/TADD.md) · [TSTORE](isa/TSTORE.md) · [Bank 行分布](types.md#bank-行分布)
+
+## 单线程依次提交一个 Shared Tile
+
+下面是设备函数体内的一段 Local→Shared 搬运代码。线程持有一组已初始化的 Local 源 `local`（每个元素类型为 `Shape`），循环四次执行同一个 `TMOV` 提交位置，编号 `part`（0 至 3）既选择源，也给出目标 CELL 偏移。四次提交写入同一轮的同一个 Shared 目标。
 
 ```cpp
 using Shape = Tile<Location::Vec, uint64_t, 4, 16, BLayout::RowMajor, 4, 8>;
 using Row = Tile<Location::Vec, uint64_t, 1, 16, BLayout::RowMajor, 1, 8>;
 
 TileWriter<SharedTile<Shape>> writer;
-TMOV<15>(writer.single<Row>(pe), local);
+for (size_t part = 0; part < 4; ++part) {
+  TMOV(writer.single<Row>(part), local[part]);
+}
 auto shared = writer.finish();
 ```
 
-每个 PE 提供自己 Local Tile 的第一行。一行占 16 个 uint64_t，即一个 128 B CELL，其中前 8 个元素有效。`pe` 在这里用作目标 CELL 偏移，因此 PE2 提供的 8 个值落在 Shared 结果第 2 行（从 0 计数）。模板实参 15 选中四个 PE，四个参与者在同一调用位置各提交一次。
+每次提交复制 `local[part]` 第一行的 128 B。一行占 16 个 uint64_t，即一个 128 B CELL，其中前 8 个元素有效。`part` 在这里用作目标 CELL 偏移，因此 `local[2]` 提供的 8 个值落在 Shared 结果第 2 行（从 0 计数）。
 
-收齐参与者并满足覆盖条件后，这一轮写入的 Shared 结果发布。先到达的参与者在该操作的 STOP 处等待完成。`finish()` 返回句柄 `shared`，指向这次协作产生的 Shared Tile。此后，参与 PE 可以通过 Shared→Local 的 TMOV 读取已发布的结果，分别得到自己的 Local 副本。具体参与掩码、发布时机和源目标形状按传输方向查询。[TMOV](isa/TMOV.md) · [Shared 存储合同](storage-boundaries.md)
+四次提交收齐并满足覆盖条件后，这一轮写入的 Shared 结果发布。`finish()` 返回句柄 `shared`，指向这次写入产生的 Shared Tile。此后可以通过 Shared→Local 的 TMOV 读取已发布的结果，得到 Local 副本。具体提交身份、发布时机和源目标形状按传输方向查询。[TMOV](isa/TMOV.md) · [Shared 存储合同](storage-boundaries.md)
 
 ## 用 CUBE 计算矩阵乘
 
@@ -67,19 +95,19 @@ void multiply(Acc &result, Left &a0, Right &b0, Left &a1, Right &b1) {
 
 第一笔计算得到 FP32 累加结果 `partial = a0 × b0`，`raw_acc()` 使它作为原始累加器输出。第二笔显式读取 partial，得到 `result = partial + a1 × b1`。`acc_hint()` 提示硬件可重用缓存中的累加值。若四块输入全为 1，每个输出位置先得到 16，最终得到 32。最后一笔可按目标类型选择 FIXP 转换或激活。含 GM 加载和写回的例子见 [TMATMUL_ACC](isa/TMATMUL_ACC.md)，后处理组合见 [矩阵 Options](options.md)。
 
-### 四个 PE 共同完成一次矩阵乘
+### 一次矩阵乘的 Bank 行分布
 
-读 `TMATMUL(d, a, b)` 时，先看 a、b 的声明。两个输入都是 Local 时，每个执行调用的 PE 用自己的 A、B 计算自己的 D。B 使用 SharedTile 时（A 可为 Local 或 Shared），该重载选择四 PE 协作矩阵乘。调用者须让同一 core 的四个 PE 到达同一协作调用位置。
+读 `TMATMUL(d, a, b)` 时，先看 a、b 的声明。两个输入都是 Local 时，一次调用用自己的 A、B 计算自己的 D。B 使用 SharedTile 时（A 可为 Local 或 Shared），该重载以核级 groupM 组织输出：显式传入 groupM，或从 Shared A 推导，一次调用完成全部行。
 
-取 M=64、N=8、K=32，计算 C=A×B。A 和 B 均为已发布的 Shared Tile，同一个 core 的四个 PE 在同一协作调用位置执行下面的设备函数，使用同一组 Shared 输入身份。每个 PE 提供自己的 Local 输出 d。
+取 M=64、N=8、K=32，计算 C=A×B。A 和 B 均为已发布的 Shared Tile，线程执行下面的设备函数读取同一组 Shared 输入。调用者提供有效形状 64×8 的 Local 输出 d，groupM 从 Shared A 推导为 64。
 
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-namespace cooperative_matmul {
+namespace shared_matmul {
 using A = SharedTile<SharedMatrixLeft<__half, 64, 32, 64, 32>>;
 using B = SharedTile<SharedMatrixRight<__half, 8, 32, 8, 32>>;
-using D = CubeAccumulatorM16<float, 16, 8>;
+using D = CubeAccumulatorM16<float, 16, 8, DYNAMIC, 8>;
 
 void product(D &d, A &a, B &b) {
     TMATMUL(d, a, b, fixp::keep_acc());
@@ -87,20 +115,20 @@ void product(D &d, A &a, B &b) {
 }
 ```
 
-A 的有效形状为 64×32。B 的数学形状为 K×N，在默认转置设置下，SharedMatrixRight 按 N×K 存储，因此其类型写为 8×32。此重载从 Shared A 推导整个 core 的 groupM=64。四个 PE 共同参加同一次矩阵操作，结果沿 M 维分配到各 PE 的 Local M16 输出。
+A 的有效形状为 64×32。B 的数学形状为 K×N，在默认转置设置下，SharedMatrixRight 按 N×K 存储，因此其类型写为 8×32。此重载从 Shared A 推导核级 groupM=64。一次调用完成整个矩阵操作，D 为 Local M16 CUBE，有效行沿 M 维按 Bank 分布。
 
-| PE | 在完整 C 中的行号（从 0 计数） | 本 PE 的 d 有效形状 |
+| Bank | 在 D 中的行号（从 0 计数） | 该行块的有效形状 |
 | --- | --- | --- |
-| PE0 | 0～15 | 16×8 |
-| PE1 | 16～31 | 16×8 |
-| PE2 | 32～47 | 16×8 |
-| PE3 | 48～63 | 16×8 |
+| Bank0 | 0～15 | 16×8 |
+| Bank1 | 16～31 | 16×8 |
+| Bank2 | 32～47 | 16×8 |
+| Bank3 | 48～63 | 16×8 |
 
-每个结果元素累加 32 项乘积。若 A/B 全为 1，四个 PE 各自得到 128 个值为 32 的 FP32 元素。后续可由各 PE 使用 TSTORE 写入 C 对应的 GM 行块；按连续行存储时，每块的起点为输出基址加 128×pe 个 float。Shared 输入由前序加载或协作搬运发布，发布和就绪条件须在消费时满足，见 [Shared 存储合同](storage-boundaries.md)。
+每个结果元素累加 32 项乘积。若 A/B 全为 1，D 的 512 个元素均为 32。后续可使用 TSTORE 把 D 写入 C 对应的 GM 区域；D 有效 64×8，按连续行存储共 512 个 float。Shared 输入由前序加载或单线程搬运发布，发布和就绪条件须在消费时满足，见 [Shared 存储合同](storage-boundaries.md)。
 
-尾部 M=20 时，仍由四个 PE 参加调用，使用动态有效行数的输出类型，四个输出的有效行数依次为 16、4、0、0。零行参与者继续履行协作协议。完整类型及 Local A/Shared B 的显式 groupM 重载见 [TMATMUL](isa/TMATMUL.md)。
+尾部 M=20 时，使用动态有效行数的输出类型，D 的 20 个有效行按 Bank 依次为 16、4、0、0。零行 Bank 没有可读的有效元素。完整类型及 Local A/Shared B 的显式 groupM 重载见 [TMATMUL](isa/TMATMUL.md)。
 
-在 LinxISA 汇编中，两种形式都从 BSTART.TMATMUL 开始。协作形式用 B.IOS 绑定 Shared 矩阵输入，所有操作数绑定使用 PE_MASK=1111，B.DIM 的 LB0 表示四个 PE 合计的 groupM。判断协作形式可直接看这个矩阵 bundle 中的 B.IOS。[LinxISA 指令定义](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/docs/block/execution/BSTART.TMATMUL.md#L83)
+在 LinxISA 汇编中，两种形式都从 BSTART.TMATMUL 开始。Shared 形式用 B.IOS 绑定 Shared 矩阵输入：矩阵 B 可使用 Right 区（S24–S31）或 Normal 区（S1–S23），矩阵 A 使用 Normal 区，Local A 形式下 A 路以 S0 占位。B.IOT 绑定不再携带旧 PEMask 参数。B.DIM 的 LB0 表示核级的 groupM。判断 Shared 形式可直接看这个矩阵 bundle 中的 B.IOS。[LinxISA 指令定义](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/docs/block/execution/BSTART.TMATMUL.md#L83)
 
 ## 从已有 Tile 读一片，把多个结果组装为一个 Tile
 
@@ -112,7 +140,7 @@ A 的有效形状为 64×32。B 的数学形状为 K×N，在默认转置设置�
 | 量化并写入 Writer | 每片 FP4 结果占 512 B。最后的 TCVT 将结果直接写入目标的 0、4、8、12 CELL 处。四次生产操作依次使用 first、middle、middle、last 输出描述。 |
 | 交出 FP4 结果 | LAST 完成组装后，finish 返回完整的 FP4 Tile `p`。 |
 | 压紧 scale | 四组 scale code 分别转换成 U32 Tile，经三次 TPACK 得到 `packedScaleWords`，每个字内的字节顺序为 group0、group1、group2、group3。 |
-| 取得 E8M0 scale Tile | 使用 [TSTORE](isa/TSTORE.md) 通过 U32 视图将 `packedScaleWords` 的 128 B 数据写入 GM 临时区。随后为同一 GM 区域建立 E8M0 读取视图，使用 [TLOAD](isa/TLOAD.md) 将数据加载至有效形状为 32×4 的 `pScale`，供后续 `TMATMUL_MX` 使用。整个过程保留缩放因子的原始字节，不执行数值转换。 |
+| 取得 UE8M0 scale Tile | 使用 [TSTORE](isa/TSTORE.md) 通过 U32 视图将 `packedScaleWords` 的 128 B 数据写入 GM 临时区。随后为同一 GM 区域建立 UE8M0 读取视图，使用 [TLOAD](isa/TLOAD.md) 将数据加载至有效形状为 32×4 的 `pScale`，供后续 `TMATMUL_MX` 使用。整个过程保留缩放因子的原始字节，不执行数值转换。 |
 | 计算 P×V | TMATMUL_MX 读取 `p`、`pScale`，以及已加载的 V 数据 `v` 和对应 scale `vScale`，产生本轮矩阵乘结果。 |
 
 分片偏移使用 128 B CELL，有效行列使用元素数。输入和输出 dtype 不同时，两侧迭代器可以遍历相同数量的片段，每次按各自的物理容量推进。[Reader](reader.md) · [Writer](writer.md) · [片段位置与范围](fragment-geometry.md)

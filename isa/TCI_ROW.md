@@ -50,9 +50,9 @@ void TCI_ROW(D &&dst, T s);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = CubeTileM16<uint32_t, 16, 8>;
+using V = CubeTileM16<int32_t, 16, 8>;
 void example(V &dst) {
-  TCI_ROW(dst, uint32_t{10});
+  TCI_ROW(dst, int32_t{10});
 }
 ```
 
@@ -62,7 +62,7 @@ void example(V &dst) {
 
 ### 边界核对
 
-U32起点UINT32_MAX，第0/1行分别为UINT32_MAX/0。 此为固定规范推导；编译及硬件运行未执行。
+S32起点INT32_MAX，第0/1行分别为INT32_MAX/INT32_MIN。 此为固定规范推导；编译及硬件运行未执行。
 
 ## 类型、布局与容量
 
@@ -70,10 +70,10 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 元素类型 | 目标布局 |
 | --- | --- |
-| S16、U16、S32、U32、S64、U64 | [Location::Left，CUBE_M16/M32（CubeTileM16/CubeTileM32）](../irregular-rules.md#tcitci_2dtci_rowtci_col) |
+| S8、S16、S32、FP16、BF16、FP32 | [Location::Left，CUBE_M16/M32（CubeTileM16/CubeTileM32）](../irregular-rules.md#tcitci_2dtci_rowtci_col) |
 
 - [TCI_2D、TCI_ROW、TCI_COL 目标角色为 Location::Left](../irregular-rules.md#tcitci_2dtci_rowtci_col)，布局为 CUBE_M16/M32（CubeTileM16/CubeTileM32），同样支持上述六种 dtype。TCI_ROW 等价于步长 (1,0)，TCI_COL 等价于 (0,1)。M16 有效行数≤16，M32 有效区域必须落入合法载体。
-- b64 CUBE 序列使用 M32 的双 CELL 映射；M16 支持 16/32 位序列。
+- M16 支持 8、16、32 位序列。
 - 这些操作不访问 GM；GM 索引访问见 IndexedMemory 公共规则。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 

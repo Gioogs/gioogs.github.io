@@ -72,7 +72,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 元素类型 | 布局 |
 | --- | --- |
-| FP64、FP32、FP16、BF16（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M16/M32，两个操作数必须一致 |
+| FP16、BF16、FP32（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M16/M32，两个操作数必须一致 |
 
 - [M16 使用非 b64 backing，M32 的 b64 每逻辑列占两个 CELL](../elementwise-rules.md#readerwriter-与别名)。
 - 源目标计算视图的 dtype、形状与布局须匹配。

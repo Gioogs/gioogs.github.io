@@ -93,7 +93,7 @@ void product(D &by_attr, D &by_options, Row &row, A16 &a, B16 &b, Bias &bias) {
 
 ### 后处理与辅助输出
 
-完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见[Options 组合示例](../options.md#完整组合示例)。M32 的协作尾行和其他 scale 格式见[矩阵边界示例](../matrix-rules.md#更多形状与格式示例)。
+完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见[Options 组合示例](../options.md#完整组合示例)。M32 的尾行和其他 scale 格式见[矩阵边界示例](../matrix-rules.md#更多形状与格式示例)。
 
 ## 类型、布局与容量
 

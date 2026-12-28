@@ -129,7 +129,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 重载 | 元素类型 | 布局 |
 | --- | --- | --- |
-| 数值重载 | S/U 8、16、32、64（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M16/M32，三个操作数必须一致 |
+| 数值重载 | 8、16、32、64 位非 packed 类型（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M16/M32，三个操作数必须一致 |
 | PredicateCell 重载 | U8 操作类型（实现待验证） | 仅 Local CUBE_M16/M32，不接受 RowMajor packed Predicate |
 
 - [M16 使用非 b64 backing，M32 的 b64 每逻辑列占两个 CELL](../elementwise-rules.md#readerwriter-与别名)。

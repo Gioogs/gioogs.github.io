@@ -2,7 +2,7 @@
 ---
 # Tile 与标量运算：公共规则
 
-**算子声明：** [TADDS](isa/TADDS.md)、[TANDS](isa/TANDS.md)、[TDIVS](isa/TDIVS.md)、[TEXPANDS](isa/TEXPANDS.md)、[TMAXS](isa/TMAXS.md)、[TMINS](isa/TMINS.md)、[TMULS](isa/TMULS.md)、[TORS](isa/TORS.md)、[TREMS](isa/TREMS.md)、[TSELS](isa/TSELS.md)、[TSHLS](isa/TSHLS.md)、[TSHRS](isa/TSHRS.md)、[TSUBS](isa/TSUBS.md)、[TXORS](isa/TXORS.md)。
+**算子声明：** [TADDS](isa/TADDS.md)、[TANDS](isa/TANDS.md)、[TEXPANDS](isa/TEXPANDS.md)、[TMAXS](isa/TMAXS.md)、[TMINS](isa/TMINS.md)、[TMULS](isa/TMULS.md)、[TFMAS](isa/TFMAS.md)、[TORS](isa/TORS.md)、[TSELS](isa/TSELS.md)、[TSHLS](isa/TSHLS.md)、[TSHRS](isa/TSHRS.md)、[TSUBS](isa/TSUBS.md)、[TXORS](isa/TXORS.md)。
 
 头文件 `<common/pto_tileop.hpp>`，命名空间 `pto`。标量 s 作用于每一个有效元素，不需要先创建同形状 Tile。默认值逐操作声明列出；TEXPANDS 的维度参数可省略。
 
@@ -15,8 +15,6 @@ D/S 独立推导目标与源计算视图。dst 为 out，src 为 in，s 为 in�
 | TADDS | src+s | 8 |
 | TSUBS | src−s | 4 |
 | TMULS | src×s | 12 |
-| TDIVS | src/s | 3 |
-| TREMS | src 除以 s 的余数 | 0 |
 | TMAXS | max(src,s) | 6 |
 | TMINS | min(src,s) | 2 |
 | TANDS | src & s | 2 |
@@ -24,20 +22,26 @@ D/S 独立推导目标与源计算视图。dst 为 out，src 为 in，s 为 in�
 | TXORS | src ^ s | 4 |
 | TSHLS | src 左移 s 位 | 24 |
 | TSHRS | src 右移 s 位 | 1（U32） |
+| TFMAS | 两个 Tile 源与标量融合乘加，标量可居乘数或加数位 | 13 |
 
 算术操作按下表选择操作 dtype。
 
 | 操作 | 操作 dtype |
 | --- | --- |
-| TADDS、TDIVS、TEXPANDS | FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2、S/U8/16/32/64 |
+| TADDS、TEXPANDS | FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2、S/U8/16/32/64 |
 | TSUBS、TMAXS、TMINS | FP64/32/16、BF16、S/U8/16/32/64 |
-| TMULS、TREMS | FP64/32/16、BF16、S/U16/32/64 |
+| TMULS | FP64/32/16、BF16、S/U16/32/64 |
+| TFMAS | S/U16/32/64、FP16、BF16、FP32 |
 
-AND/OR/XOR 使用整数集合。TSHLS/TSHRS 使用 S/U8、16、32、64 操作 dtype。元素位宽为 W 时，实际移位量取标量的无符号低 log2(W) 位；左移保留低 W 位，有符号右移补符号位，无符号右移补零。例如 U32 的移位量 33 等效于 1。整数加减乘按元素位宽取模；DIVS/REMS 的整数零除数在活动计算效果前拒绝。REMS 的非零有符号结果与除数同号；浮点边界及精确 profile 见 [逐元素执行合同](numerics.md#逐元素执行合同)。
+AND/OR/XOR 使用整数集合。TSHLS/TSHRS 使用 S/U8、16、32、64 操作 dtype。元素位宽为 W 时，实际移位量取标量的无符号低 log2(W) 位；左移保留低 W 位，有符号右移补符号位，无符号右移补零。例如 U32 的移位量 33 等效于 1。整数加减乘按元素位宽取模；浮点边界及精确 profile 见 [逐元素执行合同](numerics.md#逐元素执行合同)。
 
 ## TEXPANDS：用标量初始化
 
 dst 为 out，s 为 in。把目标有效区域每个元素设为 s，不读取旧 dst。有效形状来自目标类型或对象；padding 不属于初始化保证。类型集合见上表的 TEXPANDS 行。
+
+## TFMAS：标量融合乘加
+
+计算两个 Tile 源与一个标量的融合乘加，标量可居乘数、被乘数或加数位；融合规则与 [TFMA](isa/TFMA.md) 相同。详见 [TFMAS](isa/TFMAS.md)。
 
 ## TSELS：false 分支为标量
 

@@ -16,7 +16,7 @@
 dst[0,c] = argmin(src[r,c], r = 0..R-1),  c = 0..C-1
 ```
 
-dst[0,c] 为每列最小值的最小行索引。索引从 0 开始，单位为元素位置。索引归约只输出索引，既不额外输出极值，也不将其编码进输入 dtype；输出为 U32，不读取旧 `dst`。[padding](../terms.md#常用术语) 不参与计算。
+dst[0,c] 为每列最小值的最小行索引。索引从 0 开始，单位为元素位置。索引归约只输出索引，既不额外输出极值，也不将其编码进输入 dtype；输出为 U16，不读取旧 `dst`。[padding](../terms.md#常用术语) 不参与计算。
 
 列归约按行号递增进行左折叠，ARG 从首个元素开始；ARG 使用该极值选择规则，保留最早获胜位置；NaN 及符号零由同一 MIN/MAX profile 处理。
 
@@ -33,7 +33,7 @@ void TCOLARGMIN(tile_shape_out &&dst, tile_shape_in &&src);
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `tile_shape_out` | `dst` 的类型，Local Tile，元素为 uint32_t；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
+| `tile_shape_out` | `dst` 的类型，Local Tile，元素为 uint16_t；[Writable](../operand-roles.md#三类参数) | 由实参推导 |
 | `tile_shape_in` | `src` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 ### 参数
@@ -51,7 +51,7 @@ void TCOLARGMIN(tile_shape_out &&dst, tile_shape_in &&src);
 #include <common/pto_tileop.hpp>
 using namespace pto;
 using Input = Tile<Location::Vec, float, 32, 32>;
-using Output = Tile<Location::Vec, uint32_t, 1, 32>;
+using Output = Tile<Location::Vec, uint16_t, 1, 32>;
 void example(Output &dst, Input &src) {
   TCOLARGMIN(dst, src);
 }
@@ -63,19 +63,19 @@ void example(Output &dst, Input &src) {
 
 ### 边界核对
 
-输入的整行/列均为同一有限值2时，ARG结果为0。 列规约的逻辑结果为1×C。RowMajor结果保持源物理列数，物理行数由目标容量和dtype推导；M16/M32结果保持源物理行数，物理列数由目标容量和dtype推导。本页1×32的FP32/U32结果占128B。 这些结果由固定规范推导；编译和硬件运行未执行。
+输入的整行/列均为同一有限值2时，ARG结果为0。 列规约的逻辑结果为1×C。RowMajor结果保持源物理列数，物理行数由目标容量和dtype推导；M16/M32结果保持源物理行数，物理列数由目标容量和dtype推导。本页1×32的U16结果占64B。 这些结果由固定规范推导；编译和硬件运行未执行。
 
 ## 类型、布局与容量
 
 Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见[公共类型与单位](../types.md)。
 
-| 源的布局 | 输入元素类型（输出固定 uint32_t） | 结果的布局 |
+| 源的布局 | 输入元素类型（输出固定 uint16_t） | 结果的布局 |
 | --- | --- | --- |
-| 普通 RowMajor | FP64、FP32、FP16、BF16；S/U 8、16、32、64（实现待验证） | RowMajor，保持源物理列数，物理行数由目标容量和目标 dtype 推导 |
+| 普通 RowMajor | S/U 8、16、32、64、FP16、BF16、FP32（实现待验证） | RowMajor，保持源物理列数，物理行数由目标容量和目标 dtype 推导 |
 | CUBE M16 / M32 | 同上（实现待验证）；b64 的 CUBE 形式使用 M32 | 保持 M16/M32 CELL 布局；结果的数学形状仍为 1×C，保持源物理行数，物理列数由目标容量和 dtype 推导 |
 
 - [列结果保持源物理列数（RowMajor）/源物理行数（CUBE）](../reduction-rules.md#合法组合)；CUBE 列结果的物理行为 M16 的 16 或 M32 的 32。
-- 目标容量按这些物理形状计算，ARG 的 U32 结果容量可大于窄类型输入。
+- 目标容量按这些物理形状计算，ARG 的 U16 结果容量可大于窄类型输入。
 - 逻辑 R×1 或 1×C 不要求物理载体恰好如此窄；尤其不足 128 B 的结果仍需合法分配容量。保留布局时不得将输出 padding 当成有效元素。
 - 输入为 Local Tile，输出使用可承载相应列结果的 Local 布局。目标使用与源不同的 Tile。
 - 源可使用等宽非 packed 解释，RCPE6M2 不作为归约 backing。
@@ -85,7 +85,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 约束的对象 | 条件 |
 | --- | --- |
 | 动态 R、C | 从 `src` 读取。调用者需保证合法范围，不能认为所有动态错误都会先由 C++ wrapper 捕获 |
-| `dst`、`src` 的 dtype | ARG 输入为 FP64、FP32、FP16、BF16、S/U8、16、32、64，输出固定 uint32_t |
+| `dst`、`src` 的 dtype | ARG 输入为 S/U8、16、32、64、FP16、BF16、FP32，输出固定 uint16_t |
 | `dst` 与 `src` | 目标与源使用不同 Tile |
 | 输出 padding | 不应读取。默认 Null padding 未定义；其他 padding 按操作 dtype 确定 |
 | 结果发布 | 预检完整输入 definedness、编码、形状、目标容量和分配；失败发生在发布前。完成时将有效结果、所选 padding 和累计数值状态一并发布 |

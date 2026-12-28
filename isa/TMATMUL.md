@@ -17,7 +17,7 @@ acc[r,n] = C[r,n] + sum(A[r,k] * B[k,n], k = 0..K-1)
 D = selected_postprocess(acc)
 ```
 
-基础操作从零开始，ACC 从显式 C 开始。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。有效输出为当前 PE 的 M×N。不读取旧结果；输出 [padding](../terms.md#常用术语) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
+基础操作从零开始，ACC 从显式 C 开始。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。有效输出为 M×N。不读取旧结果；输出 [padding](../terms.md#常用术语) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
 
 ## C++ 接口
 
@@ -68,7 +68,7 @@ void TMATMUL(tile_shape_d &d, tile_shape_a &a,
 | `c` | out | 新矩阵结果输出 | 必填 |
 | `a` | in | 矩阵 Left 输入，逻辑 M×K | 必填 |
 | `b` | in | 矩阵 Right 输入，逻辑 K×N；Shared 物理排列见矩阵合同 | 必填 |
-| `groupM` | in | 四 PE 核级行数，非单 PE 行数 | 必填 |
+| `groupM` | in | 核级行数，非单 Bank 行数 | 必填 |
 | `d` | out | 新结果输出 | 必填 |
 | `options` | in | 后处理及累加选项，字段见 Options | 必填 |
 
@@ -82,7 +82,7 @@ void TMATMUL(tile_shape_d &d, tile_shape_a &a,
 
 | `a` 的存储 | `b` 的存储 | 选择 |
 | --- | --- | --- |
-| Local | Local | 每个执行调用的 PE 用自己的 A、B 计算自己的 D |
+| Local | Local | 一次调用用自己的 A、B 计算自己的 D |
 | Local | Shared | 显式传 `groupM`；有 options 时先 options、后 `groupM` |
 | Shared | Shared | 从 Shared A 推导整个核的 M；可追加 options |
 | Shared | Local | 不支持 |
@@ -171,23 +171,23 @@ constexpr auto acc_hint() const;
 | `raw_acc()` | CCTRL[0]，发布真实可读 accumulator D；禁止最终转换、激活及辅助 reduction |
 | `acc_hint()` | CCTRL[1]，仅 ACC 形式；显式 C 的透明缓存提示，不改变数学结果 |
 
-### groupM 与四个 PE 的行分配
+### groupM 与 Bank 的行分布
 
-`groupM`：核级行数 1..128，仅 TMATMUL Local-A/Shared-B 形式；有 options 时位于其后。B 使用 SharedTile 时（A 可为 Local 或 Shared），该重载选择四 PE 协作矩阵乘。调用者须让同一 core 的四个 PE 到达同一协作调用位置。
+`groupM`：核级行数 1..128，仅 TMATMUL Local-A/Shared-B 形式；有 options 时位于其后。B 使用 SharedTile 时（A 可为 Local 或 Shared），groupM 指定输出 D 的核级总行数，一次调用完成整个 groupM×N 的计算。
 
-协作执行以 groupM 分配四个 PE：groupM≤64 时每 PE 物理行块为 16，否则为 32。第 i 个 PE 的实际有效行数为：
+D 为 Local CUBE，物理 M 布局随 groupM 选择：groupM≤64 时为 M16，每 Bank 物理行块为 16；否则为 M32，每 Bank 物理行块为 32。有效行按 Contiguous 落入各 Bank，第 i 个 Bank 的实际有效行数为：
 
 ```
-validM(i) = clamp(groupM - i * rowsPerPE, 0, rowsPerPE)
+validM(i) = clamp(groupM - i * rowsPerBank, 0, rowsPerBank)
 ```
 
-| groupM | 每 PE 物理行块 | PE0 | PE1 | PE2 | PE3 |
+| groupM | 每 Bank 物理行块 | Bank0 | Bank1 | Bank2 | Bank3 |
 | --- | --- | --- | --- | --- | --- |
 | [20](#local-a-与-shared-b显式-groupm) | 16 | 16 | 4 | 0 | 0 |
-| [64](../programming-model.md#四个-pe-共同完成一次矩阵乘) | 16 | 16 | 16 | 16 | 16 |
+| [64](../programming-model.md#一次矩阵乘的-bank-行分布) | 16 | 16 | 16 | 16 | 16 |
 | [70](#groupm-大于-64-的-m32-尾行) | 32 | 32 | 32 | 6 | 0 |
 
-显式 groupM 超出 1..128 会触发运行时 trap。不能将 groupM 当作每 PE 的 M。
+显式 groupM 超出 1..128 会触发运行时 trap。不能将 groupM 当作单个 Bank 的行数。
 
 ### 同族接口
 
@@ -232,9 +232,9 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | A/B 数值类 | 各自可选 dtype | 累加类型 | 无转换 D |
 | --- | --- | --- | --- |
-| 浮点 | FP32、TF32、HF32、FP16、BF16、HiF8、E4M3、E5M2、E3M2、E2M3、E2M1X2、E1M2X2（实现待验证） | FP32 | FP32 |
-| 有符号整数 | S16、S8、S4X2（实现待验证） | S32 | S32 |
-| 无符号整数 | U16、U8、U4X2（实现待验证） | U32 | U32 |
+| 浮点 | FP32、TF32、HF32、FP16、BF16、HiF8、E4M3、E5M2、E3M2、E2M3、E2M1、E1M2（实现待验证） | FP32 | FP32 |
+| 有符号整数 | S16、S8、S4（实现待验证） | S32 | S32 |
+| 无符号整数 | U16、U8、U4（实现待验证） | U32 | U32 |
 
 - 普通矩阵的浮点输入产生 FP32 累加；有符号输入产生 S32，无符号输入产生 U32。
 - A/B 可以取同一行内的不同类型，不能跨行混合；S8×U8 不合法。
@@ -250,7 +250,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | None | FP32/S32/U32 → 原类型 | 保留累加结果；启用激活时按激活路径计算 |
 | F322F16 / F322BF16 | FP32 → FP16/BF16 | 按目标格式舍入 |
 | REQS8 / QF322S8（含 vector） | S32 / FP32 → S8 | `S9_sat(round(y)) + signed9(offset)`，再编码 S8 |
-| QF322S4（含 vector） | FP32 → S4X2 | `S5_sat(round(y)) + signed5(offset)`，再编码 packed S4 |
+| QF322S4（含 vector） | FP32 → S4 | `S5_sat(round(y)) + signed5(offset)`，再编码 packed S4 |
 | QF322S16（含 vector） | FP32 → S16 | `S17_sat(round(y)) + signed17(offset)`，再编码 S16 |
 | SHIFT 12/13 | S32 → S16 | 对 S32 算术右移 code+1 位，再钳制到 [-32768,32767] |
 | DEQF16 / QS322BF16 | S32 → FP16/BF16 | 对 y 执行目标浮点编码 |
@@ -265,7 +265,7 @@ REQ/DEQ/SHIFT 和 QS322 类接受 S32 accumulator；QF322 类接受 FP32。U32 �
 | Local A | CUBE_M16 或 CUBE_M32，与 D 同 M 布局，逻辑 M×K |
 | Local B | CUBE_N8，逻辑 K×N，不允许 TransB |
 | Shared A | 非 boxed RowMajor；TransA=0 为 groupM×K，TransA=1 为 K×groupM |
-| Shared B | 非 boxed RowMajor；TransB=0 为 N×K，TransB=1 为 K×N |
+| Shared B | 非 boxed RowMajor；固定按 N×K 存储于 Right 区（S24–S31），不再支持 TransB |
 | D | Local CUBE_M16/M32 |
 
 下列别名模板参数均为 `<Element, Rows, Cols, ValidRows=Rows, ValidCols=Cols>`：
@@ -300,11 +300,11 @@ REQ/DEQ/SHIFT 和 QS322 类接受 S32 accumulator；QF322 类接受 FP32。U32 �
 | Local `b` | CUBE_N8，逻辑 K×N，不允许 TransB |
 | Shared `a`、`b` | 非 boxed RowMajor；Shared 输入必须已经完成 generation 发布 |
 | `a`、`b` 的存储组合 | Shared TMATMUL 只接受 Local-A/Shared-B 或 Shared-A/Shared-B；Shared A + Local B 不支持 |
-| `groupM` | 核级行数 1..128，仅 TMATMUL Local-A/Shared-B 形式；显式 groupM 超出 1..128 会触发运行时 trap。不能将 groupM 当作每 PE 的 M |
-| 协作调用 | 调用者须让同一 core 的四个 PE 到达同一协作调用位置；零行 PE 参加协作，其输出没有有效元素可读 |
+| `groupM` | 核级行数 1..128，仅 TMATMUL Local-A/Shared-B 形式；显式 groupM 超出 1..128 会触发运行时 trap。不能将 groupM 当作单个 Bank 的行数 |
+| 行分布 | D 的有效行按 Bank 行块分布；零行 Bank 没有可读的有效元素 |
 | N、K | 须可由所选 dtype 的 CELL 物理存储承载 |
-| Shared Matrix 有任一 4 位 primary | K 及该 packed parent 的物理列距均为偶数；TransA/TransB 保持此条件。此条件作用于 Shared packed primary，Local packed A 搭配非 packed Shared B 按原 Local 几何校验 |
-| 容量 | A/D 的容量及输入有效区域须覆盖本 PE 实际参与的计算区域 |
+| Shared Matrix 有任一 4 位 primary | K 及该 packed parent 的物理列距均为偶数；TransA 保持此条件。此条件作用于 Shared packed primary，Local packed A 搭配非 packed Shared B 按原 Local 几何校验 |
+| 容量 | A/D 的容量及输入有效区域须覆盖各 Bank 实际参与的计算区域 |
 | 输出 | 不读取旧结果；各输出与数学输入、另一个输出分配独立对象 |
 | `Attr` | 只能选择不需额外 operand 的设置 |
 | `options` 借用的对象 | 可借用参数及辅助输出，必须存活到调用结束 |
@@ -317,7 +317,7 @@ REQ/DEQ/SHIFT 和 QS322 类接受 S32 accumulator；QF322 类接受 FP32。U32 �
 
 ### Local A 与 Shared B：显式 groupM
 
-四个 PE 均参加本次协作调用，groupM=20。PE0/1/2/3 的有效行数依次为 16/4/0/0，物理行块均为 16。调用者按本 PE 的有效行数构造 D 和 Row，例如 PE1 使用 `D(4, 8)`、`Row(4, 1)`；A 使用 `(validM, 35)` 构造并准备对应核级行块；Shared 输入及其 scale 均须已经发布。零行 PE 参加协作，其输出没有有效元素可读。
+一次调用完成核级 groupM=20 的输出。Bank0/1/2/3 的有效行数依次为 16/4/0/0，物理行块均为 16。调用者构造核级的 D 和 Row，有效形状分别为 20×8 与 20×1，有效行按 Bank 分布；A 使用 `(20, 35)` 构造并覆盖核级行块；Shared 输入及其 scale 均须已经发布。Bank2/3 无有效行，D 的对应行号没有可读的有效元素。
 
 ```cpp
 #include <common/pto_tileop.hpp>
@@ -341,7 +341,7 @@ Shared B 按 N×K 存储，有效 8×35、物理 8×64；所有 primary 的有�
 
 ### Shared A 与 Shared B：推导 groupM
 
-四个 PE 均参加本次协作调用，groupM=20。PE0/1/2/3 的有效行数依次为 16/4/0/0，物理行块均为 16。调用者按本 PE 的有效行数构造 D 和 Row，例如 PE1 使用 `D(4, 8)`、`Row(4, 1)`；Shared 输入及其 scale 均须已经发布。零行 PE 参加协作，其输出没有有效元素可读。
+一次调用完成核级 groupM=20 的输出。Bank0/1/2/3 的有效行数依次为 16/4/0/0，物理行块均为 16。调用者构造核级的 D 和 Row，有效形状分别为 20×8 与 20×1，有效行按 Bank 分布；Shared 输入及其 scale 均须已经发布。Bank2/3 无有效行，D 的对应行号没有可读的有效元素。
 
 ```cpp
 #include <common/pto_tileop.hpp>
@@ -379,7 +379,7 @@ void product(D &dst, Row &row, A &a, B &b) {
 }
 ```
 
-四 PE 物理行块为 32，实际有效行为 32/32/6/0；PE2 的 A/D/Row 分别按 `(6,35)` / `(6,8)` / `(6,1)` 构造并准备。B 已发布，四 PE 均参加协作调用。Row 的物理容量 128 B，D 为 1024 B；PE3 没有有效输出元素。primary 有效元素均为 1；`product` 的 D 及 Row 均为 35。
+每 Bank 物理行块为 32，实际有效行为 32/32/6/0；D 为 M32 CUBE，A/D/Row 的有效形状分别为 70×35、70×8、70×1，有效行按 Bank 分布。B 已发布。Row 的物理容量 128 B，D 为 1024 B；Bank3 没有有效输出元素。primary 有效元素均为 1；`product` 的 D 及 Row 均为 35。
 
 ### K 分块累加
 
@@ -528,6 +528,6 @@ void ordinary(D &dst, A &a, B &b) {
 }
 ```
 
-两侧 primary 均按转置后的存储轴准备：A 有效 K×groupM=35×20，B 有效 K×N=35×8；运算仍为 20×35 乘 35×8。所有 Shared 输入已经发布；四 PE 协作，D 按本 PE 的 16/4/0/0 有效行构造，零行 PE 无结果可读。primary 全部为 1；`ordinary` 每个有效结果为 35。
+两侧 primary 均按转置后的存储轴准备：A 有效 K×groupM=35×20，B 有效 K×N=35×8；运算仍为 20×35 乘 35×8。所有 Shared 输入已经发布；D 的 20 个有效行按 Bank 分布为 16/4/0/0，零行 Bank 无结果可读。primary 全部为 1；`ordinary` 每个有效结果为 35。
 
 完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见 [Options 组合示例](../options.md#完整组合示例)。

@@ -113,7 +113,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 重载 | 操作类型 | 布局 |
 | --- | --- | --- |
-| 谓词 Tile | 操作类型取输出计算视图 dtype；dtype 包括 FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2、S/U8/16/32/64，RowMajor 源还允许 HiF8、E3M2、E2M3、E8M0 等宽载体（实现待验证） | 支持非 boxed Local RowMajor、CUBE_M16/M32；元素位宽为 8、16、32、64 位，M16 使用 8、16、32 位 |
+| 谓词 Tile | 操作类型取输出计算视图 dtype；dtype 包括 FP64/32、TF32、HF32、FP16、BF16、E4M3、E5M2、S/U8/16/32/64，RowMajor 源还允许 HiF8、E3M2、E2M3、UE8M0 等宽载体（实现待验证） | 支持非 boxed Local RowMajor、CUBE_M16/M32；元素位宽为 8、16、32、64 位，M16 使用 8、16、32 位 |
 | 单 word GPR | FP32/TF32/HF32/FP16/BF16/S32/S16/U32/U16 使用一个 `uint64_t`，M32 另允许 FP64/S64/U64（实现待验证） | Local CUBE_M16/M32 |
 | 双 word GPR | 8 位操作类型为 U8、S8、E4M3、E5M2，使用 `GPRMask` 两个 word（实现待验证） | Local CUBE_M16/M32 |
 

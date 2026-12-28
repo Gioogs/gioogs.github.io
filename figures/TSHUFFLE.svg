@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="652" height="366" viewBox="25 -1 652 366">
-  <title>TSHUF 指令示意图</title>
+  <title>TSHUFFLE 指令示意图</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0 0L10 5L0 10Z" fill="#475569"/>
@@ -31,7 +31,7 @@
   <line x1="190" y1="118" x2="268" y2="136" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
   <line x1="190" y1="248" x2="268" y2="162" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
   <rect x="276" y="123" width="152" height="54" rx="8" fill="#0e7490"/>
-  <text class="op" x="352" y="156">TSHUF</text>
+  <text class="op" x="352" y="156">TSHUFFLE</text>
   <line x1="436" y1="150" x2="504" y2="150" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
   <text class="label" x="578" y="69">dst（列及 word 不变）</text>
   <rect class="dst" x="511" y="82" width="134" height="34"/>

@@ -20,7 +20,7 @@ Readable/Writable 是操作数协议。Reader 对象先通过 read 或迭代器�
 
 同一接口的重载接受不同类别的操作数时，优先用 Concepts 标明协议，即使参数数量或具体类型已经能区分重载。同一角色在各重载中使用一致的写法。
 
-- [TSTORE](isa/TSTORE.md) 用 `Readable` 和 [SharedReadable](types.md#shared-操作数协议) 区分 Local 源与 Shared 源。
+- [TSTORE](isa/TSTORE.md) 只接收 `Readable` Local 源；Shared 值须先搬运到 Local。
 - [TSEL](isa/TSEL.md) 的三个重载均用 `Writable` 标明目标、用 `Readable` 标明两个数值源。谓词输入使用 [PredicateReadable](predicate.md)，两种 GPR 掩码直接写出具体类型。
 
 普通接口以及仅增减范围、选项等参数的重载使用 `typename`，已有的专用约束仍然保留。标量、形状等无操作数协议的类型参数也使用 `typename`。省略协议名称时，参数方向、存储位置和各操作的约束仍然适用。例如，`TADD` 的 `dst` 须满足 Writable，`src0` 和 `src1` 须满足 Readable。
@@ -46,7 +46,7 @@ D/A/B 分别推导，算子再校验三者的**计算视图** dtype、布局和�
 
 Local Writer 首次计算保存 INIT 的真实 parent；MIDDLE/LAST 复用它，没有新的真实 Tile 输出。finish 只能在 LAST 或 SINGLE 完成后交出这个 parent。输出描述不能作为 Readable，因而不能对正在组装的 parent 做 subview。
 
-Shared Writer 透传同一 Sx 的身份及阶段，跨 PE 的对象不必各自经历 first 到 last；finish 只交出句柄，不完成发布或同步。Shared 消费仍受 generation 就绪规则约束，详见 [Shared Writer](writer.md#shared-writer目标身份与阶段透传)。
+Shared Writer 透传同一 Sx 的身份及阶段，同一目标的多个对象不必各自经历 first 到 last；finish 只交出句柄，不完成发布或同步。Shared 消费仍受 generation 就绪规则约束，详见 [Shared Writer](writer.md#shared-writer目标身份与阶段透传)。
 
 完整接口见 [Reader](reader.md)、[Writer](writer.md)。类型检查解决输入输出角色混淆；执行顺序、动态控制流和相对索引生命周期仍需编译器落实，不能用 C++ concept 替代这些保证。
 

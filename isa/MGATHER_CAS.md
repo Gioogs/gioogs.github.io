@@ -23,9 +23,9 @@ observedOld[r,c] = old
 
 索引单位是**字节**，无隐式元素大小乘法，也不加 `r * row_stride`。输出为旧值；比较 `observedOld == expected` 可判断该 lane 是否交换成功。
 
-原子性针对单次元素比较交换，不针对整个 Tile。多个 lane 或 PE 访问同一地址时，各次 CAS 可以观察到不同旧值；不能假定按行列顺序执行，也不能把返回 Tile 当成同一时刻的 GM 快照。此接口不提供 memory_order 参数；不能仅凭 inline asm 的 memory clobber 推导任意跨设备的 C++ 原子顺序保证。
+原子性针对单次元素比较交换，不针对整个 Tile。多个 lane 或其他执行者访问同一地址时，各次 CAS 可以观察到不同旧值；不能假定按行列顺序执行，也不能把返回 Tile 当成同一时刻的 GM 快照。此接口不提供 memory_order 参数；不能仅凭 inline asm 的 memory clobber 推导任意跨设备的 C++ 原子顺序保证。
 
-ISA 在提交前探测本请求的所有 active 地址；探测失败时本请求不产生原子事件、不发布旧值。其他 PE 已提交的效果不回滚，成功请求中的 lane 也不构成整体原子事务。
+ISA 在提交前探测本请求的所有 active 地址；探测失败时本请求不产生原子事件、不发布旧值。其他执行者已提交的效果不回滚，成功请求中的 lane 也不构成整体原子事务。
 
 ## C++ 接口
 
@@ -162,7 +162,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | `observedOld` | 每 lane 一个交换前的 GM 值；不读取旧输出；使用独立输出避免覆盖尚未读取的输入 |
 | `byteDisplacements` | 每项为相对 base 的字节位移；无隐式元素大小乘法 |
 | 实际地址 | 满足 payload 自然对齐；地址空间必须可访问且地址运算不回绕 |
-| `range` | min>max 在当前参与 PE 产生副作用前 fault，其他 PE 已发生的副作用不回滚；允许负边界 |
+| `range` | min>max 在本请求产生副作用前 fault，其他执行者已发生的副作用不回滚；允许负边界 |
 | 原子性 | 针对单次元素比较交换，不针对整个 Tile；各次 CAS 可以观察到不同旧值 |
 | 编译期检查 | payload/index dtype 和部分静态布局形状错误由 `static_assert` 拒绝；非法地址、未对齐访问和错误范围声明不能假定由 C++ wrapper 预检 |
 | 探测 | ISA 在提交前探测本请求的所有 active 地址；探测失败时本请求不产生原子事件、不发布旧值 |

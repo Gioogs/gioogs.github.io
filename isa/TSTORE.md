@@ -2,7 +2,7 @@
 ---
 # TSTORE
 
-把已定义 Local 或已发布 [Shared](../terms.md#常用术语) 源的有效矩形写入 [GM](../terms.md#常用术语)；CUBE 源按逻辑元素转换为 GM ND 排列。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
+把已定义 Local 源的有效矩形写入 [GM](../terms.md#常用术语)；CUBE 源按逻辑元素转换为 GM ND 排列。Shared 源不可直接写回 GM，须先搬运到 Local。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -31,25 +31,16 @@ GM[dst.base + r * row_stride_bytes + c * sizeof(element)] = src[r,c]
 // TSTORE(dst, src)：接收 Local 源
 template <GlobalMemoryView G, Readable S>
 void TSTORE(G &dst, S &&src);
-
-// Shared 形式见下方带 PEMask 的重载。
 ```
 
-```cpp
-// TSTORE<PEMask>(dst, src)：接收已发布 Shared 源
-template <int PEMask = 15, GlobalMemoryView G, SharedReadable S>
-void TSTORE(G &dst, S &&src);
-```
-
-实参类型与参数列表共同决定选择。
+仅此一个公开形式。Shared 源不参与重载解析，`SharedReadable` 实参匹配失败；需要写出 Shared 数据时先以 [TMOV](TMOV.md) 搬运到 Local。
 
 ### 模板参数
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
 | `G` | `dst` 的类型，GM 视图（元素类型、基址和访问属性）；[GlobalMemoryView](../types.md#globalmemoryview) | 由实参推导 |
-| `S` | `src` 的类型，Local Tile 或已发布 Shared 源；[Readable](../operand-roles.md#三类参数) 或 [SharedReadable](../types.md#shared-操作数协议) | 由实参推导 |
-| `PEMask` | 编译期参与 PE 位掩码，含义及可用集合按本操作合同 | 15 |
+| `S` | `src` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
 ### 参数
 
@@ -58,11 +49,7 @@ void TSTORE(G &dst, S &&src);
 | `dst` | out（GM 内存） | 可写 GM 视图；其指向的 GM 内存接收结果 | 必填 |
 | `src` | in | 已定义的输入计算视图 | 必填 |
 
-第一个重载接收 Local 源；第二个重载接收已发布 Shared 源，`PEMask` 为编译期参与 PE 位掩码，默认 15。
-
-### 参与写回的 PE
-
-Shared 重载的 [PEMask](../terms.md#常用术语) 为编译期参与 PE 选择，默认 15；各参与者使用自己的 GM 基址和行距。Shared 重载的 `PEMask` 可为 0、1、2、4、8、12、14、15；0 为严格 no-op。每个参与 PE 写所选源视图，mask 不自动切分源。
+该重载接收 Local 源；Shared 数据须先搬运到 Local。
 
 ## 示例
 
@@ -81,45 +68,31 @@ void example(float *output, V &src) {
 
 `V` 是 [Tile](../terms.md#常用术语) 类型。`G` 是可写目标使用的 [GM 视图](../terms.md#常用术语)。
 
-### Shared 写回与故障边界
+### 故障边界
 
-```cpp
-#include <common/pto_tileop.hpp>
-using namespace pto;
-using Shape = Tile<Location::Vec, uint32_t, 16, 8>;
-using Published = SharedTile<Shape>;
-using GM = global_tensor<uint32_t, RowMajor<16, 8>>;
-void store_shared(uint32_t *output, Published &src) {
-  GM dst(output);
-  TSTORE<8>(dst, src);
-}
-```
-
-`src` 为已发布 512 B Shared 值，有效元素均为 7；`output` 为可写且 U32 对齐的 128 元素数组。仅 PE0 写出 128 个 7。此例按规范推导。
+Shared 值写回 GM 须先以 [TMOV](TMOV.md) 搬运到 Local，再调用本操作。
 
 ## 类型、布局与容量
 
 Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用 CUBE 别名、`SharedTile` 与 `global_tensor` 视图）见[公共类型与单位](../types.md)。
 
-传输 dtype 同 [TLOAD 的类型表](TLOAD.md#类型布局与容量)。Local 支持普通 RowMajor 及合法 M16/M32/N8 转换，b64 按各布局专用规则检查；Shared 为 RowMajor。GM 视图元素行距转换为字节 B.IOR。源只读、目标只写有效矩形，padding 不写回。
+传输 dtype 同 [TLOAD 的类型表](TLOAD.md#类型布局与容量)。Local 支持普通 RowMajor 及合法 M16/M32/N8 转换，b64 按各布局专用规则检查。GM 视图元素行距转换为字节 B.IOR。源只读、目标只写有效矩形，padding 不写回。
 
 | 源的形式 | 可写回的元素类型 | 布局限制 |
 | --- | --- | --- |
-| Local 源，普通 RowMajor | FP64/32、TF32、HF32、FP16、BF16、HiF8、E4M3、E5M2、E3M2、E2M3、E8M0；E2M1X2、E1M2X2、HiF4X2、S4X2、U4X2；S/U 8、16、32、64（实现待验证） | 普通 RowMajor 传输按普通 TLSU 类型域检查。目标 GM 元素类型与存储源匹配 |
-| Local 源，CUBE 布局（`CubeM16`、`CubeM32`、`CubeN8`） | CUBE↔GM 布局转换采用 `BundleCubeTransportDataTypeSupported` 的类型域：HiF4X2 排除；M32 的 FP64/S64/U64 使用双 CELL；N8 的 U64 只用于 ND2N8 加载参数载体 | Local 支持合法 M16/M32/N8 转换，b64 按各布局专用规则检查 |
-| 已发布的 Shared 源 | 同 TLOAD 的类型表（实现待验证），普通 RowMajor | 非 boxed RowMajor Shared，容量 128 B～256 KiB；dtype 与 GM 一致 |
+| Local 源，普通 RowMajor | FP64/32、TF32、HF32、FP16、BF16、HiF8、E4M3、E5M2、E3M2、E2M3、UE8M0；E2M1、E1M2、HiF4、S4、U4；S/U 8、16、32、64（实现待验证） | 普通 RowMajor 传输按普通 TLSU 类型域检查。目标 GM 元素类型与存储源匹配 |
+| Local 源，CUBE 布局（`CubeM16`、`CubeM32`、`CubeN8`） | CUBE↔GM 布局转换采用 `BundleCubeTransportDataTypeSupported` 的类型域：HiF4 排除；M32 的 FP64/S64/U64 使用双 CELL；N8 的 U64 只用于 ND2N8 加载参数载体 | Local 支持合法 M16/M32/N8 转换，b64 按各布局专用规则检查 |
 
 ## 约束
 
 | 约束的对象 | 条件 |
 | --- | --- |
-| `src` | 已定义 Local/已发布 Shared 输入 |
+| `src` | 已定义 Local 输入；Shared 源不可直接写回 |
 | `dst` | 可写 GlobalMemoryView。目标 GM 必须可写，元素类型与存储源匹配 |
 | GM 范围 | GM dtype、可访问范围与源有效矩形必须匹配。GM 形状和步长约束仍按本页传输规则检查，不能仅凭满足类型协议省略地址、范围和权限要求 |
 | GM 视图 | 运行时构造的 rows/cols 必须与 Layout 的非 DYNAMIC 维度相等；行距不得小于 cols，视图跨度须有底层存储覆盖。`subview` 的矩形必须在父视图内 |
-| Shared 源 | 已发布、非 boxed RowMajor Shared，容量 128 B～256 KiB；dtype 与 GM 一致 |
-| `PEMask` | Shared 重载的 `PEMask` 可为 0、1、2、4、8、12、14、15；0 为严格 no-op |
-| 内存故障 | 普通 `TSTORE` 在首个内存故障处停止，先前完成的写入和事件可保留；Shared 未发布时等待且无内存效果 |
+| `src` 的来源 | Shared 值须经 `TMOV` 等入口先落到 Local，本操作不再接收 SharedReadable |
+| 内存故障 | 普通 `TSTORE` 在首个内存故障处停止，先前完成的写入和事件可保留 |
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。
 
@@ -150,13 +123,10 @@ INC/DEC 的 `src` 表示 limit。
 规则地址原子写回见 [TSTORE_ATOMIC_ADD](TSTORE_ATOMIC_ADD.md) 及其同族入口：[TSTORE_ATOMIC_MIN](TSTORE_ATOMIC_MIN.md)、[TSTORE_ATOMIC_MAX](TSTORE_ATOMIC_MAX.md)、[TSTORE_ATOMIC_AND](TSTORE_ATOMIC_AND.md)、[TSTORE_ATOMIC_OR](TSTORE_ATOMIC_OR.md)、[TSTORE_ATOMIC_XOR](TSTORE_ATOMIC_XOR.md)、[TSTORE_ATOMIC_INC](TSTORE_ATOMIC_INC.md)、[TSTORE_ATOMIC_DEC](TSTORE_ATOMIC_DEC.md)。
 
 ```cpp
-template <int PEMask = 15, GlobalMemoryView G, Readable S>
+template <GlobalMemoryView G, Readable S>
 void TSTORE_ATOMIC_ADD(G &dst, S &&src);
 
-template <int PEMask = 15, GlobalMemoryView G, SharedReadable S>
-void TSTORE_ATOMIC_ADD(G &dst, S &&src);
-
-template <int PEMask = 15, bool PredInv = false,
+template <bool PredInv = false,
           GlobalMemoryView G, Readable S, PredicateReadable P>
 void TSTORE_ATOMIC_ADD(G &dst, S &&src, P &&active);
 ```
@@ -164,12 +134,10 @@ void TSTORE_ATOMIC_ADD(G &dst, S &&src, P &&active);
 | 重载 | `src` | `active` |
 | --- | --- | --- |
 | Local | Local RowMajor/M16/M32 | 无此参数 |
-| Shared | 已发布 Shared RowMajor | 无此参数 |
 | 谓词形式 | Local M16/M32 | 必填，Local PredicateReadable |
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
-| `PEMask` | 编译期参与 PE 位掩码，含义及可用集合按本操作合同 | 15 |
 | `G` | GlobalMemoryView 的元素类型、基址和访问属性 | 由实参推导 |
 | `S` | 对应函数参数的计算视图类型，约束见声明 | 由实参推导 |
 | `PredInv` | 谓词形式：是否反选 active | false |
@@ -178,7 +146,6 @@ void TSTORE_ATOMIC_ADD(G &dst, S &&src, P &&active);
 | 参数 | 协议或存储角色 | 普通 Tile |
 | --- | --- | --- |
 | `src`（Local） | `Readable` | Local |
-| `src`（Shared） | `SharedReadable` | Shared |
 | `src`（谓词形式） | `Readable` | Local CUBE |
 | `active`（谓词形式） | `PredicateReadable` | Local CUBE Predicate |
 
@@ -192,12 +159,11 @@ Predicate 的每个有效逻辑位置是一个布尔条件，规则见 [Predicat
 
 ### 原子更新的约束
 
-- 全部重载的 `PEMask` 可取 0、1、2、4、8、12、14、15。默认 15，0 为严格 no-op。
-- Local 源支持 RowMajor/M16/M32，b64 使用 RowMajor/M32；Shared 源支持已发布 RowMajor。
+- Local 源支持 RowMajor/M16/M32，b64 使用 RowMajor/M32；原子族同样只接收 Local 源。
 - `active` 形式只允许 Local CUBE，布局及有效形状与源匹配；`PredInv` 默认 `false`，为 `true` 时反选。未活动位置不更新 GM，不做 zero-fill。
 - 有效行列来自源计算视图。GM 元素类型与源相同，访问地址须满足该元素的读写权限和对齐。
-- 每个选中 PE 先快照源并探测本请求全部活动地址，成功后逐元素提交原子更新。未选中 PE 不读取源或检查其私有地址；谓词关闭的位置不访问 GM。一个 PE 的失败不撤回其他 PE 已经提交的更新。Shared 源未发布时等待。
-- 同一请求若最后一个活动地址不可写，在首个原子效果前拒绝该 PE 请求。
+- 本请求先快照源并探测全部活动地址，成功后逐元素提交原子更新。谓词关闭的位置不访问 GM。一个请求的失败不撤回其他执行者已经提交的更新。
+- 同一请求若最后一个活动地址不可写，在首个原子效果前拒绝该请求。
 
 ### 原子更新的示例
 
@@ -208,36 +174,30 @@ using V = Tile<Location::Vec, uint32_t, 1, 32>;
 using G = global_tensor<uint32_t, RowMajor<1, 32>>;
 void example(uint32_t *memory, V &src) {
   G dst(memory);
-  TSTORE_ATOMIC_ADD<8>(dst, src);
+  TSTORE_ATOMIC_ADD(dst, src);
 }
 ```
 
-`memory` 指向对齐的 32 个可读写 U32；`src` 已定义；仅 PE0 由掩码 8 参与，无其他并发访问。各 GM 元素初值为 5、`src` 全为 1 时，每个位置更新为 6。
+`memory` 指向对齐的 32 个可读写 U32；`src` 已定义；无其他并发访问。各 GM 元素初值为 5、`src` 全为 1 时，每个位置更新为 6。
 
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using SharedShape = Tile<Location::Vec, uint32_t, 32, 4>;
-using Published = SharedTile<SharedShape>;
 using Cube = VecTileM32<uint32_t, 32, 4>;
 using Pred = PredicateTile<Cube>;
 using GM = global_tensor<uint32_t, RowMajor<32, 4>>;
-void shared_source(uint32_t *memory, Published &source) {
-  GM dst(memory);
-  TSTORE_ATOMIC_ADD<8>(dst, source);
-}
 void selected_rows(uint32_t *memory, Cube &source, Cube &gate) {
   GM dst(memory);
   Pred active;
   TCMPS<CmpMode::NE>(active, gate, uint32_t{0});
-  TSTORE_ATOMIC_ADD<8, false>(dst, source, active);
+  TSTORE_ATOMIC_ADD<false>(dst, source, active);
 }
 void inverted_rows(uint32_t *memory, Cube &source, Cube &gate) {
   GM dst(memory);
   Pred active;
   TCMPS<CmpMode::NE>(active, gate, uint32_t{0});
-  TSTORE_ATOMIC_ADD<8, true>(dst, source, active);
+  TSTORE_ATOMIC_ADD<true>(dst, source, active);
 }
 ```
 
-每个函数独立调用前将可读写且元素对齐的 `memory[128]` 初始化为 5，`source` 全部有效元素为 1；Shared 版本的 `source` 已完整发布。`gate` 在偶数行全 1、奇数行全 0。仅 PE0 参与：`shared_source` 全部更新为 6；`selected_rows` 仅偶数行变为 6，奇数行保持 5；`inverted_rows` 反转所选行。载体容量：Shared 和 U32 M32 均 512 B，谓词按 PredicateCell 独立推导。结果按固定规范推导，编译及硬件运行未执行。
+每个函数独立调用前将可读写且元素对齐的 `memory[128]` 初始化为 5，`source` 全部有效元素为 1。`gate` 在偶数行全 1、奇数行全 0。`selected_rows` 仅偶数行变为 6，奇数行保持 5；`inverted_rows` 反转所选行。载体容量：U32 M32 为 512 B，谓词按 PredicateCell 独立推导。结果按固定规范推导，编译及硬件运行未执行。

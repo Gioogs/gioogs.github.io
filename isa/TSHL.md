@@ -16,7 +16,7 @@
 dst[r,c] = src0[r,c] << src1[r,c]
 ```
 
-不读取旧 `dst`，不广播。src0 提供被移位值，src1 的每个元素提供对应移位量。对元素位宽 W，实际移位量取 src1 的无符号低 log2(W) 位。左移保留结果低 W 位。例如 U32 的移位量 32 等效于 0，33 等效于 1。源 backing 可经等宽 [reinterpret_tile](../types.md#reinterpret_tile) 提供原始位。
+不读取旧 `dst`，不广播。src0 提供被移位值，src1 的每个元素提供对应移位量。src1 使用独立无符号类型：src0 元素位宽 8、16、32、64 分别配 U8、U16、U32、U32，不接受有符号移位量与 U64。对元素位宽 W，实际移位量取 src1 的无符号低 log2(W) 位。左移保留结果低 W 位。例如 U32 的移位量 32 等效于 0，33 等效于 1。源 backing 可经等宽 [reinterpret_tile](../types.md#reinterpret_tile) 提供原始位。
 
 ## C++ 接口
 
@@ -37,7 +37,7 @@ void TSHL(D &&dst, A &&src0, B &&src1,
 | `A` | `src0` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 | `B` | `src1` 的类型，Local Tile；[Readable](../operand-roles.md#三类参数) | 由实参推导 |
 
-三者计算视图的物理形状、布局和 dtype 匹配。
+三者计算视图的物理形状与布局匹配；src0 与 dst 的 dtype 相同，src1 使用按 src0 位宽指定的无符号移位量类型。
 
 ### 参数
 
@@ -79,10 +79,10 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 元素类型 | 布局 |
 | --- | --- |
-| S/U 8、16、32、64（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M16/M32，三个操作数必须一致 |
+| src0 与 dst：S/U 8、16、32、64；src1：位宽 8/16/32/64 分别配 U8/U16/U32/U32（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M16/M32，三个操作数必须一致 |
 
 - [M16 使用非 b64 backing，M32 的 b64 每逻辑列占两个 CELL](../elementwise-rules.md#readerwriter-与别名)。
-- 三者计算视图的物理形状、布局和 dtype 匹配。
+- 三者计算视图的物理形状与布局匹配；src0 与 dst 的 dtype 相同，src1 使用按 src0 位宽指定的无符号移位量类型。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 
 ## 约束
@@ -92,6 +92,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | `UserValidCol`、`UserValidRow` | 按每一轴独立选择有效维度：非零参数为本次覆写，零参数取第一数值输入计算视图的有效维度 |
 | 本次计算区域 | 两轴均须为正，不超过各计算视图的物理行列 |
 | `src0`、`src1` | 输入必须已定义。有效区域须覆盖本次计算区域 |
+| 移位量 `src1` 的 dtype | 无符号：src0 元素位宽 8、16、32、64 分别配 U8、U16、U32、U32；有符号类型与 U64 非法 |
 | `dst` | 输出有效区域为本次结果形状，物理容量须容纳结果 |
 | `UserPhysicalCol` | 非零值以元素为单位，须覆盖本次有效列且不超过类型 `Cols`，并满足布局及容量规则。它改变本次操作的[寻址几何](../types.md#物理列覆写)，不执行裁剪或布局转换 |
 | 同名或重复的源 | 同一调用重复使用一个已定义源合法。普通目标与源同名时执行 read-old/write-new |

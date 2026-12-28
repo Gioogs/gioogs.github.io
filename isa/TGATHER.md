@@ -84,7 +84,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 数值元素类型（源目标同 dtype） | 索引元素类型 | 布局 |
 | --- | --- | --- |
-| FP64/32、TF32、HF32、FP16、BF16、HiF8、E4M3、E5M2、E3M2、E2M3、E8M0；S/U 8、16、32、64 | S16、U16、S32、U32、S64、U64 | 源及索引使用普通非 CUBE Local 描述；值目标路径另接受合法 CUBE_M16/M32 目标 |
+| FP64/32、TF32、HF32、FP16、BF16、HiF8、E4M3、E5M2、E3M2、E2M3、UE8M0；S/U 8、16、32、64 | S16、U16、S32、U32、S64、U64 | 源及索引使用普通非 CUBE Local 描述；值目标路径另接受合法 CUBE_M16/M32 目标 |
 
 - [两种操作的 value 源目标同 dtype](../irregular-rules.md#local-索引操作的类型与错误)，支持非 packed 8/16/32/64 位数值载体；Shared 及 packed4 不属于该类型域。
 - 选择的是原始位，不做数值转换。TGATHER 的 padding 未定义。

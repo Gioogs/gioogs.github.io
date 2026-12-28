@@ -17,7 +17,7 @@
 | LINX_RNONE=0 | float→integer 为 RTZ，其他需要舍入的转换为 RNE |
 | LINX_RNE=1 | 最近偶数 |
 | LINX_RTZ=2 | 向零 |
-| LINX_RDN=3 | 向负无穷；E8M0 scale 的 floor 路径 |
+| LINX_RDN=3 | 向负无穷；UE8M0 scale 的 floor 路径 |
 | LINX_RUP=4 | 向正无穷 |
 | LINX_RNA=5 | 最近，平局远离零 |
 | LINX_RTO=6 | 按转换的 round-to-odd 合同；同类型 FP16/BF16/FP32/FP64 禁止 |
@@ -68,18 +68,18 @@ src 全为 1.75 时 narrow 输出 1.75，truncate 输出 1.0；源已定义，�
 
 `F32`、`F16` 是[Local Tile](../terms.md#常用术语)类型。
 
-### E8M0 指数 scale 的双向转换
+### UE8M0 指数 scale 的双向转换
 
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tcvt_e8m0 {
 using F32 = VecTileM32<float, 32, 8>;
-using E8M0 = VecTileM32<__fp8_e8m0, 32, 8>;
-void encode(E8M0 &dst, F32 &src) {
+using UE8M0 = VecTileM32<__fp8_e8m0, 32, 8>;
+void encode(UE8M0 &dst, F32 &src) {
   TCVT<LINX_RNE>(dst, src);
 }
-void decode(F32 &dst, E8M0 &src) {
+void decode(F32 &dst, UE8M0 &src) {
   TCVT<LINX_RNE>(dst, src);
 }
 }
@@ -183,13 +183,13 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 普通布局按物理列数区分容量规则：
 
 - 二次幂列数沿用满容量推导物理行数。窄化到1字节类型时，最小128B分配可能扩大推导行数，应为两侧选择相同物理行列及各自容量。例如FP32→U8的1×32有效区，可共同使用4×32物理形状，容量分别512B/128B。
-- RowMajor的非二次幂列数 profile 接受FP32、FP16、BF16、E2M1X2、E1M2X2，并继续检查类型配对。两侧保留相同物理Rows/Cols；容量只须容纳逐行存储。packed行的末尾半byte属于本行padding，每行分别向整byte取整。库为完整Tile选择容纳存储的最小合法二次幂容量，空余容量保留在逻辑矩形之外。32×17 FP16需要1088B存储、2048B容量；32×17 E2M1X2需要288B存储、512B容量。
+- RowMajor的非二次幂列数 profile 接受FP32、FP16、BF16、E2M1、E1M2，并继续检查类型配对。两侧保留相同物理Rows/Cols；容量只须容纳逐行存储。packed行的末尾半byte属于本行padding，每行分别向整byte取整。库为完整Tile选择容纳存储的最小合法二次幂容量，空余容量保留在逻辑矩形之外。32×17 FP16需要1088B存储、2048B容量；32×17 E2M1需要288B存储、512B容量。
 
 完整Local载体和Reader/Writer的Part均按B.IOT及范围编码的128B..64KiB校验。Reader/Writer还需满足各自子视图与组装几何，非二次幂列数的完整Tile转换示例只验证完整目标分支。CUBE_N8 不属于该路径。
 
 底层维度绑定：LB0/1分别为有效列/行；普通布局的LB2提供物理列数。CUBE_M16/M32省略LB2，由目标dtype与TSize推导物理几何。CUBE预检通过后，目标TSize不足产生Fault_TileAllocation，目标payload保持无效果。
 
-- 源目标 dtype 按类型配对规则选择；E8M0、E6M2、RCPE6M2、packed 格式各有额外转换规则。特殊格式的完整配对表与默认舍入见[数值参考](../numerics.md#tcvt-类型配对)。
+- 源目标 dtype 按类型配对规则选择；UE8M0、E6M2、RCPE6M2、packed 格式各有额外转换规则。特殊格式的完整配对表与默认舍入见[数值参考](../numerics.md#tcvt-类型配对)。
 - TCVT 的 source/destination Part 需要按各自 dtype 和物理形状独立推导容量及 SizeCode；推导结果可以相同，例如相同几何的 FP32→S32。Writer 不作为输入，Reader 不作为输出。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 

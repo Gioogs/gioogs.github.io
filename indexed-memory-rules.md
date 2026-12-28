@@ -38,7 +38,7 @@ packed 4-bit 的 `offset[r,c]` 指向一个完整字节，按该 dtype 的低/�
 
 每个实际地址须满足非 packed payload 元素自然对齐；packed 对按一个字节访问。地址空间必须可访问且地址运算不溢出。
 
-同一次 scatter 的重复目标没有确定的最后写入顺序；需要原子更新时使用 [原子接口](atomics-rules.md)。本请求先探测全部活动地址并保存输入，再提交 scatter 或发布 gather 结果；探测错误发生在本请求内存效果和结果发布之前。成功请求的 lane 可按架构允许的顺序与其他请求交错；其他 PE 已提交的效果保留。
+同一次 scatter 的重复目标没有确定的最后写入顺序；需要原子更新时使用 [原子接口](atomics-rules.md)。本请求先探测全部活动地址并保存输入，再提交 scatter 或发布 gather 结果；探测错误发生在本请求内存效果和结果发布之前。成功请求的 lane 可按架构允许的顺序与其他请求交错；其他执行者已提交的效果保留。
 
 ## IndexedByteRange
 
@@ -52,7 +52,7 @@ LinxISA 0.59.1 已纳入可选范围操作数；本设计同时提供带 range �
 
 包络两端须位于 64 位 GM 地址域，且 `base+min` 和 `base+max+W` 的数学计算不回绕；该保证由调用者提供。
 
-range 向内存依赖分析提供访问包络；调用者负责分配内存并保证每项实际访问包含在声明内。min>max 是非法范围；当前 PE 在内存副作用前拒绝，其他 PE 不因此自动回滚。省略 range 使用无显式包络的重载，访问位置仍由各项 offset 决定。
+range 向内存依赖分析提供访问包络；调用者负责分配内存并保证每项实际访问包含在声明内。min>max 是非法范围；本请求在内存副作用前拒绝，其他执行者不因此自动回滚。省略 range 使用无显式包络的重载，访问位置仍由各项 offset 决定。
 
 ## 示例
 
@@ -88,4 +88,4 @@ Reader 的 CELL 偏移只选择存放索引或数据的 Local 片段，不参与
 
 固定依据：[布局/类型/packed 形状](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/indexed-layout.asl)、[mask descriptor 与规范字节](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/predicate-carriers.asl)、[scatter 探测与提交](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/memory/gather-scatter.asl)、[gather 目标值构造](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/memory/gather-scatter-values.asl)。
 
-MGATHER 与 MGATHER_MASK 在成功后将完整物理目标标为已定义。Null 与 Zero 均填入零位模式，包括 MASK 为0的位置；E8M0 的零位模式按该格式解释为 2^-127。依据 [TilePadValueForDataType](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/definedness/elements.asl) 与上述 gather 结果构造。
+MGATHER 与 MGATHER_MASK 在成功后将完整物理目标标为已定义。Null 与 Zero 均填入零位模式，包括 MASK 为0的位置；UE8M0 的零位模式按该格式解释为 2^-127。依据 [TilePadValueForDataType](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/definedness/elements.asl) 与上述 gather 结果构造。

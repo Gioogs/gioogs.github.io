@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="260" viewBox="0 20 880 255">
+  <title>MCOPY_ST 指令示意图</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#475569"/>
+    </marker>
+    <style>
+      text { font:14px Arial, Microsoft YaHei, sans-serif; text-anchor:middle; fill:#1e293b }
+      .op { font:bold 16px Arial, Microsoft YaHei, sans-serif; fill:#fff }
+      .note { font:13px Arial, Microsoft YaHei, sans-serif; fill:#475569 }
+      .label { font:bold 14px sans-serif }
+      .dim { font:12px Arial, Microsoft YaHei, sans-serif; fill:#475569 }
+      .gm { fill:#fde8e8; stroke:#b05a5a; stroke-width:1.2 }
+      .gmgap { fill:#fff; stroke:#b05a5a; stroke-width:1; stroke-dasharray:4 3 }
+      .sh { fill:#cfe8cf; stroke:#2f6f2f; stroke-width:1.2 }
+      .shgap { fill:#fff; stroke:#2f6f2f; stroke-width:1; stroke-dasharray:4 3 }
+    </style>
+  </defs>
+  <text class="label" x="176" y="42">Shared Memory（pitch 80 B）</text>
+  <text class="dim" x="106" y="62">rowBytes = 32 B</text>
+  <text class="dim" x="106" y="72">行 0</text>
+  <rect class="sh" x="50" y="78" width="112" height="34"/>
+  <rect class="shgap" x="162" y="78" width="168" height="34"/>
+  <text class="dim" x="106" y="114">行 1</text>
+  <rect class="sh" x="50" y="120" width="112" height="34"/>
+  <rect class="shgap" x="162" y="120" width="168" height="34"/>
+  <text class="dim" x="106" y="156">行 2</text>
+  <rect class="sh" x="50" y="162" width="112" height="34"/>
+  <rect class="shgap" x="162" y="162" width="168" height="34"/>
+  <text class="dim" x="106" y="198">行 3</text>
+  <rect class="sh" x="50" y="204" width="112" height="34"/>
+  <rect class="shgap" x="162" y="204" width="168" height="34"/>
+  <line x1="340" y1="150" x2="384" y2="150" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="392" y="123" width="150" height="54" rx="8" fill="#0e7490"/>
+  <text class="op" x="467" y="156">MCOPY_ST</text>
+  <line x1="550" y1="150" x2="594" y2="150" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="label" x="704" y="42">GM（pitch 64 B）</text>
+  <text class="dim" x="648" y="72">行 0</text>
+  <rect class="gm" x="592" y="78" width="112" height="34"/>
+  <rect class="gmgap" x="704" y="78" width="112" height="34"/>
+  <text class="dim" x="648" y="114">行 1</text>
+  <rect class="gm" x="592" y="120" width="112" height="34"/>
+  <rect class="gmgap" x="704" y="120" width="112" height="34"/>
+  <text class="dim" x="648" y="156">行 2</text>
+  <rect class="gm" x="592" y="162" width="112" height="34"/>
+  <rect class="gmgap" x="704" y="162" width="112" height="34"/>
+  <text class="dim" x="648" y="198">行 3</text>
+  <rect class="gm" x="592" y="204" width="112" height="34"/>
+  <rect class="gmgap" x="704" y="204" width="112" height="34"/>
+  <text class="dim" x="760" y="252">虚线为行间间隙，保持原值</text>
+  <text class="note" x="440" y="262">Shared Memory → GM：按字节复制 rowBytes × rows 矩形，两侧行距独立</text>
+</svg>

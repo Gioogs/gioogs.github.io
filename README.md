@@ -1,6 +1,6 @@
 # PTO-C TileOP 接口规范
 
-本规范定义 TileOP 库接口：131 个操作页逐操作给出数学语义、C++ 接口、类型与约束。`TileReader` / `TileWriter` 分片接口及 `Readable` / `Writable` 操作数协议定义片段的借用与组装，为待实现设计；各页示例未经真实库编译、ASL 执行或硬件验证。
+本规范定义 TileOP 库接口：129 个操作页逐操作给出数学语义、C++ 接口、类型与约束。`TileReader` / `TileWriter` 分片接口及 `Readable` / `Writable` 操作数协议定义片段的借用与组装，为待实现设计；各页示例未经真实库编译、ASL 执行或硬件验证。
 
 {% if site.legacy_root %}替换前的旧版单页规范（0.59.1 基线）见[旧版归档](legacy/)，0.59 实现手册见[0.59 归档](0.59/)。旧版单页的页内锚点（如 `#TADD`）自动跳转到本站对应页面。{% endif %}
 
@@ -8,10 +8,10 @@
 
 | 入口 | 内容 |
 | --- | --- |
-| [操作索引](#操作索引) | 按功能查询 131 个操作页和 271 条重载。 |
+| [操作索引](#操作索引) | 按功能查询 129 个操作页和 262 条重载。 |
 | [Reader](reader.md) · [Writer](writer.md) | 公开声明、动态形状、迭代器和完整示例；Writer 支持的操作清单见 Writer 页。 |
-| [编程模型](programming-model.md) | 单 PE 算子、四 PE 协作、CUBE 矩阵乘和 FP4 Attention 分片。 |
-| [常用术语](terms.md) | Tile、GM、PE、存储位置与操作数协议等术语速查。 |
+| [编程模型](programming-model.md) | 单线程算子、Bank 行分布、CUBE 矩阵乘和 FP4 Attention 分片。 |
+| [常用术语](terms.md) | Tile、GM、Bank、存储位置与操作数协议等术语速查。 |
 | [公共类型与单位](types.md) · [片段位置与范围](fragment-geometry.md) | Tile 形状、存储容量、CELL 偏移和 Reader/Writer 范围。 |
 | [操作数协议](operand-roles.md) · [存储边界](storage-boundaries.md) | 参数角色、生命周期和 Shared 发布合同。 |
 
@@ -24,17 +24,20 @@
 
 ## 操作索引
 
-### 逐元素（24 项）
+### 逐元素（26 项）
 
 | 操作 | 用途 |
 | --- | --- |
 | [TABS](isa/TABS.md) | 逐元素计算 `dst[r,c] = abs(x)`，其中 x=src[r,c]；结果写入新目标，不读取旧 dst。 |
 | [TADD](isa/TADD.md) | 将两个 Local Tile 的对应有效元素相加，写入目标 Tile。 |
 | [TAND](isa/TAND.md) | 对有效区域逐元素计算 `dst[r,c] = x & y`，其中 x=src0[r,c]、y=src1[r,c]。 |
-| [TDIV](isa/TDIV.md) | 对有效区域逐元素计算 `dst[r,c] = x/y`，其中 x=src0[r,c]、y=src1[r,c]。 |
+| [TEX2](isa/TEX2.md) | 逐元素计算 `dst[r,c] = 2^x`，其中 x=src[r,c]；结果写入新目标，不读取旧 dst。 |
+| [TEX2DIF](isa/TEX2DIF.md) | 逐元素计算 `dst[r,c] = 2^(src0[r,c]-src1[r,c])`，不读取旧 `dst`。 |
 | [TEXP](isa/TEXP.md) | 逐元素计算 `dst[r,c] = exp(x)`，其中 x=src[r,c]；结果写入新目标，不读取旧 dst。 |
 | [TEXPDIF](isa/TEXPDIF.md) | 逐元素计算 `dst[r,c] = exp(src0[r,c]-src1[r,c])`，不读取旧 `dst`。 |
 | [TFMA](isa/TFMA.md) | 逐元素计算 `dst[r,c] = src0[r,c]*src1[r,c]+src2[r,c]`，不读取旧 dst。 |
+| [TFMAS](isa/TFMAS.md) | 带一个标量的融合乘加：两个同形 Tile 源加一个标量，标量位置决定其在 `dst[r,c] = a×b+c` 中的角色；三个 Tile 源用 TFMA。 |
+| [TLG2](isa/TLG2.md) | 逐元素计算 `dst[r,c] = log2(x)`，其中 x=src[r,c]；结果写入新目标，不读取旧 dst。 |
 | [TLOG](isa/TLOG.md) | 逐元素计算 `dst[r,c] = log(x)`，其中 x=src[r,c]；结果写入新目标，不读取旧 dst。 |
 | [TMAX](isa/TMAX.md) | 对有效区域逐元素计算 `dst[r,c] = max(x,y)`，其中 x=src0[r,c]、y=src1[r,c]。 |
 | [TMIN](isa/TMIN.md) | 对有效区域逐元素计算 `dst[r,c] = min(x,y)`，其中 x=src0[r,c]、y=src1[r,c]。 |
@@ -44,7 +47,6 @@
 | [TOR](isa/TOR.md) | 对有效区域逐元素计算 `dst[r,c] = x \| y`，其中 x=src0[r,c]、y=src1[r,c]。 |
 | [TRECIP](isa/TRECIP.md) | 逐元素计算 `dst[r,c] = 1/x`，其中 x=src[r,c]；结果写入新目标，不读取旧 dst。 |
 | [TRELU](isa/TRELU.md) | 逐元素计算 `dst[r,c] = max(x,0)`，其中 x=src[r,c]；结果写入新目标，不读取旧 dst。 |
-| [TREM](isa/TREM.md) | 对有效区域逐元素计算 `dst[r,c] = mod(x, y)`，其中 x=src0[r,c]、y=src1[r,c]。 |
 | [TRSQRT](isa/TRSQRT.md) | 逐元素计算 `dst[r,c] = 1/sqrt(x)`，其中 x=src[r,c]；结果写入新目标，不读取旧 dst。 |
 | [TSEL](isa/TSEL.md) | 按谓词 Tile 或 GPR 位掩码逐元素选择：`dst[r,c] = mask[r,c] ? when_true[r,c] : when_false[r,c]`。 |
 | [TSHL](isa/TSHL.md) | 对有效区域逐元素计算 `dst[r,c] = x << y`，其中 x=src0[r,c]、y=src1[r,c]。 |
@@ -53,26 +55,24 @@
 | [TSUB](isa/TSUB.md) | 对有效区域逐元素计算 `dst[r,c] = x-y`，其中 x=src0[r,c]、y=src1[r,c]。 |
 | [TXOR](isa/TXOR.md) | 对有效区域逐元素计算 `dst[r,c] = x ^ y`，其中 x=src0[r,c]、y=src1[r,c]。 |
 
-### 标量（14 项）
+### 标量（12 项）
 
 | 操作 | 用途 |
 | --- | --- |
 | [TADDS](isa/TADDS.md) | 计算 `dst[r,c] = x+s`，其中 x=src[r,c]；标量 s 应用于每个有效元素，不读取旧 dst。 |
 | [TANDS](isa/TANDS.md) | 计算 `dst[r,c] = x & s`，其中 x=src[r,c]；标量 s 应用于每个有效元素，不读取旧 dst。 |
-| [TDIVS](isa/TDIVS.md) | 计算 `dst[r,c] = x/s`，其中 x=src[r,c]；标量 s 应用于每个有效元素，不读取旧 dst。 |
 | [TEXPANDS](isa/TEXPANDS.md) | 将目标有效区域的每个元素设为 s，不读取旧 dst；这是标量填充。 |
 | [TMAXS](isa/TMAXS.md) | 计算 `dst[r,c] = max(x,s)`，其中 x=src[r,c]；标量 s 应用于每个有效元素，不读取旧 dst。 |
 | [TMINS](isa/TMINS.md) | 计算 `dst[r,c] = min(x,s)`，其中 x=src[r,c]；标量 s 应用于每个有效元素，不读取旧 dst。 |
 | [TMULS](isa/TMULS.md) | 计算 `dst[r,c] = x*s`，其中 x=src[r,c]；标量 s 应用于每个有效元素，不读取旧 dst。 |
 | [TORS](isa/TORS.md) | 计算 `dst[r,c] = x \| s`，其中 x=src[r,c]；标量 s 应用于每个有效元素，不读取旧 dst。 |
-| [TREMS](isa/TREMS.md) | 计算 `dst[r,c] = mod(x, s)`，其中 x=src[r,c]；标量 s 应用于每个有效元素，不读取旧 dst。 |
 | [TSELS](isa/TSELS.md) | 计算 `dst[r,c] = predicate[r,c] ? src_true[r,c] : false_scalar`，不读取旧 dst。 |
 | [TSHLS](isa/TSHLS.md) | 计算 `dst[r,c] = x << s`，其中 x=src[r,c]；标量 s 应用于每个有效元素，不读取旧 dst。 |
 | [TSHRS](isa/TSHRS.md) | 计算 `dst[r,c] = x >> s`，其中 x=src[r,c]；标量 s 应用于每个有效元素，不读取旧 dst。 |
 | [TSUBS](isa/TSUBS.md) | 计算 `dst[r,c] = x-s`，其中 x=src[r,c]；标量 s 应用于每个有效元素，不读取旧 dst。 |
 | [TXORS](isa/TXORS.md) | 计算 `dst[r,c] = x ^ s`，其中 x=src[r,c]；标量 s 应用于每个有效元素，不读取旧 dst。 |
 
-### 规约（12 项）
+### 规约（10 项）
 
 | 操作 | 用途 |
 | --- | --- |
@@ -80,13 +80,11 @@
 | [TCOLARGMIN](isa/TCOLARGMIN.md) | 沿行归约 src[0..R−1,c]，输出有效形状为 1×C；dst[0,c] 保存最小值的索引。 |
 | [TCOLMAX](isa/TCOLMAX.md) | 沿行归约 src[0..R−1,c]，输出有效形状为 1×C；dst[0,c] 保存最大值。 |
 | [TCOLMIN](isa/TCOLMIN.md) | 沿行归约 src[0..R−1,c]，输出有效形状为 1×C；dst[0,c] 保存最小值。 |
-| [TCOLPROD](isa/TCOLPROD.md) | 沿行归约 src[0..R−1,c]，输出有效形状为 1×C；dst[0,c] 保存积。 |
 | [TCOLSUM](isa/TCOLSUM.md) | 沿行归约 src[0..R−1,c]，输出有效形状为 1×C；dst[0,c] 保存和。 |
 | [TROWARGMAX](isa/TROWARGMAX.md) | 沿列归约 src[r,0..C−1]，输出有效形状为 R×1；dst[r,0] 保存最大值的索引。 |
 | [TROWARGMIN](isa/TROWARGMIN.md) | 沿列归约 src[r,0..C−1]，输出有效形状为 R×1；dst[r,0] 保存最小值的索引。 |
 | [TROWMAX](isa/TROWMAX.md) | 沿列归约 src[r,0..C−1]，输出有效形状为 R×1；dst[r,0] 保存最大值。 |
 | [TROWMIN](isa/TROWMIN.md) | 沿列归约 src[r,0..C−1]，输出有效形状为 R×1；dst[r,0] 保存最小值。 |
-| [TROWPROD](isa/TROWPROD.md) | 沿列归约 src[r,0..C−1]，输出有效形状为 R×1；dst[r,0] 保存积。 |
 | [TROWSUM](isa/TROWSUM.md) | 将输入 Tile 的每一行沿列方向求和，产生每行一个结果。 |
 
 ### 广播（16 项）
@@ -95,7 +93,7 @@
 | --- | --- |
 | [TCOLEXPAND](isa/TCOLEXPAND.md) | 计算 `dst[r,c] = v`；v=src[0,c]。 |
 | [TCOLEXPANDADD](isa/TCOLEXPANDADD.md) | 计算 `dst[r,c] = x+v`；x=src0[r,c]，v=src1[0,c]。 |
-| [TCOLEXPANDDIV](isa/TCOLEXPANDDIV.md) | 计算 `dst[r,c] = x/v`；x=src0[r,c]，v=src1[0,c]。 |
+| [TCOLEXPANDEX2DIF](isa/TCOLEXPANDEX2DIF.md) | 计算 `dst[r,c] = 2^(x-v)`；x=src0[r,c]，v=src1[0,c]。 |
 | [TCOLEXPANDEXPDIF](isa/TCOLEXPANDEXPDIF.md) | 计算 `dst[r,c] = exp(x-v)`；x=src0[r,c]，v=src1[0,c]。 |
 | [TCOLEXPANDMAX](isa/TCOLEXPANDMAX.md) | 计算 `dst[r,c] = max(x,v)`；x=src0[r,c]，v=src1[0,c]。 |
 | [TCOLEXPANDMIN](isa/TCOLEXPANDMIN.md) | 计算 `dst[r,c] = min(x,v)`；x=src0[r,c]，v=src1[0,c]。 |
@@ -103,7 +101,7 @@
 | [TCOLEXPANDSUB](isa/TCOLEXPANDSUB.md) | 计算 `dst[r,c] = x-v`；x=src0[r,c]，v=src1[0,c]。 |
 | [TROWEXPAND](isa/TROWEXPAND.md) | 计算 `dst[r,c] = v`；v=src[r,slot]。 |
 | [TROWEXPANDADD](isa/TROWEXPANDADD.md) | 计算 `dst[r,c] = x+v`；x=src0[r,c]，v=src1[r,slot]。 |
-| [TROWEXPANDDIV](isa/TROWEXPANDDIV.md) | 计算 `dst[r,c] = x/v`；x=src0[r,c]，v=src1[r,slot]。 |
+| [TROWEXPANDEX2DIF](isa/TROWEXPANDEX2DIF.md) | 计算 `dst[r,c] = 2^(x-v)`；x=src0[r,c]，v=src1[r,slot]。 |
 | [TROWEXPANDEXPDIF](isa/TROWEXPANDEXPDIF.md) | 计算 `dst[r,c] = exp(x-v)`；x=src0[r,c]，v=src1[r,slot]。 |
 | [TROWEXPANDMAX](isa/TROWEXPANDMAX.md) | 计算 `dst[r,c] = max(x,v)`；x=src0[r,c]，v=src1[r,slot]。 |
 | [TROWEXPANDMIN](isa/TROWEXPANDMIN.md) | 计算 `dst[r,c] = min(x,v)`；x=src0[r,c]，v=src1[r,slot]。 |
@@ -118,7 +116,7 @@
 | [TCMPS](isa/TCMPS.md) | 对每个有效位置按 Mode 比较 src 与标量 s；Tile 重载产生 Predicate 输出，GPR 重载返回编码后的 uint64_t 掩码。 |
 | [TCVT](isa/TCVT.md) | 按 RMode 将 src 的元素数值转换为目标 dtype；同类型浮点的显式舍入模式按舍入到整数值的专用规则执行。 |
 
-### 序列与 Local 索引（7 项）
+### 序列与 Local 索引（6 项）
 
 | 操作 | 用途 |
 | --- | --- |
@@ -128,27 +126,27 @@
 | [TCI_ROW](isa/TCI_ROW.md) | 生成序列 `dst[r,c] = s+r`，不读取旧 dst。 |
 | [TGATHER](isa/TGATHER.md) | 计算 `dst[r,c] = src[off[r,c],c]`；off 的单位是 Local 逻辑行号。 |
 | [TSCATTER](isa/TSCATTER.md) | 先将目标物理存储初始化为全零位，再执行 `dst[off[r,c],c] = src[r,c]`；不读取旧 dst。 |
-| [TTRI](isa/TTRI.md) | 生成下三角矩阵 `dst[r,c] = (c <= r ? 1 : 0)`，对角线偏移为 0。 |
 
-### 重排（5 项）
+### 重排（4 项）
 
 | 操作 | 用途 |
 | --- | --- |
-| [TGPR2T](isa/TGPR2T.md) | 将四个 GPR 中的谓词位按行打包为 U8 Tile。 |
 | [TPACK](isa/TPACK.md) | 对每个 raw 32-bit word，从 src0 的低位取 W0 字节，再在更高位置拼接 src1 的低 W1 字节，其余高位清零。 |
 | [TPERMUTE](isa/TPERMUTE.md) | 按局部字节表索引，从两个 CUBE 输入选择字节组成输出。 |
-| [TSHUF](isa/TSHUF.md) | 按 controls 和 control 在每个行 segment 内选择来源行，列及 word 位置不变；越界按 SELF 或 ZERO 处理。 |
+| [TSHUFFLE](isa/TSHUFFLE.md) | 按 controls 和 control 在每个行 segment 内选择来源行，列及 word 位置不变；越界按 SELF 或 ZERO 处理。 |
 | [TUNPACK](isa/TUNPACK.md) | 从每个源 raw word 的 byte offset 处取 byte count 个字节，右对齐并零扩展到输出 word。 |
 
-### 传输（5 项）
+### 传输（7 项）
 
 | 操作 | 用途 |
 | --- | --- |
-| [GMOV](isa/GMOV.md) | 从当前 Core 的 peer_tid 所指定 PE 读取其 Local 源片段，复制到当前参与 PE 的目标；四个 PE 共同提供输入。 |
+| [GMOV](isa/GMOV.md) | 从当前 Core 的 peer_tid 所指定源 Bank 读取 Local 源分片，按快照语义复制到目标的每个 Bank 分片。 |
+| [MCOPY_LD](isa/MCOPY_LD.md) | 在 GM 与当前 Core 的 Shared Memory 之间按字节搬运 `rowBytes × rows` 矩形：GM 读入 Shared Memory，不绑定 Tile。 |
+| [MCOPY_ST](isa/MCOPY_ST.md) | 在 GM 与当前 Core 的 Shared Memory 之间按字节搬运 `rowBytes × rows` 矩形：Shared Memory 写回 GM，不绑定 Tile。 |
 | [TLOAD](isa/TLOAD.md) | 将 GM 数据加载到 Local 或 Shared Tile；目标为 Local CUBE 时同时完成 ND→CELL 布局转换。 |
 | [TMOV](isa/TMOV.md) | 复制源 payload 及 definedness 到新目标；Local 与 Shared 方向按对应重载执行布局转换及发布。 |
 | [TPREFETCH](isa/TPREFETCH.md) | 请求 GM 矩形预取，不产生 Tile，不代替加载或同步。 |
-| [TSTORE](isa/TSTORE.md) | 把已定义 Local 或已发布 Shared 源的有效矩形写入 GM；CUBE 源按逻辑元素转换为 GM ND 排列。 |
+| [TSTORE](isa/TSTORE.md) | 把已定义 Local 源的有效矩形写入 GM；CUBE 源按逻辑元素转换为 GM ND 排列。 |
 
 ### 索引 GM（4 项）
 

@@ -2,13 +2,13 @@
 ---
 # 存储、复制与预取：公共规则
 
-**算子声明：** [GMOV](isa/GMOV.md)、[TMOV](isa/TMOV.md)、[TPREFETCH](isa/TPREFETCH.md)、[TSTORE](isa/TSTORE.md)。
+**算子声明：** [GMOV](isa/GMOV.md)、[MCOPY_LD](isa/MCOPY_LD.md)、[MCOPY_ST](isa/MCOPY_ST.md)、[TMOV](isa/TMOV.md)、[TPREFETCH](isa/TPREFETCH.md)、[TSTORE](isa/TSTORE.md)。
 
-头文件 `<common/pto_tileop.hpp>`，命名空间 `pto`。GM→Tile 的全部 TLOAD 声明见 [TLOAD](isa/TLOAD.md)。本章接口返回 void，传输保留 dtype，不执行算术转换。
+头文件 `<common/pto_tileop.hpp>`，命名空间 `pto`。GM→Tile 的全部 TLOAD 声明见 [TLOAD](isa/TLOAD.md)。本章接口返回 void，除 MCOPY 按字节搬运、无 dtype 语义外，传输保留 dtype，不执行算术转换。
 
 ## TSTORE
 
-src 是已定义 Local/已发布 Shared 输入；dst 是 GM 内存写目标。写入有效矩形，GM 地址与行距来自 global_tensor，写入元素数由有效矩形确定。CUBE 形式按逻辑元素转换到 GM ND 布局；不能把 CUBE 原始 CELL 排列当作普通连续矩阵。GM dtype、可访问范围与源有效矩形必须匹配；不承诺把 padding 写入 GM。TSTORE 的 PEMask 是编译期参与 PE 选择，默认 15。
+src 是已定义 Local/已发布 Shared 输入；dst 是 GM 内存写目标。写入有效矩形，GM 地址与行距来自 global_tensor，写入元素数由有效矩形确定。CUBE 形式按逻辑元素转换到 GM ND 布局；不能把 CUBE 原始 CELL 排列当作普通连续矩阵。GM dtype、可访问范围与源有效矩形必须匹配；不承诺把 padding 写入 GM。
 
 ## TMOV
 
@@ -21,11 +21,15 @@ dst(out)、src(in) 独立推导，计算视图匹配，复制 payload 和 define
 | 方向 | 容量/形状 | 参与规则 |
 | --- | --- | --- |
 | CUBE→ND | 整块输出：源容量等于 Shared parent；Writer 输出：源容量等于 Part 容量。两者的目标列距均等于源精确物理列数 | 普通单次形式必须显式指定单 bit mask；组装形式也显式指定，无默认值 |
-| ND→CUBE | 完整源物理行数为 16/32，源容量等于目标 | 默认 15；每个参与 PE 获得独立完整 Local 结果，不自动按 PE 切片 |
+| ND→CUBE | 完整源物理行数为 16/32，源容量等于目标 | 一次调用获得完整 Local 结果，不自动分片 |
 
-ND→CUBE 不支持 M16 b64；M32 b64 使用双 CELL 映射。Shared 源必须已发布。目标有效形状按源描述符及转换规则确定。输出 padding 写原始零，但仍不属于有效区域。该方向 mask=0 为严格 no-op。
+ND→CUBE 不支持 M16 b64；M32 b64 使用双 CELL 映射。Shared 源必须已发布。目标有效形状按源描述符及转换规则确定。输出 padding 写原始零，但仍不属于有效区域。
 
-Shared 转换源接受合法 Reader 描述，Shared 目标接受 Writer 描述；ND→CUBE 目标必须是完整 Local Tile，完整行子视图和多 PE 组装须遵守 [存储边界](storage-boundaries.md)。统一入口见 [TMOV](isa/TMOV.md)。
+Shared 转换源接受合法 Reader 描述，Shared 目标接受 Writer 描述；ND→CUBE 目标必须是完整 Local Tile，完整行子视图和 Writer 阶段组装须遵守 [存储边界](storage-boundaries.md)。统一入口见 [TMOV](isa/TMOV.md)。
+
+## MCOPY
+
+GM 与当前 Core 的 Shared Memory 之间的按字节矩形搬运，入口与方向由 [MCOPY_LD](isa/MCOPY_LD.md)、[MCOPY_ST](isa/MCOPY_ST.md) 定义。不绑定 Tile 操作数，不分配 Local 容量，不做类型转换；两侧行距独立，行间间隙保持原值。实参类型区分地址空间，两个实参同属一个地址空间时拒绝。维度、绑定与失败合同见两操作页。
 
 ## GMOV
 

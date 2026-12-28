@@ -11,7 +11,7 @@
 | 参数 | 方向/单位 | 要求 |
 | --- | --- | --- |
 | old | out | MGATHER 独立 Local 结果，dtype 与 value 相同 |
-| base | in，字节地址 | uint64_t，当前 PE 的 GM 基址 |
+| base | in，字节地址 | uint64_t，本请求的 GM 基址 |
 | index | in，字节位移 | Local S/U32 或 S/U64，不自动乘元素宽度 |
 | value | in | 每 lane 的更新值；INC/DEC 中为上限 |
 | validCol | in，元素数 | 无默认值；静态维度来自类型，动态维度才使用实参 |
@@ -64,7 +64,7 @@ payload dtype：U32/U64。原子更新规则：`new = old ^ value`。
 
 重复地址的 lane 全部执行，以未指定顺序逐个原子更新。old 各项不构成同一时刻的 GM 快照。原子性属于单 lane，各 lane 分别提交更新。没有 memory_order 参数，不能从 C++ memory clobber 推断系统级 C++ 原子同步。
 
-ISA 在提交前探测所有 active lane 的地址/读写权限并保存输入；本请求的探测错误发生在首个原子事件前，不发布旧值。已经提交的其他 PE 请求不回滚。非法类型/部分形状有编译期检查；错误地址可能触发架构 fault。
+ISA 在提交前探测所有 active lane 的地址/读写权限并保存输入；本请求的探测错误发生在首个原子事件前，不发布旧值。已经提交的其他执行者请求不回滚。非法类型/部分形状有编译期检查；错误地址可能触发架构 fault。
 
 ## 示例：累加并取旧值
 

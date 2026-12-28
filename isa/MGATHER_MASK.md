@@ -14,7 +14,7 @@
 
 mask 满足 IndexedMaskReadable：RowMajor 使用 Numeric U8；CUBE_M16/M32 支持 Numeric U8 或 PredicateCell。每个有效掩码字节为规范 0 或 1，PredicateCell 的比较 basis 独立于 payload dtype。1 执行访问；0 抑制该位置的地址生成与内存访问，gather 按 Pad 处理输出。其他掩码字节值在效果前拒绝。
 
-Pad 是编译期常量，默认 Null；本族 Null/Zero 写入已定义零位模式，Max/Min 按 dtype 填充。MGATHER_MASK 在成功后将完整物理目标标为已定义；Null 与 Zero 均填入零位模式，包括 MASK 为 0 的位置。E8M0 的零位模式按该格式解释为 2^-127。
+Pad 是编译期常量，默认 Null；本族 Null/Zero 写入已定义零位模式，Max/Min 按 dtype 填充。MGATHER_MASK 在成功后将完整物理目标标为已定义；Null 与 Zero 均填入零位模式，包括 MASK 为 0 的位置。UE8M0 的零位模式按该格式解释为 2^-127。
 
 ## C++ 接口
 
@@ -140,7 +140,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | `offset` | S32/U32/S64/U64；有符号值可为负；每项为相对 GM base 的字节位移 |
 | `mask` | Numeric U8 或 CUBE PredicateCell；每个有效掩码字节为规范 0 或 1，其他值在效果前拒绝 |
 | 实际地址 | 满足非 packed payload 元素自然对齐；地址空间必须可访问且地址运算不溢出 |
-| `range` | min>max 是非法范围，当前 PE 在内存副作用前拒绝；包络两端须位于 64 位 GM 地址域且不回绕，由调用者保证 |
+| `range` | min>max 是非法范围，本请求在内存副作用前拒绝；包络两端须位于 64 位 GM 地址域且不回绕，由调用者保证 |
 | 探测 | 本请求先探测全部活动地址并保存输入，再发布结果；探测错误发生在本请求内存效果和结果发布之前 |
 | 调用后的 `dst` | 除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状 |
 

@@ -78,9 +78,9 @@ void add32(float *out, const float *left, const float *right) {
 }
 ```
 
-`gx`、`gy` 和 `gz` 描述 GM 区域的位置、形状和布局。声明 `x`、`y` 和 `z` 则给出了当前 PE（处理单元）的 Local Tile 类型。第一次加载前，输入值在 GM 中。两次 `TLOAD` 分别产生可供 `TADD` 读取的 `x` 和 `y`，`TADD` 产生 `z`，最后的 `TSTORE` 读取 `z` 并更新 `out`。若 `left` 全为 1、`right` 全为 2，写回的 1024 个元素均为 3。
+`gx`、`gy` 和 `gz` 描述 GM 区域的位置、形状和布局。声明 `x`、`y` 和 `z` 则给出了本线程的 Local Tile 类型。第一次加载前，输入值在 GM 中。两次 `TLOAD` 分别产生可供 `TADD` 读取的 `x` 和 `y`，`TADD` 产生 `z`，最后的 `TSTORE` 读取 `z` 并更新 `out`。若 `left` 全为 1、`right` 全为 2，写回的 1024 个元素均为 3。
 
-四个 PE 可以各自执行这个函数。假设三个 GM 数组各有 4096 个元素，调用者已取得当前 PE 的编号 `pe`（0 至 3）。各 PE 调用 `add32(out + 1024 * pe, left + 1024 * pe, right + 1024 * pe)`，便会写入四段不重叠的 GM 输出。每个 PE 使用自己的 `x`、`y` 和 `z`。GM 分块由调用者传入的指针决定。
+一个线程也可以分批执行这个函数。假设三个 GM 数组各有 4096 个元素，线程在循环中以变量 `i`（0 至 3）调用 `add32(out + 1024 * i, left + 1024 * i, right + 1024 * i)`，便会依次写入四段不重叠的 GM 输出。每轮使用独立的 `x`、`y` 和 `z`。GM 分块由调用者传入的指针决定。
 
 U32 输入 `UINT32_MAX` 与 `1`，结果为 0。这些结果由固定规范推导；编译和硬件运行未执行。
 
@@ -90,7 +90,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 元素类型 | 布局 |
 | --- | --- |
-| FP64、FP32、TF32、HF32、FP16、BF16、E4M3、E5M2；S/U 8、16、32、64（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M16/M32，三个参数必须一致 |
+| S/U 8、16、32、64、FP16、BF16、FP32（实现待验证） | 普通 RowMajor 或持久 Local CUBE_M16/M32，三个参数必须一致 |
 
 - [M16 使用非 b64 backing，M32 的 b64 每逻辑列占两个 CELL](../elementwise-rules.md#readerwriter-与别名)。
 - 三个操作数为独立类型；计算视图的 dtype、物理形状、布局和容量匹配。

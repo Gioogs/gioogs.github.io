@@ -2,7 +2,7 @@
 ---
 # TFMA
 
-逐元素计算 `dst[r,c] = src0[r,c]*src1[r,c]+src2[r,c]`，不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
+逐元素计算 `dst[r,c] = src0[r,c]*src1[r,c]+src2[r,c]`，不读取旧 dst。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。标量参与融合乘加的版本见 [TFMAS](TFMAS.md)。
 
 ## 指令示意图
 

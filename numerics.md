@@ -6,15 +6,15 @@
 
 ## TCVT 类型配对
 
-普通类型集合为 FP64、FP32、TF32、HF32、FP16、BF16、HiF8、E4M3、E5M2、E3M2、E2M3，以及 S8/S16/S32/S64、U8/U16/U32/U64、S4X2/U4X2。集合内源与目标可独立选择，并满足 [TCVT 形状和布局](compare-convert-rules.md#tcvt)。S4X2/U4X2 按逻辑4位元素转换。下表列出其余类型的完整配对规则。
+普通类型集合为 FP64、FP32、TF32、HF32、FP16、BF16、HiF8、E4M3、E5M2、E3M2、E2M3，以及 S8/S16/S32/S64、U8/U16/U32/U64、S4/U4。集合内源与目标可独立选择，并满足 [TCVT 形状和布局](compare-convert-rules.md#tcvt)。S4/U4 按逻辑4位元素转换。下表列出其余类型的完整配对规则。
 
 | 特殊类型 | 合法另一侧 | 限制 |
 | --- | --- | --- |
-| E8M0 | FP16/BF16/FP32 | 双向 |
+| UE8M0 | FP16/BF16/FP32 | 双向 |
 | E6M2 | FP16/BF16 | 双向，仅 RNE/RNA |
 | RCPE6M2 | FP16/BF16 | 仅作源，仅 RNE/RNA |
-| E2M1X2/E1M2X2 | FP16/BF16/FP32 | 恰好一侧为 packed |
-| HiF4X2 | 无 | TCVT 排除此类型 |
+| E2M1/E1M2 | FP16/BF16/FP32 | 恰好一侧为 packed |
+| HiF4 | 无 | TCVT 排除此类型 |
 
 配对依据：[HardwareTCVTTypePairSupported](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/numeric/e8m0-conversion.asl)、[TCVT 类型与布局合同](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/elementwise-tile-tile/format-conversion/TCVT.asl)。数值按源格式解码、目标格式舍入和编码；HiF8 的数值 1 编码为 `0x08`，FP32 的数值 1 编码为 `0x3f800000`。
 
@@ -24,11 +24,11 @@
 
 ISA 的 Sat=1 将整数算术及转换钳制到目标最小/最大值，NaN 转整数为0，浮点溢出钳制到最大有限值。公共 TCVT 的模板参数列表见[声明](isa/TCVT.md#c-接口)。
 
-## E8M0、E6M2 与 HiF4 scale
+## UE8M0、E6M2 与 HiF4 scale
 
-E8M0 是指数 scale，代码 0..254 表示 `2^(code-127)`，255 为 NaN，无数学零编码。转 E8M0 时零、负数、NaN 产生 0xff 并置 NV；正有限值按舍入模式量化二进制指数。E8M0 的 0xff 转浮点产生 canonical quiet NaN，不额外置 NV。不能用原始全零 padding 表示该格式的数学零。
+UE8M0 是指数 scale，代码 0..254 表示 `2^(code-127)`，255 为 NaN，无数学零编码。转 UE8M0 时零、负数、NaN 产生 0xff 并置 NV；正有限值按舍入模式量化二进制指数。UE8M0 的 0xff 转浮点产生 canonical quiet NaN，不额外置 NV。不能用原始全零 padding 表示该格式的数学零。
 
-HiF4 的 U32 scale 字：[7:0] 为 E6M2，[15:8] 为 E1_8，[31:16] 为 E1_16。E6M2 00..FE 为有限值（指数偏置 48、两位小数），FF 为 quiet NaN。组内 lane q 的指数另外加 E1_8[floor(q/8)] 与 E1_16[floor(q/4)]。该字服务于每 64 个 K 元素的 HiF4X2 Matrix-MX，不能当普通 float scale。
+HiF4 的 U32 scale 字：[7:0] 为 E6M2，[15:8] 为 E1_8，[31:16] 为 E1_16。E6M2 00..FE 为有限值（指数偏置 48、两位小数），FF 为 quiet NaN。组内 lane q 的指数另外加 E1_8[floor(q/8)] 与 E1_16[floor(q/4)]。该字服务于每 64 个 K 元素的 HiF4 Matrix-MX，不能当普通 float scale。
 
 CScale 与上述两者不同：U8 code 直接表示 C 乘 `2^-code`，见 [Options](options.md)。
 

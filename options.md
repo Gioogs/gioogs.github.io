@@ -122,7 +122,7 @@ constexpr uint64_t s8_descriptor(uint32_t encoded_fp19, int16_t offset) {
 | None | FP32/S32/U32 → 原类型 | 保留累加结果；启用激活时按激活路径计算 |
 | F322F16 / F322BF16 | FP32 → FP16/BF16 | 按目标格式舍入 |
 | REQS8 / QF322S8（含 vector） | S32 / FP32 → S8 | `S9_sat(round(y)) + signed9(offset)`，再编码 S8 |
-| QF322S4（含 vector） | FP32 → S4X2 | `S5_sat(round(y)) + signed5(offset)`，再编码 packed S4 |
+| QF322S4（含 vector） | FP32 → S4 | `S5_sat(round(y)) + signed5(offset)`，再编码 packed S4 |
 | QF322S16（含 vector） | FP32 → S16 | `S17_sat(round(y)) + signed17(offset)`，再编码 S16 |
 | SHIFT 12/13 | S32 → S16 | 对 S32 算术右移 code+1 位，再钳制到 [-32768,32767] |
 | DEQF16 / QS322BF16 | S32 → FP16/BF16 | 对 y 执行目标浮点编码 |
@@ -313,7 +313,7 @@ void scaled(D &dst, MXA &a, SA &sa, MXB &b, SB &sb) {
 }
 ```
 
-两侧primary均按转置后的存储轴准备：A有效K×groupM=35×20，B有效K×N=35×8；运算仍为20×35乘35×8。SA有效20×2、SB有效8×2，按未转置的行/N与K组索引。所有Shared输入已经发布；四PE协作，D按本PE的16/4/0/0有效行构造，零行PE无结果可读。
+两侧primary均按转置后的存储轴准备：A有效K×groupM=35×20，B有效K×N=35×8；运算仍为20×35乘35×8。SA有效20×2、SB有效8×2，按未转置的行/N与K组索引。所有Shared输入已经发布；D的20个有效行按Bank分布为16/4/0/0，零行Bank无结果可读。
 
 primary全部为1；scale第0组为 `0x7f`、第1组为 `0x80` 时，ordinary每个有效结果为35，scaled的数学预期为32+3×2×2=44。MX 先缩放各侧输入，再按 K 顺序执行融合乘加。
 

@@ -7,15 +7,20 @@
 ## Tile
 
 ```cpp
+enum class BankDist { Contiguous, Split };
+
 template <Location Loc, typename Element, int Rows, int Cols,
           BLayout Layout = BLayout::RowMajor,
           int ValidRows = Rows, int ValidCols = Cols,
           SLayout SubLayout = SLayout::NoneBox,
           int FractalSize = 512, PadValue Pad = PadValue::Null,
           CompactMode Compact = CompactMode::Null,
-          bool ElementProfile = false>
+          bool ElementProfile = false,
+          BankDist Dist = BankDist::Contiguous>
 struct Tile;
 ```
+
+Tile 模板以静态常量 `Distribution` 暴露 `Dist` 取值，算子读取该常量决定分片方式。
 
 | 参数 | 含义 |
 | --- | --- |
@@ -26,10 +31,27 @@ struct Tile;
 | Layout | RowMajor、ColMajor 或 CubeM16/CubeM32/CubeN8，操作逐项限制 |
 | SubLayout/FractalSize | boxed 存储配置；不能凭默认 Tile 能构造就推定算子支持 boxed |
 | Pad/Compact/ElementProfile | 存储 profile 参数，由类型定义固定 |
+| Dist | Local Tile 的 Bank 行分布；默认 Contiguous | 
+
+### Bank 行分布
+
+第 13 个模板参数 Dist 描述 Local Tile 的 Bank 行分布：Contiguous 为默认的连续分布，Split 将有效行按 Bank 均分。视图、TileArray 和临时 Tile 从父 Tile 提取分布，引用同一份数据时保留原分布；读取已有源时不得覆盖其分布。
+
+```cpp
+// 省略第 13 参数：默认连续分布。
+using V = Tile<Location::Vec, float, 128, 64, BLayout::RowMajor, 65, 64>;
+
+// 显式写出第 8–12 项默认值并指定 Split。
+using S = Tile<Location::Vec, float, 128, 64, BLayout::RowMajor,
+               65, 64, SLayout::NoneBox, 512, PadValue::Null,
+               CompactMode::Null, false, BankDist::Split>;
+```
+
+Split 只对支持该分布的 Local 创建路径开放：创建时在 B.DIM 的 LB0 后附加 Split 标记，LB1 仍传总有效行，LB2 仍按指令传物理列。同形双源算子（如 TADD）分开推导两个源类型，逐片检查容量、有效行、全局起始行及列坐标；结果继承主源分布，显式目标分布不兼容时诊断。Local 到 Local 的 TMOV 要求形状、布局及分布相同。
 
 ### 元素类型写法
 
-规范正文以 dtype（FP16、E4M3、S4X2 等）描述数值类型。`__` 前缀类型的 C++ 类型名由 Linx 编译器内建头 [linx_blkc.h](https://github.com/LinxISA/llvm-project/blob/dev-llvm15_56/clang/lib/Headers/linx_blkc.h) 定义；`double`、`float` 与定宽整型为 C++ 标准类型。规范示例代码统一包含 `<common/pto_tileop.hpp>`。示例列给出规范示例中使用该写法的页面，未出现者标 —。
+规范正文以 dtype（FP16、E4M3、S4 等）描述数值类型。`__` 前缀类型的 C++ 类型名由 Linx 编译器内建头 [linx_blkc.h](https://github.com/LinxISA/llvm-project/blob/dev-llvm15_56/clang/lib/Headers/linx_blkc.h) 定义；`double`、`float` 与定宽整型为 C++ 标准类型。规范示例代码统一包含 `<common/pto_tileop.hpp>`。示例列给出规范示例中使用该写法的页面，未出现者标 —。
 
 | dtype | C++ 类型名 | 示例 |
 | --- | --- | --- |
@@ -44,13 +66,13 @@ struct Tile;
 | E5M2 | `__fp8_e5m2` | — |
 | E6M2 | `__fp8_e6m2` | [TCVT](isa/TCVT.md) |
 | RCPE6M2 | `__fp8_rcpe6m2` | [TCVT](isa/TCVT.md) |
-| E8M0 | `__fp8_e8m0` | [TCVT](isa/TCVT.md)、[矩阵规则](matrix-rules.md) |
+| UE8M0 | `__fp8_e8m0` | [TCVT](isa/TCVT.md)、[矩阵规则](matrix-rules.md) |
 | E3M2 | `__fp6_e3m2` | — |
 | E2M3 | `__fp6_e2m3` | — |
-| E2M1X2 | `__fp4_e2m1x2` | [TCVT](isa/TCVT.md)、[矩阵规则](matrix-rules.md) |
-| E1M2X2 | `__fp4_e1m2x2` | [TCVT](isa/TCVT.md) |
-| HiF4X2 | `__fp4_hif4x2` | [矩阵规则](matrix-rules.md) |
-| S4X2 | `__int4x2` | [TCVT](isa/TCVT.md) |
+| E2M1 | `__fp4_e2m1x2` | [TCVT](isa/TCVT.md)、[矩阵规则](matrix-rules.md) |
+| E1M2 | `__fp4_e1m2x2` | [TCVT](isa/TCVT.md) |
+| HiF4 | `__fp4_hif4x2` | [矩阵规则](matrix-rules.md) |
+| S4 | `__int4x2` | [TCVT](isa/TCVT.md) |
 | S8 | `int8_t` | [TCVT](isa/TCVT.md)、[TSEL](isa/TSEL.md) |
 | S16 | `int16_t` | — |
 | S32 | `int32_t` | [TLEA](isa/TLEA.md)、[索引访存](indexed-memory-rules.md) |
@@ -59,7 +81,7 @@ struct Tile;
 | U16 | `uint16_t` | — |
 | U32 | `uint32_t` | [TGATHER](isa/TGATHER.md)、[TPACK](isa/TPACK.md) |
 | U64 | `uint64_t` | [TMOV](isa/TMOV.md)、[选项](options.md) |
-| U4X2 | `__uint4x2` | — |
+| U4 | `__uint4x2` | — |
 
 E3M2 与 E2M3 为 6 位格式，类型名前缀为 `__fp6`。FP32 的类型名 `__fp32` 是 `float` 的别名，规范示例直接写作 `float`；S/U8/16/32/64 为 C++ 标准整型，规范示例使用 `<stdint.h>` 定宽写法。C++ 模式下 `__bf16` 由 `linx_blkc.h` 定义为 `__blkc_bf16` 的宏别名。
 
@@ -114,7 +136,7 @@ CUBE 的物理几何按布局独立推导。M16/M32 使用其 CELL 映射和容�
 | 输入内容 | 本次读取的元素已由 producer 定义，借用对象保持有效 | [Reader](reader.md)、[操作数角色](operand-roles.md)及操作页 |
 | 分片范围 | CELL 偏移、Part 容量、布局边界及 Parent 覆盖符合要求 | [Reader/Writer 的片段位置与范围](fragment-geometry.md)、[Writer](writer.md) |
 | GM 访问 | 地址、跨度、步长、对齐和权限满足具体访问形式 | [索引访存](indexed-memory-rules.md)、[原子操作](atomics-rules.md) |
-| Shared 使用 | 参与 PE、generation 发布、就绪及同步条件成立 | [Shared 存储合同](storage-boundaries.md)及操作页 |
+| Shared 使用 | generation 发布、就绪及同步条件成立 | [Shared 存储合同](storage-boundaries.md)及操作页 |
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同。具体操作的异常条件见相应操作页。
 
@@ -235,7 +257,7 @@ using AShared = SharedTile<AShape>;
 using BShared = SharedTile<BShape>;
 ```
 
-A物理1024B、有效20×16，B物理256B、有效8×16；发布后参与groupM=20、K=16、N=8的协作矩阵计算。默认构造建立目标描述；payload由合法producer发布后消费。scale使用独立SharedTile并按[MX scale](matrix-rules.md#mx-scale)准备M/N×groups几何。此别名定义对应固定PTO-C `include/common/pto_tile.hpp`，新库保留其形状与角色含义。
+A物理1024B、有效20×16，B物理256B、有效8×16；发布后参与groupM=20、K=16、N=8的矩阵计算。默认构造建立目标描述；payload由合法producer发布后消费。scale使用独立SharedTile并按[MX scale](matrix-rules.md#mx-scale)准备M/N×groups几何。此别名定义对应固定PTO-C `include/common/pto_tile.hpp`，新库保留其形状与角色含义。
 
 ## 单位、padding 与掩码
 
@@ -246,7 +268,6 @@ A物理1024B、有效20×16，B物理256B、有效8×16；发布后参与groupM=
 | fragments(count) | 片段数量，每步推进 Part 的物理 CELL 数 |
 | GM index / IndexedByteRange | 字节位移；range 两端包含访问起点 |
 | TGATHER/TSCATTER index | 行号，保留当前列 |
-| PEMask | PE 参与集合；具体合法集合按算子定义 |
 | MGATHER_MASK 的 mask | Numeric U8 或 CUBE PredicateCell 的逐元素 0/1 |
 | TCMP/TCMPS Tile 结果 | RowMajor：packed predicate；CUBE：PredicateCell。表示与分片见 [Predicate](predicate.md) |
 
@@ -288,7 +309,7 @@ Readable/Writable 约束解决角色合法性；算子仍须独立检查存储�
 
 具有 `UserValidCol = 0, UserValidRow = 0` 的逐元素接口按每一轴独立选择有效维度：非零参数为本次覆写，零参数取第一数值输入计算视图的有效维度。TAND/TOR/TXOR 的双谓词重载取 src0 的 U8 存储视图，具体重载选择表见对应操作页。普通 Tile 的默认维度按上述库侧元数据取得；Reader 片段取本次 Part 描述中的有效维度，显式传入 read 的维度优先于 Part 模板默认值。例如 Part 模板有效行数为 16 而 read 显式传入 4 行时，消费者默认使用 4 行。Writer 描述保存的 Part 有效维度供按目标选择区域的操作使用；按输入选择区域的操作使用上述来源，绑定方式见 [Writer 的维度与范围绑定](writer.md#维度与范围绑定)。不能把 DYNAMIC 的 -1 转为无符号维度。本次计算的两轴均须为正，不超过各计算视图的物理行列；所有输入须具有本次计算所需的有效元素，输出物理容量须容纳结果。
 
-输出的实际有效形状由各操作的语义及本次维度绑定决定。静态类型和动态类型均可承载尾片，输出物理容量须容纳本次结果。硬件结果描述符按操作语义更新；除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状。后续操作须绑定实际合法的有效区域，可使用操作的显式维度参数或 Reader 的显式 Part 维度；不得仅凭 getter 返回值推定硬件结果的有效区域。Writer 的 Parent 覆盖与 Part 绑定遵守组装合同；归约、转换和协作分配的结果形状分别按对应操作解释。
+输出的实际有效形状由各操作的语义及本次维度绑定决定。静态类型和动态类型均可承载尾片，输出物理容量须容纳本次结果。硬件结果描述符按操作语义更新；除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状。后续操作须绑定实际合法的有效区域，可使用操作的显式维度参数或 Reader 的显式 Part 维度；不得仅凭 getter 返回值推定硬件结果的有效区域。Writer 的 Parent 覆盖与 Part 绑定遵守组装合同；归约、转换和 Bank 行分布的结果形状分别按对应操作解释。
 
 这些规则不重定义原子接口中没有默认值的 validCol，或矩阵 groupM 等专用参数。
 
@@ -328,9 +349,9 @@ TEXPANDS 没有输入，零有效维度参数取已提供的目标/Part 有效�
 
 ## Shared 操作数协议
 
-SharedReadable 接受已发布 SharedTile 或其 Reader 描述；SharedWritable 接受完整 SharedTile 目标或其 Writer 输出描述。二者与 Local 数值 Readable/Writable 分开，禁止未完成 generation 出现在输入上。计算类型查询按 Part 进行，PE 参与、行距和发布条件见 [Shared 存储合同](storage-boundaries.md)。
+SharedReadable 接受已发布 SharedTile 或其 Reader 描述；SharedWritable 接受完整 SharedTile 目标或其 Writer 输出描述。二者与 Local 数值 Readable/Writable 分开，禁止未完成 generation 出现在输入上。计算类型查询按 Part 进行，行距和发布条件见 [Shared 存储合同](storage-boundaries.md)。
 
-`SharedAssemblyOutput` 仅接受 Shared Writer 的阶段输出描述，是 SharedWritable 的子集，不接受完整 SharedTile 或 Writer 对象。[TIMG2COL](isa/TIMG2COL.md) 用它约束固定四 PE 协作发布；具体阶段与偏移限制由该操作定义。
+`SharedAssemblyOutput` 仅接受 Shared Writer 的阶段输出描述，是 SharedWritable 的子集，不接受完整 SharedTile 或 Writer 对象；具体阶段与偏移限制由使用该协议的操作定义。
 
 GM 与 Tile 匹配元素类型时忽略 GM 元素类型的顶层 const/volatile；权限单独检查。const GM 可作为加载源，不能作为存储或原子更新目标。
 

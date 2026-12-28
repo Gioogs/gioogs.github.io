@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="588" height="212" viewBox="27 -5 588 212">
+  <title>TLG2 指令示意图</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#475569"/>
+    </marker>
+    <style>
+      text { font:14px Arial, Microsoft YaHei, sans-serif; text-anchor:middle; fill:#1e293b }
+      .op { font:bold 16px Arial, Microsoft YaHei, sans-serif; fill:#fff }
+      .note { font:13px Arial, Microsoft YaHei, sans-serif; fill:#475569 }
+      .label { font:bold 14px sans-serif }
+      .src { fill:#e8f0fe; stroke:#7294c7 }
+      .dst { fill:#dcf2df; stroke:#68a276 }
+      .gm { fill:#f1f5f9; stroke:#94a3b8 }
+      .mask { fill:#f1e8ff; stroke:#a78bce }
+      .scalar { fill:#fff3d6; stroke:#c78b21 }
+    </style>
+  </defs>
+  <text class="label" x="96" y="33">src</text>
+  <rect class="src" x="50" y="46" width="46" height="32"/>
+  <text class="value" x="73" y="67">0.5</text>
+  <rect class="src" x="96" y="46" width="46" height="32"/>
+  <text class="value" x="119" y="67">1</text>
+  <rect class="src" x="50" y="78" width="46" height="32"/>
+  <text class="value" x="73" y="99">1</text>
+  <rect class="src" x="96" y="78" width="46" height="32"/>
+  <text class="value" x="119" y="99">8</text>
+  <line x1="150" y1="94" x2="266" y2="112" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="274" y="85" width="124" height="54" rx="8" fill="#2563eb"/>
+  <text class="op" x="336" y="118">TLG2</text>
+  <line x1="406" y1="112" x2="484" y2="112" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="label" x="542" y="61">dst</text>
+  <rect class="dst" x="492" y="74" width="50" height="38"/>
+  <text class="value" x="517" y="98">−1</text>
+  <rect class="dst" x="542" y="74" width="50" height="38"/>
+  <text class="value" x="567" y="98">0</text>
+  <rect class="dst" x="492" y="112" width="50" height="38"/>
+  <text class="value" x="517" y="136">0</text>
+  <rect class="dst" x="542" y="112" width="50" height="38"/>
+  <text class="value" x="567" y="136">3</text>
+  <text class="note" x="320" y="185">dst = log₂(src)</text>
+</svg>

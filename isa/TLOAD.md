@@ -31,20 +31,20 @@ void TLOAD(D &&dst, const G &src);
 template <TmaPadValue Pad, Writable D, GlobalMemoryView G>
 void TLOAD(D &&dst, const G &src);
 
-// TLOAD<shp, PEMask>(src)：返回完整 SharedTile
-template <typename shp, int PEMask, GlobalMemoryView gm_shape>
+// TLOAD<shp>(src)：返回完整 SharedTile
+template <typename shp, GlobalMemoryView gm_shape>
 SharedTile<shp> TLOAD(const gm_shape &src);
 
-// TLOAD<WeightLayout, PEMask>(dst, src, params)：完整 Shared 权重目标
-template <WeightLayoutEnum WeightLayout, int PEMask = 1,
+// TLOAD<WeightLayout>(dst, src, params)：完整 Shared 权重目标
+template <WeightLayoutEnum WeightLayout,
           typename shp, GlobalMemoryView gm_shape>
 void TLOAD(SharedTile<shp> &dst, const gm_shape &src,
            WeightTLOADParams params);
 ```
 
 ```cpp
-// TLOAD<PEMask>(dst, src)：Shared 目标
-template <int PEMask, SharedWritable D, GlobalMemoryView G>
+// TLOAD(dst, src)：Shared 目标
+template <SharedWritable D, GlobalMemoryView G>
 void TLOAD(D &&dst, const G &src);
 ```
 
@@ -54,9 +54,9 @@ void TLOAD(D &&dst, const G &src);
 | --- | --- | --- |
 | `TLOAD(dst, src)` | Local 目标 | CUBE 目标使用 Zero padding |
 | `TLOAD<Pad>(dst, src)` | Local CUBE 目标 | Pad 显式指定 |
-| `TLOAD<shp, PEMask>(src)` | 返回完整 SharedTile | shp、PEMask 显式指定 |
-| `TLOAD<WeightLayout, PEMask>(dst, src, params)` | 完整 Shared 权重目标 | PEMask 默认 1 |
-| `TLOAD<PEMask>(dst, src)` | Shared 目标 | PEMask 显式指定 |
+| `TLOAD<shp>(src)` | 返回完整 SharedTile | shp 显式指定 |
+| `TLOAD<WeightLayout>(dst, src, params)` | 完整 Shared 权重目标 | WeightLayout 显式指定 |
+| `TLOAD(dst, src)` | Shared 目标 | 由 `dst` 实参类型区分 |
 
 ### 模板参数
 
@@ -66,7 +66,6 @@ void TLOAD(D &&dst, const G &src);
 | `D` | `dst` 的类型，Local Tile 或 Shared Tile；[Writable](../operand-roles.md#三类参数) 或 [SharedWritable](../types.md#shared-操作数协议) | 由实参推导 |
 | `G` | GM 视图的元素类型、基址和访问属性；[GlobalMemoryView](../types.md#globalmemoryview) | 由实参推导 |
 | `shp` | Shared 形状类型 | 返回值形式须显式指定；目标实参形式可推导 |
-| `PEMask` | 编译期参与 PE 位掩码，权重加载仅允许 1、2、4、8 | 普通 Shared 重载须显式指定，权重重载默认为 1 |
 | `gm_shape` | GM 视图类型；[GlobalMemoryView](../types.md#globalmemoryview) | 由实参推导 |
 | `WeightLayout` | 权重源布局 | 显式指定 |
 
@@ -78,26 +77,9 @@ void TLOAD(D &&dst, const G &src);
 | `src` | 全部加载重载 | in | 可读 GM 视图 | 必填 |
 | `params` | 权重加载 | in | WeightTLOADParams 权重形状与 N/K 元素窗口参数 | 必填 |
 
-`Pad` 为 Local CUBE 尾部填充值，取 Zero、Max、Min 或 Null，仅 CUBE 重载有效。返回值形式 `TLOAD<shp, PEMask>(src)` 直接返回完整 SharedTile。
+`Pad` 为 Local CUBE 尾部填充值，取 Zero、Max、Min 或 Null，仅 CUBE 重载有效。返回值形式 `TLOAD<shp>(src)` 直接返回完整 SharedTile。
 
-普通 Shared 加载须显式指定 `PEMask`。Shared 权重加载的 `PEMask` 默认为 1，选中 PE3。显式指定 1、2、4、8 时，分别选中 PE3、PE2、PE1、PE0。
-
-### PEMask 与 PE 的对应
-
-[PEMask](../terms.md#常用术语) 是四 PE 的语义位掩码，可编码值为 0、1、2、4、8、12、14、15。
-
-| PE | 位 | `PEMask` 取值 |
-| --- | --- | --- |
-| PE0 | bit3 | 8 |
-| PE1 | bit2 | 4 |
-| PE2 | bit1 | 2 |
-| PE3 | bit0 | 1 |
-
-| 重载 | `PEMask` 的合法取值 |
-| --- | --- |
-| Shared 完整目标、返回值形式 | 显式单 bit：1、2、4、8 |
-| Shared 目标形式 | 显式 1、2、4、8、12、14、15，按组装阶段及覆盖规则使用 |
-| Shared 权重 | 仅接受单 bit：1、2、4、8 |
+Shared 加载由本线程一次调用发布完整目标。GM 直装矩阵 B 的 Right SREG（S24–S31）暂仅支持 FP16，非 FP16 须先加载到 Local 或 Normal 区再搬运。
 
 ## 示例
 
@@ -124,9 +106,9 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 传输形式 | 元素类型 | 要求 |
 | --- | --- | --- |
-| 非 CUBE 重载 | FP64/32、TF32、HF32、FP16、BF16、HiF8、E4M3、E5M2、E3M2、E2M3、E8M0；E2M1X2、E1M2X2、HiF4X2、S4X2、U4X2；S/U 8、16、32、64（实现待验证） | 同类型传输；普通 RowMajor 传输按普通 TLSU 类型域检查。源 GM 必须可读，元素类型与加载目标匹配 |
-| Local CUBE 目标（`CubeM16`→ND2M16，`CubeM32`→ND2M32，`CubeN8`→ND2N8） | CUBE↔GM 布局转换采用 `BundleCubeTransportDataTypeSupported` 的类型域：HiF4X2 排除；M32 的 FP64/S64/U64 使用双 CELL；N8 的 U64 只用于 ND2N8 加载参数载体 | CUBE 路径显式要求源目标 dtype 相同。Local 边界：M16 排除 b64；N8 的 U64 仅用于允许的参数载体加载，后续消费者仍检查自身类型域。CUBE CELL 存储必须装入目标容量 |
-| 卷积权重加载到 Shared | FP32/TF32/HF32/S32/U32；FP16/BF16/S16/U16；HiF8/E4M3/E5M2/E8M0/S8/U8（实现待验证） | 其余 dtype 不属于该权重加载模式 |
+| 非 CUBE 重载 | FP64/32、TF32、HF32、FP16、BF16、HiF8、E4M3、E5M2、E3M2、E2M3、UE8M0；E2M1、E1M2、HiF4、S4、U4；S/U 8、16、32、64（实现待验证） | 同类型传输；普通 RowMajor 传输按普通 TLSU 类型域检查。源 GM 必须可读，元素类型与加载目标匹配 |
+| Local CUBE 目标（`CubeM16`→ND2M16，`CubeM32`→ND2M32，`CubeN8`→ND2N8） | CUBE↔GM 布局转换采用 `BundleCubeTransportDataTypeSupported` 的类型域：HiF4 排除；M32 的 FP64/S64/U64 使用双 CELL；N8 的 U64 只用于 ND2N8 加载参数载体 | CUBE 路径显式要求源目标 dtype 相同。Local 边界：M16 排除 b64；N8 的 U64 仅用于允许的参数载体加载，后续消费者仍检查自身类型域。CUBE CELL 存储必须装入目标容量 |
+| 卷积权重加载到 Shared | FP32/TF32/HF32/S32/U32；FP16/BF16/S16/U16；HiF8/E4M3/E5M2/UE8M0/S8/U8（实现待验证） | 其余 dtype 不属于该权重加载模式 |
 
 - 普通 `TLOAD` 没有目标转换 dtype 参数，不用于数值 cast。
 - packed 类型的地址关系按其存储格式计算，不能直接套用上面的 `sizeof(element)` 公式。
@@ -142,6 +124,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 目标有效区域 | 正行列数且不超过物理形状，GM 对应地址可访问 |
 | `Pad` | 仅对 CUBE 转换重载有效 |
 | Shared 结果 | generation 必须完成发布才能被消费者使用 |
+| 直装 Right（S24–S31） | 暂仅支持 FP16；非 FP16 直装需规范裁决，先经 Local 或 Normal 区搬运 |
 | GM 故障 | 普通加载在首个 GM 故障处停止；先前完成的读取事件及部分目标数据可能保留，部分 Local 结果或 Shared generation 尚未构成完整就绪结果 |
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。
@@ -158,20 +141,20 @@ using Shared = SharedTile<Shape>;
 using GMInput = global_tensor<const __half, RowMajor<8, 16>>;
 Shared load_shared(const __half *input) {
   GMInput source(input);
-  return TLOAD<Shape, 8>(source);
+  return TLOAD<Shape>(source);
 }
 void load_into_shared(Shared &dst, const __half *input) {
   GMInput source(input);
-  TLOAD<8>(dst, source);
+  TLOAD(dst, source);
 }
 void load_weights(Shared &dst, const __half *weights) {
   GMInput source(weights);
   auto params = make_weight_tload_params(16, 8, 1, 1);
-  TLOAD<OHWI2NK, 8>(dst, source, params);
+  TLOAD<OHWI2NK>(dst, source, params);
 }
 ```
 
-这些函数按内联设备代码使用。每个 input/weights 指向 256 B 连续可读 FP16 数据，元素初始化为其线性下标。仅 PE0 执行整块 Shared 发布，结果逻辑值为 r*16+c。权重例的 C0=16、C1=1、K=16、N=8，OHWI 地址与输出 NK 一致。单 bit mask 为 1/2/4/8 时分别选择对应 PE 完成整块发布。
+这些函数按内联设备代码使用。每个 input/weights 指向 256 B 连续可读 FP16 数据，元素初始化为其线性下标。单线程一次调用执行整块 Shared 发布，结果逻辑值为 r*16+c。权重例的 C0=16、C1=1、K=16、N=8，OHWI 地址与输出 NK 一致。
 
 ### 卷积权重加载
 
@@ -211,7 +194,7 @@ C0 为 32 字节中的元素数，不以 128 B CELL 对齐代替。
 | --- | --- |
 | FP32/TF32/HF32/S32/U32 | 8 |
 | FP16/BF16/S16/U16 | 16 |
-| HiF8/E4M3/E5M2/E8M0/S8/U8 | 32 |
+| HiF8/E4M3/E5M2/UE8M0/S8/U8 | 32 |
 
 `C1=ceil(cin/C0)`，完整 K 为 `kernel_h*kernel_w*C1*C0`；要求 n_start+有效N≤cout、k_start+有效K≤完整K，物理列数为非零二次幂。例：FP16、Cin=20、3×3 kernel 得 C0=16、C1=2、K=288；k_start=32、有效K=64 合法，k_start=40 不合法。当前扩展不提供 grouped/depthwise、batch>1 或 OHWI2KN/OIHW2KN。
 

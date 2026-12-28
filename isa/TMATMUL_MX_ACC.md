@@ -10,9 +10,9 @@
 
 ## 数学语义
 
-TMATMUL 计算 A[M,K]×B[K,N]。对于逻辑形状为 M×K 的 A 和 K×N 的 B，输出为 M×N，每个输出元素沿 K 维累加乘积。以C为初值，加上按组缩放后的乘积之和，再执行 options 选定的后处理。有效输出为当前 PE 的 M×N。
+TMATMUL 计算 A[M,K]×B[K,N]。对于逻辑形状为 M×K 的 A 和 K×N 的 B，输出为 M×N，每个输出元素沿 K 维累加乘积。以C为初值，加上按组缩放后的乘积之和，再执行 options 选定的后处理。有效输出为 M×N。
 
-基础操作从零开始，ACC 从显式 C 开始。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。MX 先解码每侧的 scale 并缩放对应逻辑输入，再执行 FP32 融合乘加。E8M0 的 0xff 使对应乘积项及累加结果成为 canonical NaN。HiF4 使用 U32 scale 和 64 元素分组条款。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧 D；C 是显式输入 Tile。输出 [padding](../terms.md#常用术语) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
+基础操作从零开始，ACC 从显式 C 开始。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。MX 先解码每侧的 scale 并缩放对应逻辑输入，再执行 FP32 融合乘加。UE8M0 的 0xff 使对应乘积项及累加结果成为 canonical NaN。HiF4 使用 U32 scale 和 64 元素分组条款。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧 D；C 是显式输入 Tile。输出 [padding](../terms.md#常用术语) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
 
 ## C++ 接口
 
@@ -170,7 +170,7 @@ void TMATMUL_MX_ACC(D &d, C &c, A &a, B &b, SB &sb, size_t groupM);
 | `scale_a` | in | A 的分组 scale；Options 形式对应位为 0 时填 NoOperand | 必填 |
 | `b` | in | 矩阵 Right 输入，逻辑 K×N；Shared 物理排列见矩阵合同 | 必填 |
 | `scale_b` | in | B 的分组 scale；Options 形式对应位为 0 时填 NoOperand | 必填 |
-| `groupM` | in | 四 PE 核级行数，非单 PE 行数 | 必填 |
+| `groupM` | in | 核级行数，非单 Bank 行数 | 必填 |
 | `options` | in | 后处理及累加选项，字段见 Options | 必填 |
 | `sa` | in | A 的分组 scale | 必填 |
 | `sb` | in | B 的分组 scale | 必填 |
@@ -179,9 +179,9 @@ void TMATMUL_MX_ACC(D &d, C &c, A &a, B &b, SB &sb, size_t groupM);
 
 `d` 是输出，不读取旧结果，dtype 由 options 决定；`c` 是输入，AccType、M×N，与 `d` 不同 Tile 索引。Attr 完整参数形式要求两个 scale 均存在（ScaleMask=3）。Options 完整参数形式中，ScaleMask 的 bit0 对应 A/vec，bit1 对应 B/mtx；置位的槽传完整 scale Tile，清零的槽传 `NoOperand`。便利重载省略缺失的 scale 参数。实际 scale 的 Local/Shared 存储与对应 primary 一致。具体类型、形状和掩码组合见 [MX 重载约束](../matrix-rules.md#mx-重载约束)。
 
-无 scale、仅 A scale、仅 B scale 的便利重载分别选择 ScaleMask=0、1、2；带 groupM 的便利重载使用相同选择规则。省略的 scale 不占用实参位置。groupM 的单位、Local-A/Shared-B 条件及每 PE 行数分配见[矩阵公共规则](../matrix-rules.md)。这些便利重载属于新库接口设计。
+无 scale、仅 A scale、仅 B scale 的便利重载分别选择 ScaleMask=0、1、2；带 groupM 的便利重载使用相同选择规则。省略的 scale 不占用实参位置。groupM 的单位、Local-A/Shared-B 条件及各 Bank 行数分配见[矩阵公共规则](../matrix-rules.md)。这些便利重载属于新库接口设计。
 
-本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见[三类参数](../operand-roles.md#三类参数)。K 分片使用已完成 C 输入与独立 D 输出形成累加链；raw_acc 结果为完整可读 Tile。groupM 指定核级行分配，options 提供后处理及累加控制。布局、dtype 配对、协作行分配与累加链见[矩阵公共规则](../matrix-rules.md)，后处理字段见 [Options](../options.md)。
+本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见[三类参数](../operand-roles.md#三类参数)。K 分片使用已完成 C 输入与独立 D 输出形成累加链；raw_acc 结果为完整可读 Tile。groupM 指定核级行分配，options 提供后处理及累加控制。布局、dtype 配对、groupM 行分布与累加链见[矩阵公共规则](../matrix-rules.md)，后处理字段见 [Options](../options.md)。
 
 A/B 可以取同一行内的不同类型，不能跨行混合。
 
@@ -240,7 +240,7 @@ void explicit_slots2(D &dst, D &c, A16 &a, B8 &b, SB &sb) {
 }
 ```
 
-输入的有效 K=35，物理 K=64；有效 M=16、N=8。所有 primary 的有效元素取数值1。每侧需要 scale 时，第0组用 E8M0 `0x7f`（1），第1组用 `0x80`（2）。两组分别覆盖 k=0..31 和 k=32..34。Local SA/SB物理形状均为32×4=128B，分别有M×2和8×2元素有效。C 的有效元素均为2。所有输入已经定义；各输出与数学输入、另一个输出分配独立对象。Options调用额外输出每行最大值row，其物理容量128B、有效M×1；本例各列值相同，因此row等于该行任一D元素。
+输入的有效 K=35，物理 K=64；有效 M=16、N=8。所有 primary 的有效元素取数值1。每侧需要 scale 时，第0组用 UE8M0 `0x7f`（1），第1组用 `0x80`（2）。两组分别覆盖 k=0..31 和 k=32..34。Local SA/SB物理形状均为32×4=128B，分别有M×2和8×2元素有效。C 的有效元素均为2。所有输入已经定义；各输出与数学输入、另一个输出分配独立对象。Options调用额外输出每行最大值row，其物理容量128B、有效M×1；本例各列值相同，因此row等于该行任一D元素。
 
 | 函数 | scale 存在位 | 每个有效输出的数学预期 |
 | --- | ---: | --- |
@@ -266,7 +266,7 @@ void explicit_slots2(D &dst, D &c, A16 &a, B8 &b, SB &sb) {
 
 ### Local A 与 Shared B：显式 groupM
 
-四个 PE 均参加本次协作调用，groupM=20。PE0/1/2/3 的有效行数依次为16/4/0/0，物理行块均为16。调用者按本 PE 的有效行数构造 D 和 Row，例如 PE1 使用 `D(4, 8)`、`Row(4, 1)`；A 使用 `(validM, 35)` 构造并准备对应核级行块；Local SA 使用 `(validM, 2)` 构造；C 使用 `(validM, 8)` 构造，参与行的初值为2；Shared 输入及其 scale 均须已经发布。零行 PE 参加协作，其输出没有有效元素可读。
+一次调用完成核级 groupM=20 的输出。Bank0/1/2/3 的有效行数依次为 16/4/0/0，物理行块均为 16。调用者构造核级的 D 和 Row，有效形状分别为 20×8 与 20×1，有效行按 Bank 分布；A 使用 `(20, 35)` 构造并覆盖核级行块；Local SA 使用 `(20, 2)` 构造；C 使用 `(20, 8)` 构造，参与行的初值为2；Shared 输入及其 scale 均须已经发布。Bank2/3 无有效行，D 的对应行号没有可读的有效元素。
 
 ```cpp
 #include <common/pto_tileop.hpp>
@@ -319,7 +319,7 @@ void explicit_slots2(D &dst, D &c, A16 &a, B8 &b, SB &sb) {
 }
 ```
 
-Shared B 按 N×K 存储，有效8×35、物理8×64；所有 primary 的有效元素取数值1。每侧需要 scale 时，第0组用 E8M0 `0x7f`（1），第1组用 `0x80`（2）。两组分别覆盖 k=0..31 和 k=32..34。Local SA物理32×4=128B、有效M×2；Shared SB物理8×16=128B、有效8×2。C 的有效元素均为2。所有输入已经定义；各输出与数学输入、另一个输出分配独立对象。Options调用额外输出每行最大值row，其物理容量128B、有效M×1；本例各列值相同，因此row等于该行任一D元素。
+Shared B 按 N×K 存储，有效8×35、物理8×64；所有 primary 的有效元素取数值1。每侧需要 scale 时，第0组用 UE8M0 `0x7f`（1），第1组用 `0x80`（2）。两组分别覆盖 k=0..31 和 k=32..34。Local SA物理32×4=128B、有效M×2；Shared SB物理8×16=128B、有效8×2。C 的有效元素均为2。所有输入已经定义；各输出与数学输入、另一个输出分配独立对象。Options调用额外输出每行最大值row，其物理容量128B、有效M×1；本例各列值相同，因此row等于该行任一D元素。
 
 | 函数 | scale 存在位 | 每个有效输出的数学预期 |
 | --- | ---: | --- |
@@ -343,7 +343,7 @@ Shared B 按 N×K 存储，有效8×35、物理8×64；所有 primary 的有效�
 
 ### Shared A 与 Shared B：推导 groupM
 
-四个 PE 均参加本次协作调用，groupM=20。PE0/1/2/3 的有效行数依次为16/4/0/0，物理行块均为16。调用者按本 PE 的有效行数构造 D 和 Row，例如 PE1 使用 `D(4, 8)`、`Row(4, 1)`；C 使用 `(validM, 8)` 构造，参与行的初值为2；Shared 输入及其 scale 均须已经发布。零行 PE 参加协作，其输出没有有效元素可读。
+一次调用完成核级 groupM=20 的输出。Bank0/1/2/3 的有效行数依次为 16/4/0/0，物理行块均为 16。调用者构造核级的 D 和 Row，有效形状分别为 20×8 与 20×1，有效行按 Bank 分布；C 使用 `(20, 8)` 构造，参与行的初值为2；Shared 输入及其 scale 均须已经发布。Bank2/3 无有效行，D 的对应行号没有可读的有效元素。
 
 ```cpp
 #include <common/pto_tileop.hpp>
@@ -396,7 +396,7 @@ void explicit_slots2(D &dst, D &c, A16 &a, B8 &b, SB &sb) {
 }
 ```
 
-Shared B 按 N×K 存储，有效8×35、物理8×64；Shared A 有效20×35、物理32×64；所有 primary 的有效元素取数值1。每侧需要 scale 时，第0组用 E8M0 `0x7f`（1），第1组用 `0x80`（2）。两组分别覆盖 k=0..31 和 k=32..34。Shared SA物理32×4=128B、有效20×2；Shared SB物理8×16=128B、有效8×2。C 的有效元素均为2。所有输入已经定义；各输出与数学输入、另一个输出分配独立对象。Options调用额外输出每行最大值row，其物理容量128B、有效M×1；本例各列值相同，因此row等于该行任一D元素。
+Shared B 按 N×K 存储，有效8×35、物理8×64；Shared A 有效20×35、物理32×64；所有 primary 的有效元素取数值1。每侧需要 scale 时，第0组用 UE8M0 `0x7f`（1），第1组用 `0x80`（2）。两组分别覆盖 k=0..31 和 k=32..34。Shared SA物理32×4=128B、有效20×2；Shared SB物理8×16=128B、有效8×2。C 的有效元素均为2。所有输入已经定义；各输出与数学输入、另一个输出分配独立对象。Options调用额外输出每行最大值row，其物理容量128B、有效M×1；本例各列值相同，因此row等于该行任一D元素。
 
 | 函数 | scale 存在位 | 每个有效输出的数学预期 |
 | --- | ---: | --- |
@@ -422,7 +422,7 @@ Shared B 按 N×K 存储，有效8×35、物理8×64；Shared A 有效20×35、�
 
 ### 后处理与辅助输出
 
-完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见[Options 组合示例](../options.md#完整组合示例)。M32 的协作尾行和其他 scale 格式见[矩阵边界示例](../matrix-rules.md#更多形状与格式示例)。
+完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见[Options 组合示例](../options.md#完整组合示例)。M32 的尾行和其他 scale 格式见[矩阵边界示例](../matrix-rules.md#更多形状与格式示例)。
 
 ## 类型、布局与容量
 
@@ -433,16 +433,16 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | Local A | CUBE_M16 或 CUBE_M32，与 D 同 M 布局，逻辑 M×K |
 | Local B | CUBE_N8，逻辑 K×N，不允许 TransB |
 | Shared A | 非 boxed RowMajor；TransA=0 为 groupM×K，TransA=1 为 K×groupM |
-| Shared B | 非 boxed RowMajor；TransB=0 为 N×K，TransB=1 为 K×N |
+| Shared B | 非 boxed RowMajor；固定按 N×K 存储于 Right 区（S24–S31），不再支持 TransB |
 | A 侧 scale | Local CUBE_M32，有效形状 M×G_A；或与 A 同为 Shared |
 | B 侧 scale | Local CUBE_M32，有效形状 N×G_B；或与 B 同为 Shared |
 | C/D | Local CUBE_M16/M32，布局相同，有效行列相同；无转换时容量相同 |
 
 A/B 有效 K 必须相同。Local M16 最多 16 行，M32 最多 32 行；N/K 还须可由所选 dtype 的 CELL 物理存储承载。Shared 输入必须已经完成 generation 发布。
 
-- MX 的 FP16/BF16 路径不带 scale；E4M3/E5M2/E2M1X2/E1M2X2 需要 E8M0 scale，每 32 个 K 元素一组。Matrix-MX 的 HiF4X2 需要 U32 scale，每 64 个 K 元素一组；HiF4X2 不因此加入普通 Matrix 或 GEMV 类型集合。两侧独立计算 G=ceil(K/group_size)，尾组合法。
+- MX 的 FP16/BF16 路径不带 scale；E4M3/E5M2/E2M1/E1M2 需要 UE8M0 scale，每 32 个 K 元素一组。Matrix-MX 的 HiF4 需要 U32 scale，每 64 个 K 元素一组；HiF4 不因此加入普通 Matrix 或 GEMV 类型集合。两侧独立计算 G=ceil(K/group_size)，尾组合法。
 - 需要 Local scale 时，该 scale 的 M/N 主维度须不超过 32；Shared scale 按其普通 Shared 容量和形状校验。
-- scale 的 Local/Shared 存储必须与对应 primary 相同。Shared scale 不随 TransA/TransB 转置，转置只影响 primary。B scale 的语义索引是 [g,n]，物理索引是 [n,g]。E8M0 一个 CELL 为 32×4，U32 为 32×1；先重复 K-group，再重复行/N 块。
+- scale 的 Local/Shared 存储必须与对应 primary 相同。Shared scale 不随 TransA 转置，转置只影响 primary；Shared B 本身不再支持转置。B scale 的语义索引是 [g,n]，物理索引是 [n,g]。UE8M0 一个 CELL 为 32×4，U32 为 32×1；先重复 K-group，再重复行/N 块。
 - 普通矩阵的浮点输入产生 FP32 累加；有符号输入产生 S32，无符号输入产生 U32。完整 dtype 配对见 [TMATMUL_ACC dtype 配对](TMATMUL_ACC.md#类型布局与容量)。
 - A/B 可以取同一行内的不同类型，不能跨行混合；S8×U8 不合法。
 - packed 低精度类型不能按 C++ 的 `sizeof` 推导逻辑元素数。
@@ -456,7 +456,7 @@ A/B 有效 K 必须相同。Local M16 最多 16 行，M32 最多 32 行；N/K �
 | `a`、`b` 的元素类型 | 本接口的矩阵输入类型限于 [TMATMUL_ACC dtype 配对](TMATMUL_ACC.md#类型布局与容量)集合与 MX 类型域 |
 | `a`、`b` 的有效 K | 必须相同 |
 | `a`、`b` 的内容 | 所有数学输入先初始化 |
-| `c` | 同一 PE 的 M×N 累加值，dtype 必须为 AccType；与 `d` 不同 Tile 索引 |
+| `c` | M×N 累加值，dtype 必须为 AccType；与 `d` 不同 Tile 索引 |
 | K 分片 | 使用已完成 C 输入与独立 D 输出形成累加链；后续 K 分片可将上一次真实 D 作为下一次 C |
 | MX 查询 | `mx_scale_mask_v<Left, Right>` 是编译期类型查询：两侧 primary 属于 MX 类型域时，按是否需要 scale 返回 bit0=Left、bit1=Right 的 0..3；任一侧类型不在 MX 域时返回 -1。Shared 类型查询其 payload dtype |
 | ScaleMask | 完整 Options 形式的 ScaleMask 必须与类型一致；缺省 3 仅适合两侧均需 scale 的情况 |
@@ -466,9 +466,9 @@ A/B 有效 K 必须相同。Local M16 最多 16 行，M32 最多 32 行；N/K �
 | Local `b` | CUBE_N8，逻辑 K×N，不允许 TransB |
 | Shared `a`、`b` | 非 boxed RowMajor；Shared 输入必须已经完成 generation 发布 |
 | `a`、`b` 的存储组合 | Shared TMATMUL 只接受 Local-A/Shared-B 或 Shared-A/Shared-B；Shared A + Local B 不支持 |
-| `groupM` | 核级总有效行数 1..128，仅 Local-A/Shared-B 形式；不能将 groupM 当作每 PE 的 M |
-| 协作调用 | 调用者须让同一 core 的四个 PE 到达同一协作调用位置；零行 PE 参加协作，其输出没有有效元素可读 |
-| 容量 | A/C/D 的容量及输入有效区域须覆盖本 PE 实际参与的计算区域 |
+| `groupM` | 核级总有效行数 1..128，仅 Local-A/Shared-B 形式；不能将 groupM 当作单个 Bank 的行数 |
+| 行分布 | D 的有效行按 Bank 行块分布；零行 Bank 没有可读的有效元素 |
+| 容量 | A/C/D 的容量及输入有效区域须覆盖各 Bank 实际参与的计算区域 |
 | `d` | 不读取旧结果；各输出与数学输入、另一个输出分配独立对象 |
 | `options` 借用的对象 | 可借用参数及辅助输出，必须存活到调用结束 |
 | 必须拒绝的调用 | K 不匹配、非法角色/存储组合、dtype 类冲突、缺失 scale、scale 形状错误、后处理与输出 dtype 不匹配 |

@@ -12,7 +12,7 @@
 
 TGEMV 参数先写 mtx 后写 vec，但数学运算是 **vec[1,K]×mtx[K,N]**，D 为 1×N。输入顺序按声明中的 mtx、vec 传入。以零为初值，加上按组缩放后的乘积之和，再执行 options 选定的后处理；有效输出为 1×N，mtx 为 Right，vec 为 Left。
 
-逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。MX 先解码每侧的 scale 并缩放对应逻辑输入，再执行 FP32 融合乘加。E8M0 的 0xff 使对应乘积项及累加结果成为 canonical NaN。HiF4 使用 U32 scale 和 64 元素分组条款；GEMV 另按其类型域排除 HiF4X2。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../terms.md#常用术语) 不属于数学结果。GEMV 仅 Local，Left 的有效行数为 1；不支持 Shared、transpose 或 CScale。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
+逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。MX 先解码每侧的 scale 并缩放对应逻辑输入，再执行 FP32 融合乘加。UE8M0 的 0xff 使对应乘积项及累加结果成为 canonical NaN。HiF4 使用 U32 scale 和 64 元素分组条款；GEMV 另按其类型域排除 HiF4。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../terms.md#常用术语) 不属于数学结果。GEMV 仅 Local，Left 的有效行数为 1；不支持 Shared、transpose 或 CScale。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
 
 ## C++ 接口
 
@@ -172,7 +172,7 @@ void explicit_slots2(D &dst, A16 &a, B8 &b, SB &sb) {
 }
 ```
 
-输入的有效 K=35，物理 K=64；有效 M=1、N=8。所有 primary 的有效元素取数值1。每侧需要 scale 时，第0组用 E8M0 `0x7f`（1），第1组用 `0x80`（2）。两组分别覆盖 k=0..31 和 k=32..34。Local SA/SB物理形状均为32×4=128B，分别有M×2和8×2元素有效。所有输入已经定义；各输出与数学输入、另一个输出分配独立对象。Options调用额外输出每行最大值row，其物理容量128B、有效M×1；本例各列值相同，因此row等于该行任一D元素。
+输入的有效 K=35，物理 K=64；有效 M=1、N=8。所有 primary 的有效元素取数值1。每侧需要 scale 时，第0组用 UE8M0 `0x7f`（1），第1组用 `0x80`（2）。两组分别覆盖 k=0..31 和 k=32..34。Local SA/SB物理形状均为32×4=128B，分别有M×2和8×2元素有效。所有输入已经定义；各输出与数学输入、另一个输出分配独立对象。Options调用额外输出每行最大值row，其物理容量128B、有效M×1；本例各列值相同，因此row等于该行任一D元素。
 
 | 函数 | scale 存在位 | 每个有效输出的数学预期 |
 | --- | ---: | --- |
@@ -198,7 +198,7 @@ void explicit_slots2(D &dst, A16 &a, B8 &b, SB &sb) {
 
 ### 后处理与辅助输出
 
-完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见[Options 组合示例](../options.md#完整组合示例)。M32 的协作尾行和其他 scale 格式见[矩阵边界示例](../matrix-rules.md#更多形状与格式示例)。
+完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见[Options 组合示例](../options.md#完整组合示例)。M32 的尾行和其他 scale 格式见[矩阵边界示例](../matrix-rules.md#更多形状与格式示例)。
 
 ## 类型、布局与容量
 
@@ -212,9 +212,9 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | vec 侧 scale | Local CUBE_M32，有效形状 1×G_A |
 | mtx 侧 scale | Local CUBE_M32，有效形状 N×G_B |
 
-- MX 的 FP16/BF16 路径不带 scale；E4M3/E5M2/E2M1X2/E1M2X2 需要 E8M0 scale，每 32 个 K 元素一组。两侧独立计算 G=ceil(K/group_size)，尾组合法。
-- 需要 Local scale 时，该 scale 的 M/N 主维度须不超过 32；GEMV 另按其类型域排除 HiF4X2。
-- E8M0 一个 CELL 为 32×4，U32 为 32×1；先重复 K-group，再重复行/N 块。B scale 的语义索引是 [g,n]，物理索引是 [n,g]。
+- MX 的 FP16/BF16 路径不带 scale；E4M3/E5M2/E2M1/E1M2 需要 UE8M0 scale，每 32 个 K 元素一组。两侧独立计算 G=ceil(K/group_size)，尾组合法。
+- 需要 Local scale 时，该 scale 的 M/N 主维度须不超过 32；GEMV 另按其类型域排除 HiF4。
+- UE8M0 一个 CELL 为 32×4，U32 为 32×1；先重复 K-group，再重复行/N 块。B scale 的语义索引是 [g,n]，物理索引是 [n,g]。
 - 普通矩阵的浮点输入产生 FP32 累加；有符号输入产生 S32，无符号输入产生 U32。完整 dtype 配对见 [TMATMUL_ACC dtype 配对](TMATMUL_ACC.md#类型布局与容量)。
 - A/B 可以取同一行内的不同类型，不能跨行混合；S8×U8 不合法。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
@@ -224,7 +224,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 约束的对象 | 条件 |
 | --- | --- |
 | `mtx`、`vec` 的数值类 | 可以取同一行内的不同类型，不能跨行混合 |
-| `mtx`、`vec` 的元素类型 | 本接口的矩阵输入类型限于 dtype 配对集合与 MX 类型域；GEMV 排除 HiF4X2 |
+| `mtx`、`vec` 的元素类型 | 本接口的矩阵输入类型限于 dtype 配对集合与 MX 类型域；GEMV 排除 HiF4 |
 | `mtx`、`vec` 的有效 K | 必须相同 |
 | `mtx`、`vec` 的内容 | 所有数学输入先初始化 |
 | MX 查询 | `mx_scale_mask_v<Vec, Mtx>` 为编译期类型查询；GEMV 查询顺序为 `<Vec, Mtx>`，任一侧类型不在 MX 域时返回 -1 |

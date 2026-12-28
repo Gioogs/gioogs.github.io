@@ -10,7 +10,7 @@
 
 ## 数学语义
 
-TMATMUL 计算 A[M,K]×B[K,N]。对于逻辑形状为 M×K 的 A 和 K×N 的 B，输出为 M×N，每个输出元素沿 K 维累加乘积。先从零累加乘积，再按列加上 bias，最后执行 options 选定的后处理。有效输出为当前 PE 的 M×N。
+TMATMUL 计算 A[M,K]×B[K,N]。对于逻辑形状为 M×K 的 A 和 K×N 的 B，输出为 M×N，每个输出元素沿 K 维累加乘积。先从零累加乘积，再按列加上 bias，最后执行 options 选定的后处理。有效输出为 M×N。
 
 基础操作从零开始，BIAS 在完整点积结束后按结果类型相加。偏置在K维乘积累加完成后通过MatrixBiasResult加入，浮点舍入顺序按这一顺序执行。逻辑 K 按索引递增累加，每项执行一次融合乘加，并舍入到声明的物理累加类型。点积完成后按 Options 执行逐元素后处理、最终 D 类型的辅助规约，再一起发布输出与状态。不读取旧结果；输出 [padding](../terms.md#常用术语) 不属于数学结果。浮点异常值、渐进下溢和编码规则见[数值参考](../numerics.md)。
 
@@ -68,12 +68,12 @@ void TMATMUL_BIAS(tile_shape_c &c, tile_shape_a &a, tile_shape_b &b,
 | `a` | in | 矩阵 Left 输入，逻辑 M×K | 必填 |
 | `b` | in | 矩阵 Right 输入，逻辑 K×N；Shared 物理排列见矩阵合同 | 必填 |
 | `bias` | in | 按列广播的 Bias 输入 | 必填 |
-| `groupM` | in | 四 PE 核级行数，非单 PE 行数 | 必填 |
+| `groupM` | in | 核级行数，非单 Bank 行数 | 必填 |
 | `options` | in | 后处理及累加选项，字段见 Options | 必填 |
 
 表中“必填”适用于包含该参数的重载；按选中重载的参数列表提供实参。
 
-四个重载的输出参数名均为 `c`。`c` 是输出，不读取旧结果，dtype 由 options 决定；`bias` 为按列广播输入。本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见[三类参数](../operand-roles.md#三类参数)。K 分片使用已完成 C 输入与独立 D 输出形成累加链，对应 [TMATMUL_ACC](TMATMUL_ACC.md)；raw_acc 结果为完整可读 Tile。groupM 指定核级行分配，options 提供后处理及累加控制。布局、dtype 配对、协作行分配与累加链见[矩阵公共规则](../matrix-rules.md)，后处理字段见 [Options](../options.md)。
+四个重载的输出参数名均为 `c`。`c` 是输出，不读取旧结果，dtype 由 options 决定；`bias` 为按列广播输入。本页各重载按声明接受完整 Left/Right/Acc/Bias/Scale 角色对象，见[三类参数](../operand-roles.md#三类参数)。K 分片使用已完成 C 输入与独立 D 输出形成累加链，对应 [TMATMUL_ACC](TMATMUL_ACC.md)；raw_acc 结果为完整可读 Tile。groupM 指定核级行分配，options 提供后处理及累加控制。布局、dtype 配对、groupM 行分布与累加链见[矩阵公共规则](../matrix-rules.md)，后处理字段见 [Options](../options.md)。
 
 A/B 可以取同一行内的不同类型，不能跨行混合。
 
@@ -112,7 +112,7 @@ void product(D &by_attr, D &by_options, Row &row, A16 &a, B16 &b, Bias &bias) {
 
 ### Local A 与 Shared B：显式 groupM
 
-四个 PE 均参加本次协作调用，groupM=20。PE0/1/2/3 的有效行数依次为16/4/0/0，物理行块均为16。调用者按本 PE 的有效行数构造 D 和 Row，例如 PE1 使用 `D(4, 8)`、`Row(4, 1)`；A 使用 `(validM, 35)` 构造并准备对应核级行块；Shared 输入及其 scale 均须已经发布。零行 PE 参加协作，其输出没有有效元素可读。
+一次调用完成核级 groupM=20 的输出。Bank0/1/2/3 的有效行数依次为 16/4/0/0，物理行块均为 16。调用者构造核级的 D 和 Row，有效形状分别为 20×8 与 20×1，有效行按 Bank 分布；A 使用 `(20, 35)` 构造并覆盖核级行块；Shared 输入及其 scale 均须已经发布。Bank2/3 无有效行，D 的对应行号没有可读的有效元素。
 
 ```cpp
 #include <common/pto_tileop.hpp>
@@ -143,7 +143,7 @@ Shared B 按 N×K 存储，有效8×35、物理8×64；所有 primary 的有效�
 
 ### Shared A 与 Shared B：推导 groupM
 
-四个 PE 均参加本次协作调用，groupM=20。PE0/1/2/3 的有效行数依次为16/4/0/0，物理行块均为16。调用者按本 PE 的有效行数构造 D 和 Row，例如 PE1 使用 `D(4, 8)`、`Row(4, 1)`；Shared 输入及其 scale 均须已经发布。零行 PE 参加协作，其输出没有有效元素可读。
+一次调用完成核级 groupM=20 的输出。Bank0/1/2/3 的有效行数依次为 16/4/0/0，物理行块均为 16。调用者构造核级的 D 和 Row，有效形状分别为 20×8 与 20×1，有效行按 Bank 分布；Shared 输入及其 scale 均须已经发布。Bank2/3 无有效行，D 的对应行号没有可读的有效元素。
 
 ```cpp
 #include <common/pto_tileop.hpp>
@@ -176,7 +176,7 @@ Shared B 按 N×K 存储，有效8×35、物理8×64；Shared A 有效20×35、�
 
 ### 后处理与辅助输出
 
-完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见[Options 组合示例](../options.md#完整组合示例)。M32 的协作尾行和其他 scale 格式见[矩阵边界示例](../matrix-rules.md#更多形状与格式示例)。
+完整的转换、RowMax/GroupMax、CScale、raw_acc、acc_hint、量化和转置函数见[Options 组合示例](../options.md#完整组合示例)。M32 的尾行和其他 scale 格式见[矩阵边界示例](../matrix-rules.md#更多形状与格式示例)。
 
 ## 类型、布局与容量
 
@@ -187,7 +187,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | Local A | CUBE_M16 或 CUBE_M32，与输出同 M 布局，逻辑 M×K |
 | Local B | CUBE_N8，逻辑 K×N，不允许 TransB |
 | Shared A | 非 boxed RowMajor；TransA=0 为 groupM×K，TransA=1 为 K×groupM |
-| Shared B | 非 boxed RowMajor；TransB=0 为 N×K，TransB=1 为 K×N |
+| Shared B | 非 boxed RowMajor；固定按 N×K 存储于 Right 区（S24–S31），不再支持 TransB |
 | bias | Local CUBE_N8，逻辑 1×N，沿 M 广播 |
 | `c` | Local CUBE_M16/M32，逻辑 M×N |
 
@@ -212,9 +212,9 @@ A/B 有效 K 必须相同。Local M16 最多 16 行，M32 最多 32 行；N/K �
 | Local `b` | CUBE_N8，逻辑 K×N，不允许 TransB |
 | Shared `a`、`b` | 非 boxed RowMajor；Shared 输入必须已经完成 generation 发布 |
 | `a`、`b` 的存储组合 | Shared TMATMUL 只接受 Local-A/Shared-B 或 Shared-A/Shared-B；Shared A + Local B 不支持 |
-| `groupM` | 核级总有效行数 1..128，仅 Local-A/Shared-B 形式；不能将 groupM 当作每 PE 的 M |
-| 协作调用 | 调用者须让同一 core 的四个 PE 到达同一协作调用位置；零行 PE 参加协作，其输出没有有效元素可读 |
-| 容量 | A/D 的容量及输入有效区域须覆盖本 PE 实际参与的计算区域 |
+| `groupM` | 核级总有效行数 1..128，仅 Local-A/Shared-B 形式；不能将 groupM 当作单个 Bank 的行数 |
+| 行分布 | D 的有效行按 Bank 行块分布；零行 Bank 没有可读的有效元素 |
+| 容量 | A/D 的容量及输入有效区域须覆盖各 Bank 实际参与的计算区域 |
 | `c` | 不读取旧结果；各输出与数学输入、另一个输出分配独立对象 |
 | `options` 借用的对象 | 可借用参数及辅助输出，必须存活到调用结束 |
 | 必须拒绝的调用 | K 不匹配、非法角色/存储组合、dtype 类冲突、后处理与输出 dtype 不匹配 |
