@@ -51,7 +51,7 @@ void TCOLSUM(tile_shape_out &&dst, tile_shape_in &&src);
 #include <common/pto_tileop.hpp>
 using namespace pto;
 using Input = Tile<Location::Vec, float, 32, 32>;
-using Output = Tile<Location::Vec, float, 1, 32>;
+using Output = Tile<Location::Vec, float, 16, 32, BLayout::RowMajor, 1, 32>;
 void example(Output &dst, Input &src) {
   TCOLSUM(dst, src);
 }
@@ -63,7 +63,7 @@ void example(Output &dst, Input &src) {
 
 ### 边界核对
 
-沿归约轴仅有一个有效元素2时，结果为2；其余物理padding不参与计算。 列规约的逻辑结果为1×C。RowMajor结果保持源物理列数，物理行数由目标容量和dtype推导；M16/M32结果保持源物理行数，物理列数由目标容量和dtype推导。本页1×32的FP32/U32结果占128B。 这些结果由固定规范推导；编译和硬件运行未执行。
+沿归约轴仅有一个有效元素2时，结果为2；其余物理padding不参与计算。 列规约的逻辑结果为1×C。RowMajor结果保持源物理列数，物理行数由目标容量和dtype推导；M16/M32结果保持源物理行数，物理列数由目标容量和dtype推导。本页 FP32/U32 的 32 列结果按 16 物理行（每 Bank 4 行）目标载体为 2048 B，一行有效数据仅为 128 B。 这些结果由固定规范推导；编译和硬件运行未执行。
 
 ## 类型、布局与容量
 
@@ -76,6 +76,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 - [列结果保持源物理列数（RowMajor）/源物理行数（CUBE）](../reduction-rules.md#合法组合)；CUBE 列结果的物理行为 M16 的 16 或 M32 的 32。目标容量按这些物理形状计算。
 - 逻辑 R×1 或 1×C 不要求物理载体恰好如此窄；尤其不足 128 B 的结果仍需合法分配容量。保留布局时不得将输出 padding 当成有效元素。
+- 目标使用本代 TCore 线程 0 的四 Bank 规约目标：共 16 物理行，每片 4 行；FP32、32 列的目标容量为 16×32×4 = 2048 B。
 - 输入为 Local Tile，输出使用可承载相应列结果的 Local 布局。目标使用与源不同的 Tile。
 - 源可使用等宽非 packed 解释，RCPE6M2 不作为归约 backing。
 

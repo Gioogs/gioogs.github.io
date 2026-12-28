@@ -44,6 +44,19 @@ TCOLSUM、TCOLMAX 的列归约按源的 [Bank 行分布](types.md#bank-行分布
 
 SUM 的浮点结果与分片边界相关：分组固定时折叠顺序不变，改变源的行分布可能同时改变和与标志。
 
+目标载体为本代 TCore 线程 0 的四 Bank 规约目标：共 16 物理行，每片 4 行。FP32、32 列的目标应分配 16×32×4 = 2048 B；一行有效数据仅 128 B，不能作为目标容量。
+
+手册原例：源物理 128×64、有效 65 行，第 0 列自上而下为 1 至 65。
+
+| 源分布 | 各 Bank 有效行 | 单次 TCOLSUM 的第 0 列 | 单次 TCOLMAX 的第 0 列 |
+| --- | --- | --- | --- |
+| Contiguous | 32 / 32 / 1 / 0 | 528、1552、65 | 32、64、65 |
+| Split | 17 / 16 / 16 / 16 | 153、408、664、920 | 17、33、49、65 |
+
+Split 源单次规约后，各局部结果行经 TMOV 收集到 Normal SREG，再读回同一 Bank 的 Contiguous Tile 后二次规约，得到整列结果 2145（SUM）与 65（MAX）；Contiguous 源仅前三片有结果，第二次规约只读这三行。空片不贡献一行。
+
+FP32 舍入顺序示例：源物理 128×64、有效 32 行，第 0 列的行 0、8、9 依次为 2²⁶、−2²⁶、1，其余有效行为 +0，采用最近偶数舍入。Contiguous 分布在首片先将相反数相加再加 1，结果为 1；Split 每片 8 个有效行，第二片将 −2²⁶ + 1 舍入为 −2²⁶，按上例收集并再次规约得到 +0。同一输入因行分布不同而得到不同结果。
+
 ## 结果可检查的示例
 
 ```cpp
@@ -51,7 +64,7 @@ SUM 的浮点结果与分片边界相关：分组固定时折叠顺序不变，�
 using namespace pto;
 using Input = Tile<Location::Vec, float, 32, 32>;
 using RowValue = Tile<Location::Vec, float, 32, 1>;
-using ColValue = Tile<Location::Vec, float, 1, 32>;
+using ColValue = Tile<Location::Vec, float, 16, 32, BLayout::RowMajor, 1, 32>;
 using RowIndex = Tile<Location::Vec, uint16_t, 32, 1>;
 using ColIndex = Tile<Location::Vec, uint16_t, 1, 32>;
 void reduce(RowValue &row_max, ColValue &col_sum,
