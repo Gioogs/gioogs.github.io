@@ -85,11 +85,11 @@ A/B 可以取同一行内的不同类型，不能跨行混合。
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tmatmul_bias_local {
-using D = CubeAccumulatorM16<float, 16, 8, 16, 8>;
-using Row = VecTileM16<float, 16, 2, 16, 1>;
-using Bias = CubeBias<float, 8>;
-using A16 = CubeTileM16<__half, 16, 64, 16, 35>;
-using B16 = CubeTileN8<__half, 64, 8, 35, 8>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, 16, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, 16, 1>;
+using Bias = CubeBias<float, 8, BankDistribution::Continuous>;
+using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Continuous, 16, 35>;
+using B16 = CubeTileN8<__half, 64, 8, BankDistribution::Continuous, 35, 8>;
 
 void product(D &by_attr, D &by_options, Row &row, A16 &a, B16 &b, Bias &bias) {
   TMATMUL_BIAS(by_attr, a, b, bias);
@@ -118,11 +118,11 @@ void product(D &by_attr, D &by_options, Row &row, A16 &a, B16 &b, Bias &bias) {
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tmatmul_bias_mixed {
-using D = CubeAccumulatorM16<float, 16, 8, DYNAMIC, 8>;
-using Row = VecTileM16<float, 16, 2, DYNAMIC, 1>;
-using Bias = CubeBias<float, 8>;
-using A16 = CubeTileM16<__half, 16, 64, DYNAMIC, 35>;
-using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, 8, 35>>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, DYNAMIC, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, DYNAMIC, 1>;
+using Bias = CubeBias<float, 8, BankDistribution::Continuous>;
+using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Continuous, DYNAMIC, 35>;
+using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Continuous, 8, 35>>;
 
 void product(D &by_attr, D &by_options, Row &row, A16 &a, B16 &b, Bias &bias) {
   TMATMUL_BIAS(by_attr, a, b, bias, size_t{20});
@@ -149,11 +149,11 @@ Shared B 按 N×K 存储，有效8×35、物理8×64；所有 primary 的有效�
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tmatmul_bias_shared {
-using D = CubeAccumulatorM16<float, 16, 8, DYNAMIC, 8>;
-using Row = VecTileM16<float, 16, 2, DYNAMIC, 1>;
-using Bias = CubeBias<float, 8>;
-using A16 = SharedTile<SharedMatrixLeft<__half, 32, 64, 20, 35>>;
-using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, 8, 35>>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, DYNAMIC, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, DYNAMIC, 1>;
+using Bias = CubeBias<float, 8, BankDistribution::Continuous>;
+using A16 = SharedTile<SharedMatrixLeft<__half, 32, 64, BankDistribution::Continuous, 20, 35>>;
+using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Continuous, 8, 35>>;
 
 void product(D &by_attr, D &by_options, Row &row, A16 &a, B16 &b, Bias &bias) {
   TMATMUL_BIAS(by_attr, a, b, bias);

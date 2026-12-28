@@ -40,8 +40,8 @@ Reader count 可为 0，允许提前 break、continue、重复解引用和复制
 ## 示例：重读片段
 
 ```cpp
-using Parent = VecTileM32<float, 32, 8>;
-using Part = VecTileM32<float, 32, 4>;
+using Parent = VecTileM32<float, 32, 8, BankDistribution::Continuous>;
+using Part = VecTileM32<float, 32, 4, BankDistribution::Continuous>;
 void read_twice(Part &dst, Parent &src) {
   TileReader<Parent> reader(src);
   TADD(dst, reader.read<Part>(0), reader.read<Part>(0));

@@ -92,7 +92,7 @@ void TMOV(D &dst, S &&src);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, float, 32, 32>;
+using V = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous>;
 void example(V &dst, V &src) {
   TMOV(dst, src);
 }
@@ -107,8 +107,8 @@ void example(V &dst, V &src) {
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using ND = Tile<Location::Vec, float, 16, 8>;
-using Cube = VecTileM16<float, 16, 8>;
+using ND = Tile<Location::Vec, float, 16, 8, BankDistribution::Continuous>;
+using Cube = VecTileM16<float, 16, 8, BankDistribution::Continuous>;
 void shared_to_cube(Cube &dst, SharedTile<ND> &src) {
   TMOV(dst, src);
 }
@@ -124,9 +124,9 @@ src已发布、512B、有效16×8且全为3，得到相同逻辑元素的M16结�
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace shared_single {
-using Shape = Tile<Location::Vec, uint64_t, 4, 16,
+using Shape = Tile<Location::Vec, uint64_t, 4, 16, BankDistribution::Continuous,
                    BLayout::RowMajor, 4, 8>;
-using Part = Tile<Location::Vec, uint64_t, 1, 16,
+using Part = Tile<Location::Vec, uint64_t, 1, 16, BankDistribution::Continuous,
                   BLayout::RowMajor, 1, 8>;
 SharedTile<Shape> publish(Shape &local, size_t part) {
   TileWriter<SharedTile<Shape>> writer;
@@ -145,8 +145,8 @@ SharedTile<Shape> publish(Shape &local, size_t part) {
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using C = VecTileM16<float, 16, 8>;
-using N = Tile<Location::Vec, float, 16, 8>;
+using C = VecTileM16<float, 16, 8, BankDistribution::Continuous>;
+using N = Tile<Location::Vec, float, 16, 8, BankDistribution::Continuous>;
 using S = SharedTile<N>;
 void example(S &dst, C &src) {
   TMOV(dst, src);

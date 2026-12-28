@@ -56,7 +56,7 @@ D 推导目标计算视图；dst 为 out，s 为 in。没有数值输入；默�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 32, 32>;
+using V = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Continuous>;
 void example(V &dst) {
   TEXPANDS(dst, uint32_t{7});
 }

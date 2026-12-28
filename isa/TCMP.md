@@ -51,7 +51,7 @@ dst 为 out，src0/src1 为 in，无普通参数默认值。A/B 为数值输入�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = VecTileM32<float, 32, 8>;
+using V = VecTileM32<float, 32, 8, BankDistribution::Continuous>;
 using P = PredicateTile<V>;
 void example(P &dst, V &a, V &b) {
   TCMP<CmpMode::LT>(dst, a, b);

@@ -15,7 +15,7 @@ TCI 目标为 Local RowMajor，dtype 为 S8、S16、S32、FP16、BF16、FP32。T
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Sequence = Tile<Location::Vec, int32_t, 1, 32>;
+using Sequence = Tile<Location::Vec, int32_t, 1, 32, BankDistribution::Continuous>;
 void sequence(Sequence &dst) { TCI(dst, int32_t{10}); }
 ```
 
@@ -40,8 +40,8 @@ ISA 在写入前检查所有参与索引；负数、越界、未定义索引或�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Data = Tile<Location::Vec, uint32_t, 32, 32>;
-using Index = Tile<Location::Vec, uint32_t, 32, 32>;
+using Data = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Continuous>;
+using Index = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Continuous>;
 void reorder(Data &gathered, Data &scattered, Data &x, Index &rows) {
   TGATHER(gathered, x, rows);
   TSCATTER(scattered, x, rows);

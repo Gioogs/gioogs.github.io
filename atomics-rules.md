@@ -71,7 +71,7 @@ ISA 在提交前探测所有 active lane 的地址/读写权限并保存输入�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using U = Tile<Location::Vec, uint32_t, 1, 32, BLayout::RowMajor>;
+using U = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous, BLayout::RowMajor>;
 void add_counters(uint32_t *counters, U &offset, U &increment, U &previous) {
   MGATHER_ADD(previous, reinterpret_cast<uint64_t>(counters),
               offset, increment, 32, IndexedByteRange{0,124});

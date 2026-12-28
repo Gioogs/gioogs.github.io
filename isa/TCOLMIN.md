@@ -50,8 +50,8 @@ void TCOLMIN(tile_shape_out &&dst, tile_shape_in &&src);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Input = Tile<Location::Vec, float, 32, 32>;
-using Output = Tile<Location::Vec, float, 16, 32, BLayout::RowMajor, 1, 32>;
+using Input = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous>;
+using Output = Tile<Location::Vec, float, 16, 32, BankDistribution::Continuous, BLayout::RowMajor, 1, 32>;
 void example(Output &dst, Input &src) {
   TCOLMIN(dst, src);
 }

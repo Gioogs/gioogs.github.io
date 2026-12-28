@@ -45,7 +45,7 @@ void TUNPACK(D &&dst, S &&src, uint64_t control);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = VecTileM16<uint32_t, 16, 32>;
+using V = VecTileM16<uint32_t, 16, 32, BankDistribution::Continuous>;
 void example(V &dst, V &src) {
   TUNPACK(dst, src, uint64_t{0x0201});
 }

@@ -175,7 +175,7 @@ constexpr auto acc_hint() const;
 
 `groupM`：核级行数 1..128，仅 TMATMUL Local-A/Shared-B 形式；有 options 时位于其后。B 使用 SharedTile 时（A 可为 Local 或 Shared），groupM 指定输出 D 的核级总行数，一次调用完成整个 groupM×N 的计算。
 
-D 为 Local CUBE，物理 M 布局随 groupM 选择：groupM≤64 时为 M16，每 Bank 物理行块为 16；否则为 M32，每 Bank 物理行块为 32。主结果和已启用的 GroupMax 继承 Local A 的分片边界：下列公式描述 Local A 已按 Contiguous 放置时的输出；使用 Shared A 时结果固定按 Contiguous 分配。第 i 个 Bank 的实际有效行数为：
+D 为 Local CUBE，物理 M 布局随 groupM 选择：groupM≤64 时为 M16，每 Bank 物理行块为 16；否则为 M32，每 Bank 物理行块为 32。主结果和已启用的 GroupMax 继承 Local A 的分片边界：下列公式描述 Local A 已按 Continuous 放置时的输出；使用 Shared A 时结果固定按 Continuous 分配。第 i 个 Bank 的实际有效行数为：
 
 ```
 validM(i) = clamp(groupM - i * rowsPerBank, 0, rowsPerBank)
@@ -206,10 +206,10 @@ validM(i) = clamp(groupM - i * rowsPerBank, 0, rowsPerBank)
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tmatmul_local {
-using D = CubeAccumulatorM16<float, 16, 8, 16, 8>;
-using Row = VecTileM16<float, 16, 2, 16, 1>;
-using A16 = CubeTileM16<__half, 16, 64, 16, 35>;
-using B16 = CubeTileN8<__half, 64, 8, 35, 8>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, 16, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, 16, 1>;
+using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Continuous, 16, 35>;
+using B16 = CubeTileN8<__half, 64, 8, BankDistribution::Continuous, 35, 8>;
 
 void product(D &by_attr, D &by_options, Row &row, A16 &a, B16 &b) {
   TMATMUL(by_attr, a, b);
@@ -323,10 +323,10 @@ REQ/DEQ/SHIFT 和 QS322 类接受 S32 accumulator；QF322 类接受 FP32。U32 �
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tmatmul_mixed {
-using D = CubeAccumulatorM16<float, 16, 8, DYNAMIC, 8>;
-using Row = VecTileM16<float, 16, 2, DYNAMIC, 1>;
-using A16 = CubeTileM16<__half, 16, 64, DYNAMIC, 35>;
-using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, 8, 35>>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, DYNAMIC, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, DYNAMIC, 1>;
+using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Continuous, DYNAMIC, 35>;
+using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Continuous, 8, 35>>;
 
 void product(D &by_attr, D &by_options, Row &row, A16 &a, B16 &b) {
   TMATMUL(by_attr, a, b, size_t{20});
@@ -347,10 +347,10 @@ Shared B 按 N×K 存储，有效 8×35、物理 8×64；所有 primary 的有�
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tmatmul_shared {
-using D = CubeAccumulatorM16<float, 16, 8, DYNAMIC, 8>;
-using Row = VecTileM16<float, 16, 2, DYNAMIC, 1>;
-using A16 = SharedTile<SharedMatrixLeft<__half, 32, 64, 20, 35>>;
-using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, 8, 35>>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, DYNAMIC, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, DYNAMIC, 1>;
+using A16 = SharedTile<SharedMatrixLeft<__half, 32, 64, BankDistribution::Continuous, 20, 35>>;
+using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Continuous, 8, 35>>;
 
 void product(D &by_attr, D &by_options, Row &row, A16 &a, B16 &b) {
   TMATMUL(by_attr, a, b);
@@ -369,10 +369,10 @@ Shared B 按 N×K 存储，有效 8×35、物理 8×64；Shared A 有效 20×35�
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace matrix_group70 {
-using A = CubeTileM32<__half, 32, 64, DYNAMIC, 35>;
-using B = SharedTile<SharedMatrixRight<__half, 8, 64, 8, 35>>;
-using D = CubeAccumulatorM32<float, 32, 8, DYNAMIC, 8>;
-using Row = VecTileM32<float, 32, 1, DYNAMIC, 1>;
+using A = CubeTileM32<__half, 32, 64, BankDistribution::Continuous, DYNAMIC, 35>;
+using B = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Continuous, 8, 35>>;
+using D = CubeAccumulatorM32<float, 32, 8, BankDistribution::Continuous, DYNAMIC, 8>;
+using Row = VecTileM32<float, 32, 1, BankDistribution::Continuous, DYNAMIC, 1>;
 void product(D &dst, Row &row, A &a, B &b) {
   TMATMUL(dst, a, b, fixp::keep_acc().row_max(row), size_t{70});
 }
@@ -388,9 +388,9 @@ void product(D &dst, Row &row, A &a, B &b) {
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Left  = CubeTileM16<float, 16, 16>;
-using Right = CubeTileN8<float, 16, 8>;
-using Acc   = CubeAccumulatorM16<float, 16, 8>;
+using Left  = CubeTileM16<float, 16, 16, BankDistribution::Continuous>;
+using Right = CubeTileN8<float, 16, 8, BankDistribution::Continuous>;
+using Acc   = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous>;
 
 void multiply(Acc &result, Left &a0, Right &b0, Left &a1, Right &b1) {
     Acc partial;
@@ -409,14 +409,14 @@ void multiply(Acc &result, Left &a0, Right &b0, Left &a1, Right &b1) {
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace options_reductions {
-using A = CubeTileM16<float, 16, 16>;
-using B = CubeTileN8<float, 16, 16>;
-using F16 = CubeAccumulatorM16<__half, 16, 16>;
-using HalfRow = VecTileM16<__half, 16, 4, 16, 1>;
-using HalfGroups = VecTileM16<__half, 16, 4, 16, 2>;
-using F32 = CubeAccumulatorM16<float, 16, 16>;
-using FloatRow = VecTileM16<float, 16, 2, 16, 1>;
-using FloatGroups = VecTileM16<float, 16, 2>;
+using A = CubeTileM16<float, 16, 16, BankDistribution::Continuous>;
+using B = CubeTileN8<float, 16, 16, BankDistribution::Continuous>;
+using F16 = CubeAccumulatorM16<__half, 16, 16, BankDistribution::Continuous>;
+using HalfRow = VecTileM16<__half, 16, 4, BankDistribution::Continuous, 16, 1>;
+using HalfGroups = VecTileM16<__half, 16, 4, BankDistribution::Continuous, 16, 2>;
+using F32 = CubeAccumulatorM16<float, 16, 16, BankDistribution::Continuous>;
+using FloatRow = VecTileM16<float, 16, 2, BankDistribution::Continuous, 16, 1>;
+using FloatGroups = VecTileM16<float, 16, 2, BankDistribution::Continuous>;
 void fresh(F16 &dst, HalfRow &row, HalfGroups &groups, A &a, B &b) {
   auto options = fixp::f16().relu().row_max(row).group_max<8>(groups).max_abs();
   TMATMUL(dst, a, b, options);
@@ -445,10 +445,10 @@ void compile_time_attr(F16 &dst, A &a, B &b) {
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace options_conversion {
-using A = CubeTileM16<__half, 16, 16>;
-using B = CubeTileN8<__half, 16, 8>;
-using F32 = CubeAccumulatorM16<float, 16, 8>;
-using BF16 = CubeAccumulatorM16<__bf16, 16, 8>;
+using A = CubeTileM16<__half, 16, 16, BankDistribution::Continuous>;
+using B = CubeTileN8<__half, 16, 8, BankDistribution::Continuous>;
+using F32 = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous>;
+using BF16 = CubeAccumulatorM16<__bf16, 16, 8, BankDistribution::Continuous>;
 void preserve(F32 &dst, A &a, B &b) {
   TMATMUL(dst, a, b, fixp::convert());
 }
@@ -466,10 +466,10 @@ A/B 有效元素全部为 1 时，两种结果均为精确的 16；F32 容量 51
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace options_quantization {
-using A = CubeTileM16<float, 16, 16>;
-using B = CubeTileN8<float, 16, 8>;
-using S8 = CubeAccumulatorM16<int8_t, 16, 8>;
-using Params = CubeTileN8<uint64_t, 2, 8, 1, 8>;
+using A = CubeTileM16<float, 16, 16, BankDistribution::Continuous>;
+using B = CubeTileN8<float, 16, 8, BankDistribution::Continuous>;
+using S8 = CubeAccumulatorM16<int8_t, 16, 8, BankDistribution::Continuous>;
+using Params = CubeTileN8<uint64_t, 2, 8, BankDistribution::Continuous, 1, 8>;
 constexpr uint64_t descriptor = (uint64_t{128 << 10} << 13) |
                                  (uint64_t{3} << 37);
 void scalar_quant(S8 &dst, A &a, B &b) {
@@ -497,10 +497,10 @@ A/B 全部为 1 时 acc=16。descriptor 的 scale=2、offset=3；parameter 的 8
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace options_slopes {
-using A = CubeTileM16<float, 16, 16>;
-using B = CubeTileN8<float, 16, 8>;
-using D = CubeAccumulatorM16<float, 16, 8>;
-using Slopes = CubeTileN8<uint64_t, 2, 8, 1, 8>;
+using A = CubeTileM16<float, 16, 16, BankDistribution::Continuous>;
+using B = CubeTileN8<float, 16, 8, BankDistribution::Continuous>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous>;
+using Slopes = CubeTileN8<uint64_t, 2, 8, BankDistribution::Continuous, 1, 8>;
 void scalar_slope(D &dst, A &a, B &b) {
   TMATMUL(dst, a, b, fixp::keep_acc().lrelu(uint64_t{126 << 10}));
 }
@@ -518,9 +518,9 @@ A 全为 −1、B 全为 1，累加值为 −16；FP19 的 `126<<10` 表示 0.5�
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace options_shared_transpose {
-using D = CubeAccumulatorM16<float, 16, 8, DYNAMIC, 8>;
-using A = SharedTile<SharedMatrixLeft<__half, 64, 32, 35, 20>>;
-using B = SharedTile<SharedMatrixRight<__half, 64, 8, 35, 8>>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, DYNAMIC, 8>;
+using A = SharedTile<SharedMatrixLeft<__half, 64, 32, BankDistribution::Continuous, 35, 20>>;
+using B = SharedTile<SharedMatrixRight<__half, 64, 8, BankDistribution::Continuous, 35, 8>>;
 void ordinary(D &dst, A &a, B &b) {
   auto options = fixp::keep_acc().transpose_a().transpose_b();
   TMATMUL(dst, a, b, options);

@@ -60,7 +60,7 @@ D/S 为同 dtype、几何和布局的 Local CUBE_M16/M32 数值视图。C 为同
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = VecTileM16<uint32_t, 16, 32>;
+using V = VecTileM16<uint32_t, 16, 32, BankDistribution::Continuous>;
 void example(V &dst, V &src, V &controls) {
   TSHUFFLE(dst, src, controls, uint64_t{0x0302});
 }

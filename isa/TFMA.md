@@ -58,7 +58,7 @@ D/A/B/C 独立推导输出及三个输入的计算视图；dst 为 out，src0/1/
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, float, 32, 32>;
+using V = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous>;
 void example(V &dst, V &src0, V &src1, V &src2) {
   TFMA(dst, src0, src1, src2);
 }

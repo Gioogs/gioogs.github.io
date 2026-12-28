@@ -75,7 +75,7 @@ struct GPRMask { uint64_t low; uint64_t high; };
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = VecTileM32<float, 32, 8>;
+using V = VecTileM32<float, 32, 8, BankDistribution::Continuous>;
 using P = PredicateTile<V>;
 void choose(V &dst, V &left, V &right) {
   P p;
@@ -93,8 +93,8 @@ void choose(V &dst, V &left, V &right) {
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using F = VecTileM32<float, 32, 2>;
-using B = VecTileM16<int8_t, 16, 8>;
+using F = VecTileM32<float, 32, 2, BankDistribution::Continuous>;
+using B = VecTileM16<int8_t, 16, 8, BankDistribution::Continuous>;
 void single_word(F &dst, F &yes, F &no) {
   TSEL(dst, uint64_t{1} << 31, yes, no);
 }

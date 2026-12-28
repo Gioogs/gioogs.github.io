@@ -8,8 +8,8 @@
 
 ```cpp
 using namespace pto;
-using Parent = VecTileM32<float, 32, 8>; // 1024 B
-using Part   = VecTileM32<float, 32, 2>; // 256 B
+using Parent = VecTileM32<float, 32, 8, BankDistribution::Continuous>; // 1024 B
+using Part   = VecTileM32<float, 32, 2, BankDistribution::Continuous>; // 256 B
 // parent 是调用者提供的 Parent 左值
 TileReader<Parent> reader(parent);
 auto tail = reader.read<Part>(6, 32, 1);

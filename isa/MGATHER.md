@@ -61,7 +61,7 @@ void MGATHER(D &&dst, const G &src, I &&offset, IndexedByteRange range);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 1, 32>;
+using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous>;
 using G = global_tensor<const uint32_t, RowMajor<1, 32>>;
 void example(V &dst, const uint32_t *memory, V &offset) {
   G gm(memory);
@@ -80,7 +80,7 @@ memory 指向对齐的 32 个可读 U32；offset 已按上述公式初始化；�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 1, 32>;
+using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous>;
 using G = global_tensor<const uint32_t, RowMajor<1, 32>>;
 void example_with_range(V &dst, const uint32_t *memory, V &offset) {
   G gm(memory);

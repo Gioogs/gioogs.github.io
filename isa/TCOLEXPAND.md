@@ -54,8 +54,8 @@ D 为输出类型，S 为广播源类型。模板独立是为了容纳不同形�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using D = Tile<Location::Vec, float, 32, 32>;
-using B = Tile<Location::Vec, float, 1, 32>;
+using D = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous>;
+using B = Tile<Location::Vec, float, 1, 32, BankDistribution::Continuous>;
 void example(D &dst, B &src) {
   TCOLEXPAND(dst, src);
 }

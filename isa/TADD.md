@@ -63,7 +63,7 @@ void TADD(D &&dst, A &&src0, B &&src1,
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using AddTile = Tile<Location::Vec, float, 32, 32, BLayout::RowMajor>;
+using AddTile = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous, BLayout::RowMajor>;
 using AddGM = global_tensor<float, RowMajor<32, 32>>;
 using AddGMInput = global_tensor<const float, RowMajor<32, 32>>;
 

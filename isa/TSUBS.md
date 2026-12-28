@@ -53,7 +53,7 @@ D/S 独立推导目标与源计算视图；dst 为 out，src 为 in，s 为 in�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, float, 32, 32>;
+using V = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous>;
 void example(V &dst, V &src) {
   TSUBS(dst, src, 2.0f);
 }

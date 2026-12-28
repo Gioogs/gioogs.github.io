@@ -19,7 +19,7 @@ TCMPS 将数值输入与标量逐元素比较，提供谓词 Tile 输出和 GPR 
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using F = Tile<Location::Vec, float, 32, 32>;
+using F = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous>;
 using P = PredicateTile<F>;
 void compare(P &positive, P &less, F &x, F &y) {
   TCMPS<CmpMode::GT>(positive, x, 0.0f);

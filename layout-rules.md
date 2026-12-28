@@ -27,8 +27,8 @@
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Words = VecTileM16<uint32_t, 16, 32>;
-using ByteIndices = VecTileM16<uint8_t, 16, 128>;
+using Words = VecTileM16<uint32_t, 16, 32, BankDistribution::Continuous>;
+using ByteIndices = VecTileM16<uint8_t, 16, 128, BankDistribution::Continuous>;
 void byte_ops(Words &packed, Words &field, Words &permuted,
               Words &a, Words &b, ByteIndices &indices) {
   TPACK(packed, a, b, uint64_t{0x0202});

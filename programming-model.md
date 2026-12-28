@@ -11,7 +11,7 @@
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using AddTile = Tile<Location::Vec, float, 32, 32, BLayout::RowMajor>;
+using AddTile = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous, BLayout::RowMajor>;
 using AddGM = global_tensor<float, RowMajor<32, 32>>;
 using AddGMInput = global_tensor<const float, RowMajor<32, 32>>;
 
@@ -32,18 +32,18 @@ void add32(float *out, const float *left, const float *right) {
 
 ## 把有效行分到多个 Bank
 
-Local Tile 的物理行分属 4 个 Bank。`Tile` 模板的第 13 个参数 `BankDist` 描述 Bank 行分布：默认 `Contiguous` 按物理行连续填充，`Split` 将有效行按 Bank 均分。物理 128 行、65 行有效的加载按下表落入各 Bank。
+Local Tile 的物理行分属 4 个 Bank。`Tile` 模板的第 5 个参数 `BankDistribution` 描述 Bank 行分布：`Continuous` 按物理行连续填充，`Split` 将有效行按 Bank 均分。分布参数没有默认值，声明 Tile 类型时必须显式指定。物理 128 行、65 行有效的加载按下表落入各 Bank。
 
 | 分布 | 各 Bank 的有效行数 |
 | --- | --- |
-| Contiguous（默认） | 32 / 32 / 1 / 0 |
+| Continuous | 32 / 32 / 1 / 0 |
 | Split | 17 / 16 / 16 / 16 |
 
 ```cpp
-using V = Tile<Location::Vec, float, 128, 64, BLayout::RowMajor, 65, 64>;
-using S = Tile<Location::Vec, float, 128, 64, BLayout::RowMajor,
-               65, 64, SLayout::NoneBox, 512, PadValue::Null,
-               CompactMode::Null, false, BankDist::Split>;
+using V = Tile<Location::Vec, float, 128, 64,
+               BankDistribution::Continuous, BLayout::RowMajor, 65, 64>;
+using S = Tile<Location::Vec, float, 128, 64,
+               BankDistribution::Split, BLayout::RowMajor, 65, 64>;
 
 V x;
 S y, z, out;
@@ -54,15 +54,15 @@ TADD(out, y, z);    // 两个源同分布，按片计算
 TSTORE(go, out);
 ```
 
-`gx`、`gy`、`gz` 为同形状 GM 输入视图，`go` 为可写视图。Split 只改变有效行在各 Bank 的落点，不改变元素坐标与总量；`TADD` 等双源算子按片检查两个源，结果继承主源分布。显式写出第 13 个参数时，第 8–12 项默认值须逐项手填；不能将已装入 `x` 的数据原地改成 Split，需要改变实际放置时应重新加载或经合法搬运重排。[TLOAD](isa/TLOAD.md) · [TADD](isa/TADD.md) · [TSTORE](isa/TSTORE.md) · [Bank 行分布](types.md#bank-行分布)
+`gx`、`gy`、`gz` 为同形状 GM 输入视图，`go` 为可写视图。Split 只改变有效行在各 Bank 的落点，不改变元素坐标与总量；`TADD` 等双源算子按片检查两个源，结果继承主源分布。分布参数位于 Rows/Cols 之后、布局参数之前，指定 Split 时后续默认参数无需逐项手填；不能将已装入 `x` 的数据原地改成 Split，需要改变实际放置时应重新加载或经合法搬运重排。[TLOAD](isa/TLOAD.md) · [TADD](isa/TADD.md) · [TSTORE](isa/TSTORE.md) · [Bank 行分布](types.md#bank-行分布)
 
 ## 单线程依次提交一个 Shared Tile
 
 下面是设备函数体内的一段 Local→Shared 搬运代码。线程持有一组已初始化的 Local 源 `local`（每个元素类型为 `Shape`），循环四次执行同一个 `TMOV` 提交位置，编号 `part`（0 至 3）既选择源，也给出目标 CELL 偏移。四次提交写入同一轮的同一个 Shared 目标。
 
 ```cpp
-using Shape = Tile<Location::Vec, uint64_t, 4, 16, BLayout::RowMajor, 4, 8>;
-using Row = Tile<Location::Vec, uint64_t, 1, 16, BLayout::RowMajor, 1, 8>;
+using Shape = Tile<Location::Vec, uint64_t, 4, 16, BankDistribution::Continuous, BLayout::RowMajor, 4, 8>;
+using Row = Tile<Location::Vec, uint64_t, 1, 16, BankDistribution::Continuous, BLayout::RowMajor, 1, 8>;
 
 TileWriter<SharedTile<Shape>> writer;
 for (size_t part = 0; part < 4; ++part) {
@@ -82,9 +82,9 @@ CUBE 执行矩阵乘。对于逻辑形状为 M×K 的 A 和 K×N 的 B，输出 
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Left  = CubeTileM16<float, 16, 16>;
-using Right = CubeTileN8<float, 16, 8>;
-using Acc   = CubeAccumulatorM16<float, 16, 8>;
+using Left  = CubeTileM16<float, 16, 16, BankDistribution::Continuous>;
+using Right = CubeTileN8<float, 16, 8, BankDistribution::Continuous>;
+using Acc   = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous>;
 
 void multiply(Acc &result, Left &a0, Right &b0, Left &a1, Right &b1) {
     Acc partial;
@@ -105,9 +105,9 @@ void multiply(Acc &result, Left &a0, Right &b0, Left &a1, Right &b1) {
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace shared_matmul {
-using A = SharedTile<SharedMatrixLeft<__half, 64, 32, 64, 32>>;
-using B = SharedTile<SharedMatrixRight<__half, 8, 32, 8, 32>>;
-using D = CubeAccumulatorM16<float, 16, 8, DYNAMIC, 8>;
+using A = SharedTile<SharedMatrixLeft<__half, 64, 32, BankDistribution::Continuous, 64, 32>>;
+using B = SharedTile<SharedMatrixRight<__half, 8, 32, BankDistribution::Continuous, 8, 32>>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, DYNAMIC, 8>;
 
 void product(D &d, A &a, B &b) {
     TMATMUL(d, a, b, fixp::keep_acc());
@@ -126,7 +126,7 @@ A 的有效形状为 64×32。B 的数学形状为 K×N，在默认转置设置�
 
 每个结果元素累加 32 项乘积。若 A/B 全为 1，D 的 512 个元素均为 32。后续可使用 TSTORE 把 D 写入 C 对应的 GM 区域；D 有效 64×8，按连续行存储共 512 个 float。Shared 输入由前序加载或单线程搬运发布，发布和就绪条件须在消费时满足，见 [Shared 存储合同](storage-boundaries.md)。
 
-尾部 M=20 时，使用动态有效行数的输出类型，A 按 Contiguous 连续放置时 D 的 20 个有效行按 Bank 依次为 16、4、0、0。零行 Bank 没有可读的有效元素。完整类型及 Local A/Shared B 的显式 groupM 重载见 [TMATMUL](isa/TMATMUL.md)。
+尾部 M=20 时，使用动态有效行数的输出类型，A 按 Continuous 放置时 D 的 20 个有效行按 Bank 依次为 16、4、0、0。零行 Bank 没有可读的有效元素。完整类型及 Local A/Shared B 的显式 groupM 重载见 [TMATMUL](isa/TMATMUL.md)。
 
 在 LinxISA 汇编中，两种形式都从 BSTART.TMATMUL 开始。Shared 形式用 B.IOS 绑定 Shared 矩阵输入：矩阵 B 可使用 Right 区（S24–S31）或 Normal 区（S1–S23），矩阵 A 使用 Normal 区，Local A 形式下 A 路以 S0 占位；TransB 仅对 Normal 区 B 有效，Right 区 B 按 [N,K] 存储且 K 连续、不可转置。B.IOT 绑定不再携带旧 PEMask 参数。B.DIM 的 LB0 表示核级的 groupM。判断 Shared 形式可直接看这个矩阵 bundle 中的 B.IOS。[LinxISA 指令定义](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/docs/block/execution/BSTART.TMATMUL.md#L83)
 

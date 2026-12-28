@@ -47,9 +47,9 @@ ROW 广播源可含多列；仅选择 slot 列作为每行广播值，其余列�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Matrix = Tile<Location::Vec, float, 32, 32>;
-using Rows = Tile<Location::Vec, float, 32, 1>;
-using Cols = Tile<Location::Vec, float, 1, 32>;
+using Matrix = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous>;
+using Rows = Tile<Location::Vec, float, 32, 1, BankDistribution::Continuous>;
+using Cols = Tile<Location::Vec, float, 1, 32, BankDistribution::Continuous>;
 void broadcast(Matrix &scaled, Matrix &biased, Matrix &x,
                 Rows &scale, Cols &bias) {
   TROWEXPANDMUL(scaled, x, scale);

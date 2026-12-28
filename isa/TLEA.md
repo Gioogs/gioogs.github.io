@@ -45,8 +45,8 @@ D/S 独立推导输出与输入视图类型；`dst` 为 out，`src` 为 in，`el
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using I = Tile<Location::Vec, int32_t, 8, 32>;
-using O = Tile<Location::Vec, int64_t, 8, 32>;
+using I = Tile<Location::Vec, int32_t, 8, 32, BankDistribution::Continuous>;
+using O = Tile<Location::Vec, int64_t, 8, 32, BankDistribution::Continuous>;
 void offsets(O &dst, I &index) { TLEA(dst, index, 16); }
 ```
 

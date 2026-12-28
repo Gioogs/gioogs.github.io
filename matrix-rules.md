@@ -84,10 +84,10 @@ scale 的 Local/Shared 存储必须与对应 primary 相同。Shared scale **不
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using A = CubeTileM16<float, 16, 16>;
-using B = CubeTileN8<float, 16, 8>;
-using D = CubeAccumulatorM16<float, 16, 8>;
-using Bias = CubeBias<float, 8>;
+using A = CubeTileM16<float, 16, 16, BankDistribution::Continuous>;
+using B = CubeTileN8<float, 16, 8, BankDistribution::Continuous>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous>;
+using Bias = CubeBias<float, 8, BankDistribution::Continuous>;
 void product(D &plain, D &biased, A &a, B &b, Bias &bias) {
   TMATMUL(plain, a, b);
   TMATMUL_BIAS(biased, a, b, bias, fixp::keep_acc());
@@ -104,16 +104,16 @@ a/b 全为 1，bias 全为 2 时，plain 每项为 16，biased 每项为 18。�
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace matrix_group70 {
-using A = CubeTileM32<__half, 32, 64, DYNAMIC, 35>;
-using B = SharedTile<SharedMatrixRight<__half, 8, 64, 8, 35>>;
-using MXA = CubeTileM32<__fp8_e4m3, 32, 64, DYNAMIC, 35>;
-using MXB = SharedTile<SharedMatrixRight<__fp8_e4m3, 8, 64, 8, 35>>;
-using SA = VecTileM32<__fp8_e8m0, 32, 4, DYNAMIC, 2>;
-using SB = SharedTile<Tile<Location::Vec, __fp8_e8m0, 8, 16,
+using A = CubeTileM32<__half, 32, 64, BankDistribution::Continuous, DYNAMIC, 35>;
+using B = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Continuous, 8, 35>>;
+using MXA = CubeTileM32<__fp8_e4m3, 32, 64, BankDistribution::Continuous, DYNAMIC, 35>;
+using MXB = SharedTile<SharedMatrixRight<__fp8_e4m3, 8, 64, BankDistribution::Continuous, 8, 35>>;
+using SA = VecTileM32<__fp8_e8m0, 32, 4, BankDistribution::Continuous, DYNAMIC, 2>;
+using SB = SharedTile<Tile<Location::Vec, __fp8_e8m0, 8, 16, BankDistribution::Continuous,
                            BLayout::RowMajor, 8, 2>>;
-using D = CubeAccumulatorM32<float, 32, 8, DYNAMIC, 8>;
-using Row = VecTileM32<float, 32, 1, DYNAMIC, 1>;
-using Bias = CubeBias<float, 8>;
+using D = CubeAccumulatorM32<float, 32, 8, BankDistribution::Continuous, DYNAMIC, 8>;
+using Row = VecTileM32<float, 32, 1, BankDistribution::Continuous, DYNAMIC, 1>;
+using Bias = CubeBias<float, 8, BankDistribution::Continuous>;
 void product(D &dst, Row &row, A &a, B &b) {
   TMATMUL(dst, a, b, fixp::keep_acc().row_max(row), size_t{70});
 }
@@ -149,14 +149,14 @@ primary有效元素均为1，C/bias均为2。两侧scale第0组为 `0x7f`、第1
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace matrix_scale_formats {
-using D = CubeAccumulatorM16<float, 16, 8>;
-using PackedA = CubeTileM16<__fp4_e2m1x2, 16, 64, 16, 34>;
-using HalfB = CubeTileN8<__half, 64, 8, 34, 8>;
-using E8Scale = VecTileM32<__fp8_e8m0, 32, 4, 16, 2>;
-using HiFA = CubeTileM16<__fp4_hif4x2, 16, 128, 16, 68>;
-using HiFB = CubeTileN8<__fp4_hif4x2, 128, 8, 68, 8>;
-using HiFScaleA = VecTileM32<uint32_t, 32, 2, 16, 2>;
-using HiFScaleB = VecTileM32<uint32_t, 32, 2, 8, 2>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous>;
+using PackedA = CubeTileM16<__fp4_e2m1x2, 16, 64, BankDistribution::Continuous, 16, 34>;
+using HalfB = CubeTileN8<__half, 64, 8, BankDistribution::Continuous, 34, 8>;
+using E8Scale = VecTileM32<__fp8_e8m0, 32, 4, BankDistribution::Continuous, 16, 2>;
+using HiFA = CubeTileM16<__fp4_hif4x2, 16, 128, BankDistribution::Continuous, 16, 68>;
+using HiFB = CubeTileN8<__fp4_hif4x2, 128, 8, BankDistribution::Continuous, 68, 8>;
+using HiFScaleA = VecTileM32<uint32_t, 32, 2, BankDistribution::Continuous, 16, 2>;
+using HiFScaleB = VecTileM32<uint32_t, 32, 2, BankDistribution::Continuous, 8, 2>;
 void packed(D &dst, PackedA &a, E8Scale &sa, HalfB &b) {
   TMATMUL_MX(dst, a, sa, b, fixp::keep_acc());
 }

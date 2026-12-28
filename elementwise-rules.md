@@ -99,8 +99,8 @@ M32 的 S64/U64 使用每逻辑列两个 CELL 的映射。三个源的全部有�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using F = Tile<Location::Vec, float, 32, 32, BLayout::RowMajor>;
-using U = Tile<Location::Vec, uint32_t, 32, 32, BLayout::RowMajor>;
+using F = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous, BLayout::RowMajor>;
+using U = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Continuous, BLayout::RowMajor>;
 
 // x/y/z 以及 bits/count 已由调用者初始化；输出对象与输入独立。
 void arithmetic(F &difference, F &product, F &fma,

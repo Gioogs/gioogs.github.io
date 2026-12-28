@@ -55,8 +55,8 @@ BroadcastByteOffset 为编译期字节偏移，默认 0。
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using D = Tile<Location::Vec, float, 32, 32>;
-using B = Tile<Location::Vec, float, 32, 1>;
+using D = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous>;
+using B = Tile<Location::Vec, float, 32, 1, BankDistribution::Continuous>;
 void example(D &dst, B &src) {
   TROWEXPAND(dst, src);
 }

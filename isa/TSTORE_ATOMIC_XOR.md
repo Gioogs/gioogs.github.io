@@ -70,7 +70,7 @@ void TSTORE_ATOMIC_XOR(G &dst, S &&src, P &&active);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 1, 32>;
+using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous>;
 using G = global_tensor<uint32_t, RowMajor<1, 32>>;
 void example(uint32_t *memory, V &src) {
   G dst(memory);
@@ -85,7 +85,7 @@ void example(uint32_t *memory, V &src) {
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Cube = VecTileM32<uint32_t, 32, 4>;
+using Cube = VecTileM32<uint32_t, 32, 4, BankDistribution::Continuous>;
 using Pred = PredicateTile<Cube>;
 using GM = global_tensor<uint32_t, RowMajor<32, 4>>;
 void selected_rows(uint32_t *memory, Cube &source, Cube &gate) {

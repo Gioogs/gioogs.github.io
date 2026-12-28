@@ -103,7 +103,7 @@ D 在 Local 重载中必须是完整 Local CUBE；`Shape` 是完整 Shared RowMa
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using D = VecTileM16<__half, 16, 16>;
+using D = VecTileM16<__half, 16, 16, BankDistribution::Continuous>;
 using G = global_tensor<const __half, RowMajor<20, 16>>;
 void example(D &dst, const __half *image) {
   G src(image);
@@ -125,7 +125,7 @@ void example(D &dst, const __half *image) {
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Local = VecTileM16<__half, 16, 16>;
+using Local = VecTileM16<__half, 16, 16, BankDistribution::Continuous>;
 using Image = global_tensor<const __half, RowMajor<20, 16>>;
 using Output = global_tensor<__half, RowMajor<20, 16>>;
 constexpr TIMG2COLParams image_params() {
@@ -157,7 +157,7 @@ void tail_to_gm(Local &dst, const __half *image, __half *output) {
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using ParentShape = Tile<Location::Vec, __half, 32, 16,
+using ParentShape = Tile<Location::Vec, __half, 32, 16, BankDistribution::Continuous,
                          BLayout::RowMajor, 20, 16>;
 using Shared = SharedTile<ParentShape>;
 using ImageView = global_tensor<const __half, RowMajor<20, 16>>;

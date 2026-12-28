@@ -52,8 +52,8 @@ D 为输出类型，S 为完整矩形源类型，B 为广播源类型。模板�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using D = Tile<Location::Vec, float, 2, 3>;
-using B = Tile<Location::Vec, float, 1, 3>;
+using D = Tile<Location::Vec, float, 2, 3, BankDistribution::Continuous>;
+using B = Tile<Location::Vec, float, 1, 3, BankDistribution::Continuous>;
 void example(D &dst, D &src0, B &src1) {
   TCOLEXPANDEX2DIF(dst, src0, src1);
 }

@@ -49,7 +49,7 @@ Local 输入为 Readable，输出为 Writable；两者 Part 几何、dtype 和�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, float, 32, 32>;
+using V = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous>;
 void example(V &dst, V &src) {
   GMOV(dst, uint64_t{0}, src);
 }

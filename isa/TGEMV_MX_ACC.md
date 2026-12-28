@@ -136,14 +136,14 @@ Attr 完整参数形式要求两个 scale 均存在（ScaleMask=3）。Options �
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tgemv_mx_acc_local {
-using D = CubeAccumulatorM16<float, 16, 8, 1, 8>;
-using Row = VecTileM16<float, 16, 2, 1, 1>;
-using A16 = CubeTileM16<__half, 16, 64, 1, 35>;
-using B16 = CubeTileN8<__half, 64, 8, 35, 8>;
-using A8 = CubeTileM16<__fp8_e4m3, 16, 64, 1, 35>;
-using B8 = CubeTileN8<__fp8_e4m3, 64, 8, 35, 8>;
-using SA = VecTileM32<__fp8_e8m0, 32, 4, 1, 2>;
-using SB = VecTileM32<__fp8_e8m0, 32, 4, 8, 2>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, 1, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, 1, 1>;
+using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Continuous, 1, 35>;
+using B16 = CubeTileN8<__half, 64, 8, BankDistribution::Continuous, 35, 8>;
+using A8 = CubeTileM16<__fp8_e4m3, 16, 64, BankDistribution::Continuous, 1, 35>;
+using B8 = CubeTileN8<__fp8_e4m3, 64, 8, BankDistribution::Continuous, 35, 8>;
+using SA = VecTileM32<__fp8_e8m0, 32, 4, BankDistribution::Continuous, 1, 2>;
+using SB = VecTileM32<__fp8_e8m0, 32, 4, BankDistribution::Continuous, 8, 2>;
 
 void scale0(D &by_attr, D &by_options, Row &row, D &c, A16 &a, B16 &b) {
   TGEMV_MX_ACC(by_attr, c, b, a);

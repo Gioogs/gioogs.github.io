@@ -65,7 +65,7 @@ void MSCATTER_INC(uint64_t base, I &&index, V &&limit,
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 1, 32>;
+using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous>;
 void example(uint64_t base, V &index, V &value) {
   MSCATTER_INC(base, index, value, 32);
 }
@@ -82,7 +82,7 @@ base 指向对齐的 32 个可读写 U32，index[0,c]=4*c；所有输入已定�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 1, 32>;
+using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous>;
 void example_with_range(uint64_t base, V &index, V &value) {
   MSCATTER_INC(base, index, value, 32, IndexedByteRange{0,124});
 }
