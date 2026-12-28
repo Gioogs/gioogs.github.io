@@ -26,8 +26,8 @@ Tile 模板以静态常量 `Distribution` 暴露 `Dist` 取值，算子读取该
 | --- | --- |
 | Loc | Vec、Left、Right、Acc、Bias 等操作数角色 |
 | Element | backing dtype；packed 低精度类型不能按 C++ sizeof 推导逻辑元素数 |
-| Rows/Cols | 编译期物理行列，元素单位 |
-| ValidRows/ValidCols | 有效行列；默认覆盖物理矩形，DYNAMIC 表示运行时维度 |
+| Rows/Cols | 编译期物理行列，元素单位。RowMajor 为整块行列；CUBE 的 Rows 为每 Bank 物理行块，Tile 的物理行数为四个 Bank 合计 |
+| ValidRows/ValidCols | 有效行列；默认取 Rows/Cols，DYNAMIC 表示运行时维度。CUBE 的有效行数为跨四个 Bank 合计 |
 | Layout | RowMajor、ColMajor 或 CubeM16/CubeM32/CubeN8，操作逐项限制 |
 | SubLayout/FractalSize | boxed 存储配置；不能凭默认 Tile 能构造就推定算子支持 boxed |
 | Pad/Compact/ElementProfile | 存储 profile 参数，由类型定义固定 |
@@ -110,7 +110,7 @@ RowMajor 物理形状按以下规则匹配容量：
 - FP32、FP16、BF16 及架构允许按行成对存储的 packed 类型具有非二次幂物理列数路径，完整行存储须装入容量。各操作页进一步规定可用的类型配对。
 - packed 类型按各行的存储单元分别取整。例如 17 个四位元素的一行占 9 B；32 行占 288 B，选择 512 B 容量。
 
-CUBE 的物理几何按布局独立推导。M16/M32 使用其 CELL 映射和容量确定物理行列；N8 使用对应矩阵角色的几何规则。参见 [布局规则](layout-rules.md) 与 [矩阵规则](matrix-rules.md)。有效形状改变时，既有分配容量和物理映射保持不变。
+CUBE 的物理几何按布局独立推导。M16/M32 使用其 CELL 映射和容量确定物理行列：名称中的 16/32 为每 Bank 物理行块，Tile 的物理行数为四个 Bank 合计（4×每 Bank 行块）；N8 使用对应矩阵角色的几何规则。有效行数按 [Bank 行分布](#bank-行分布) 落入各 Bank，可超过每 Bank 行块，上限为四个 Bank 合计。参见 [布局规则](layout-rules.md) 与 [矩阵规则](matrix-rules.md)。有效形状改变时，既有分配容量和物理映射保持不变。
 
 ### Local 与 Shared 分配容量
 
@@ -185,7 +185,7 @@ void exp_difference(FloatPart &dst, Bits &a, Bits &b) {
 
 ## 常用 CUBE 别名
 
-下列别名模板参数均为 `<Element, Rows, Cols, ValidRows=Rows, ValidCols=Cols>`。
+下列别名模板参数均为 `<Element, Rows, Cols, ValidRows=Rows, ValidCols=Cols>`。Rows 为每 Bank 物理行块，ValidRows 为跨四个 Bank 的有效行合计：默认等于 Rows（全部落入首个 Bank），显式指定或 DYNAMIC 时可到 4×Rows。
 
 | 别名 | 角色 | 布局 |
 | --- | --- | --- |
@@ -307,7 +307,7 @@ Readable/Writable 约束解决角色合法性；算子仍须独立检查存储�
 
 ## 有效维度与输出元数据
 
-具有 `UserValidCol = 0, UserValidRow = 0` 的逐元素接口按每一轴独立选择有效维度：非零参数为本次覆写，零参数取第一数值输入计算视图的有效维度。TAND/TOR/TXOR 的双谓词重载取 src0 的 U8 存储视图，具体重载选择表见对应操作页。普通 Tile 的默认维度按上述库侧元数据取得；Reader 片段取本次 Part 描述中的有效维度，显式传入 read 的维度优先于 Part 模板默认值。例如 Part 模板有效行数为 16 而 read 显式传入 4 行时，消费者默认使用 4 行。Writer 描述保存的 Part 有效维度供按目标选择区域的操作使用；按输入选择区域的操作使用上述来源，绑定方式见 [Writer 的维度与范围绑定](writer.md#维度与范围绑定)。不能把 DYNAMIC 的 -1 转为无符号维度。本次计算的两轴均须为正，不超过各计算视图的物理行列；所有输入须具有本次计算所需的有效元素，输出物理容量须容纳结果。
+具有 `UserValidCol = 0, UserValidRow = 0` 的逐元素接口按每一轴独立选择有效维度：非零参数为本次覆写，零参数取第一数值输入计算视图的有效维度。TAND/TOR/TXOR 的双谓词重载取 src0 的 U8 存储视图，具体重载选择表见对应操作页。普通 Tile 的默认维度按上述库侧元数据取得；Reader 片段取本次 Part 描述中的有效维度，显式传入 read 的维度优先于 Part 模板默认值。例如 Part 模板有效行数为 16 而 read 显式传入 4 行时，消费者默认使用 4 行。Writer 描述保存的 Part 有效维度供按目标选择区域的操作使用；按输入选择区域的操作使用上述来源，绑定方式见 [Writer 的维度与范围绑定](writer.md#维度与范围绑定)。不能把 DYNAMIC 的 -1 转为无符号维度。本次计算的两轴均须为正，不超过各计算视图的物理行列（CUBE 布局的物理行数按四个 Bank 合计，见[按布局查约束](#按布局查约束)）；所有输入须具有本次计算所需的有效元素，输出物理容量须容纳结果。
 
 输出的实际有效形状由各操作的语义及本次维度绑定决定。静态类型和动态类型均可承载尾片，输出物理容量须容纳本次结果。硬件结果描述符按操作语义更新；除操作页明确规定库侧元数据更新外，输出对象的库侧维度保持原值，getter 不自动读回硬件形状。后续操作须绑定实际合法的有效区域，可使用操作的显式维度参数或 Reader 的显式 Part 维度；不得仅凭 getter 返回值推定硬件结果的有效区域。Writer 的 Parent 覆盖与 Part 绑定遵守组装合同；归约、转换和 Bank 行分布的结果形状分别按对应操作解释。
 

@@ -37,7 +37,7 @@ GM 与当前 Core 的 Shared Memory 之间的按字节矩形搬运，入口与�
 
 ## TPREFETCH
 
-为四个 PE 请求 GM 矩形预取，没有 Tile 输出，也不更新有效区元数据。新库接受可读 RowMajor GlobalMemoryView，包括 global_tensor 的动态视图及 subview；按视图绑定基址、物理列数和元素行距。物理列数须为非零二次幂且覆盖 valid_col，行距须覆盖所访问列。valid_col、valid_row 均为元素数量，无默认值，正值且不超过源形状。调用不替代 TLOAD 或同步；不能把预取完成当作数据已装入 Tile。
+为四个 Bank 请求 GM 矩形预取，没有 Tile 输出，也不更新有效区元数据。新库接受可读 RowMajor GlobalMemoryView，包括 global_tensor 的动态视图及 subview；按视图绑定基址、物理列数和元素行距。物理列数须为非零二次幂且覆盖 valid_col，行距须覆盖所访问列。valid_col、valid_row 均为元素数量，无默认值，正值且不超过源形状。调用不替代 TLOAD 或同步；不能把预取完成当作数据已装入 Tile。
 
 ## 示例
 

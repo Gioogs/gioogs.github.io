@@ -30,6 +30,6 @@
   <text class="value" x="619" y="94">仅发出预取请求</text>
   <text class="note" x="619" y="115">无 Tile 输出</text>
   <text class="note" x="370" y="268">TPREFETCH(src, 32, 16)   ·   有效列数 32，有效行数 16</text>
-  <text class="note" x="370" y="292">为四个 PE 请求 GM 矩形预取，不更新有效区元数据。</text>
+  <text class="note" x="370" y="292">为四个 Bank 请求 GM 矩形预取，不更新有效区元数据。</text>
   <text class="note" x="370" y="316">预取不能替代 TLOAD 或同步，预取完成也不表示数据已装入 Tile。</text>
 </svg>
