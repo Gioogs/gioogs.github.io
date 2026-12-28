@@ -31,7 +31,7 @@ TMATMUL 计算 A[M,K]×B[K,N]；TGEMV 参数先写 mtx 后写 vec，但数学运
 | d / dst / 基础 TMATMUL 的 c | out；不读取旧结果；dtype 由 options 决定 |
 | ACC 的 c | in；AccType、M×N；与 d 不同 Tile 索引 |
 | a / vec | in；Left，M×K / 1×K |
-| b / mtx | in；Right，逻辑 K×N |
+| b / mtx | in；Right 角色，逻辑 K×N；存储可为 Local、Shared Normal（S1–S23）或 Shared Right（S24–S31） |
 | bias | in；1×N，沿 M 广播，不能传完整 C 代替 |
 | scale_a / sa / svec | in；A/vec 的分组 scale |
 | scale_b / sb / smtx | in；B/mtx 的分组 scale |
@@ -46,9 +46,17 @@ TMATMUL 计算 A[M,K]×B[K,N]；TGEMV 参数先写 mtx 后写 vec，但数学运
 
 普通矩阵的浮点输入产生 FP32 累加；有符号输入产生 S32，无符号输入产生 U32。完整 dtype 配对见 [TMATMUL_ACC](isa/TMATMUL_ACC.md#类型布局与容量)。Local Left 为 M16/M32、Right 为 N8、D/C 为同一 M 布局。GEMV 仅 Local，Left 的有效行数为 1；不支持 Shared、transpose 或 CScale。
 
-Shared TMATMUL 只接受 Local-A/Shared-B 或 Shared-A/Shared-B。Shared A 在 TransA=0 时存 groupM×K，置位后存 K×groupM；Shared B 固定按 N×K 存储，0.60 起不再支持 TransB。Local B 始终按逻辑 K×N 描述。groupM 的 Bank 行分布及尾行见 TMATMUL_ACC，不能将 groupM 当作单个 Bank 的行数。
+Shared TMATMUL 只接受 Local-A/Shared-B 或 Shared-A/Shared-B。只有 Normal 主输入可以转置，B 能否转置按存储区域区分（设逻辑 B 为 K×N）：
 
-Shared 槽位按数据用途分配：普通值只使用 Normal 区 S1–S23；Right 区 S24–S31 仅作矩阵 B，按 [N,K] 存储且不可转置；Shared-A 形式下 Local A 用 S0 占位。Shared ScaleB 独立使用 Normal 区，不占用 Right。
+| B 所在位置 | TransB=0 | TransB=1 |
+| --- | --- | --- |
+| Local B | 逻辑 K×N | 不支持 |
+| Shared Normal（S1–S23） | 存储 [N,K] | 存储 [K,N] |
+| Shared Right（S24–S31） | 存储 [N,K]，K 连续 | 不支持 |
+
+Shared A 在 TransA=0 时存 groupM×K，置位后存 K×groupM。打包四位的 Shared 输入要求 K、父 Tile 物理列数和存储有效列数均为偶数；四位 Shared A 转置时 groupM 须为偶数，四位 Shared B 转置时 N 须为偶数。groupM 的 Bank 行分布及尾行见 TMATMUL_ACC，不能将 groupM 当作单个 Bank 的行数。
+
+Shared 槽位按数据用途分配：普通值只使用 Normal 区 S1–S23；矩阵 A 只使用 Normal 区（S1–S23），矩阵 B 可用 S1–S31，其中 Right 区 S24–S31 仅作矩阵 B，按 [N,K] 存储且 K 连续、不可转置；Shared-A 形式下 Local A 用 S0 占位。两个主矩阵可在 Normal 区同名，读取同一版本并分别检查形状与转置。Shared ScaleA/ScaleB 均使用 Normal 区（S1–S23），即使 B 位于 Right 区；ScaleB 形状不随主矩阵转置。
 
 ## MX 重载约束
 
@@ -67,7 +75,7 @@ MX 的 FP16/BF16 路径不带 scale；E4M3/E5M2/E2M1/E1M2 需要 UE8M0 scale，�
 
 Matrix-MX与GEMV-MX需要Local scale时，该scale的M/N主维度须不超过32；Shared scale按其普通Shared容量和形状校验。
 
-scale 的 Local/Shared 存储必须与对应 primary 相同。Shared scale **不随 TransA 转置**，转置只影响 primary；Shared B 本身不再支持转置。B scale 的语义索引是 [g,n]，物理索引是 [n,g]。UE8M0 一个 CELL 为 32×4，U32 为 32×1；先重复 K-group，再重复行/N 块。HiF4 字解释见 [数值与编码](numerics.md)。
+scale 的 Local/Shared 存储必须与对应 primary 相同。Shared scale **不随 TransA/TransB 转置**，转置只影响 primary；TransB 仅对 Normal 区 Shared B 有效。B scale 的语义索引是 [g,n]，物理索引是 [n,g]。UE8M0 一个 CELL 为 32×4，U32 为 32×1；先重复 K-group，再重复行/N 块。HiF4 字解释见 [数值与编码](numerics.md)。
 
 无 scale、仅 A scale、仅 B scale 的公开重载用于符合 dtype 的组合，不能为了省参数删除必要 scale。完整 options 形式的 ScaleMask 必须与类型一致；GEMV 中 bit0 是 vec，虽然 vec 在参数列表后面。缺省 3 仅适合两侧均需 scale 的情况。
 

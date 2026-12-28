@@ -108,7 +108,7 @@ Options 还支持标量/向量量化、PReLU/LReLU、RowMax/GroupMax。量化模
 
 ### groupM 与 Bank 的行分布
 
-D 为 Local CUBE，物理 M 布局随 groupM 选择：groupM≤64 时为 M16，每 Bank 物理行块为 16；否则为 M32，每 Bank 物理行块为 32。有效行按 Contiguous 落入各 Bank，第 i 个 Bank 的实际有效行数为：
+D 为 Local CUBE，物理 M 布局随 groupM 选择：groupM≤64 时为 M16，每 Bank 物理行块为 16；否则为 M32，每 Bank 物理行块为 32。主结果和已启用的 GroupMax 继承 Local A 的分片边界：下列公式描述 Local A 已按 Contiguous 放置时的输出；使用 Shared A 时结果固定按 Contiguous 分配。第 i 个 Bank 的实际有效行数为：
 
 ```text
 validM(i) = clamp(groupM - i * rowsPerBank, 0, rowsPerBank)
@@ -273,7 +273,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | Local A | CUBE_M16 或 CUBE_M32，与 D 同 M 布局，逻辑 M×K |
 | Local B | CUBE_N8，逻辑 K×N，不允许 TransB |
 | Shared A | 非 boxed RowMajor；TransA=0 为 groupM×K，TransA=1 为 K×groupM |
-| Shared B | 非 boxed RowMajor；固定按 N×K 存储于 Right 区（S24–S31），不再支持 TransB |
+| Shared B | 非 boxed RowMajor；Normal 区（S1–S23）TransB=0 存 [N,K]、TransB=1 存 [K,N]；Right 区（S24–S31）存 [N,K] 且 K 连续，不支持 TransB |
 | C/D | Local CUBE_M16/M32，布局相同，有效行列相同；无转换时容量相同 |
 
 A/B 有效 K 必须相同。Local M16 最多 16 行，M32 最多 32 行；N/K 还须可由所选 dtype 的 CELL 物理存储承载。Shared 输入必须已经完成 generation 发布。

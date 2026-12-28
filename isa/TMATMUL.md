@@ -165,7 +165,7 @@ constexpr auto acc_hint() const;
 | `row_max(input, output)` | 输入/输出分离，将已有 row maximum 纳入结果，均为 M×1 |
 | `group_max<GroupN>(output)` | 输出，M×ceil(N/GroupN)；GroupN 为 8/16/32/48/64/80/96/112/128 |
 | `max_abs()` | 作用于已经启用的 RowMax/GroupMax；至少启用一个 |
-| `transpose_a()` / `transpose_b()` | 仅对应 Shared primary，不转置 Local 或 MX scale |
+| `transpose_a()` / `transpose_b()` | 仅对应 Shared primary，不转置 Local 或 MX scale；`transpose_b()` 仅对 Normal 区 Shared B 有效 |
 | `cscale_enable()` | 只设置属性，默认 Enable=true；不会提供 scale operand，启用后仍须合法的 cscale Tile |
 | `cscale(scale)` | 输入，Local U8 CUBE_M32 M×1；仅 FP32 TMATMUL_ACC/TMATMUL_MX_ACC |
 | `raw_acc()` | CCTRL[0]，发布真实可读 accumulator D；禁止最终转换、激活及辅助 reduction |
@@ -175,7 +175,7 @@ constexpr auto acc_hint() const;
 
 `groupM`：核级行数 1..128，仅 TMATMUL Local-A/Shared-B 形式；有 options 时位于其后。B 使用 SharedTile 时（A 可为 Local 或 Shared），groupM 指定输出 D 的核级总行数，一次调用完成整个 groupM×N 的计算。
 
-D 为 Local CUBE，物理 M 布局随 groupM 选择：groupM≤64 时为 M16，每 Bank 物理行块为 16；否则为 M32，每 Bank 物理行块为 32。有效行按 Contiguous 落入各 Bank，第 i 个 Bank 的实际有效行数为：
+D 为 Local CUBE，物理 M 布局随 groupM 选择：groupM≤64 时为 M16，每 Bank 物理行块为 16；否则为 M32，每 Bank 物理行块为 32。主结果和已启用的 GroupMax 继承 Local A 的分片边界：下列公式描述 Local A 已按 Contiguous 放置时的输出；使用 Shared A 时结果固定按 Contiguous 分配。第 i 个 Bank 的实际有效行数为：
 
 ```
 validM(i) = clamp(groupM - i * rowsPerBank, 0, rowsPerBank)
@@ -265,7 +265,7 @@ REQ/DEQ/SHIFT 和 QS322 类接受 S32 accumulator；QF322 类接受 FP32。U32 �
 | Local A | CUBE_M16 或 CUBE_M32，与 D 同 M 布局，逻辑 M×K |
 | Local B | CUBE_N8，逻辑 K×N，不允许 TransB |
 | Shared A | 非 boxed RowMajor；TransA=0 为 groupM×K，TransA=1 为 K×groupM |
-| Shared B | 非 boxed RowMajor；固定按 N×K 存储于 Right 区（S24–S31），不再支持 TransB |
+| Shared B | 非 boxed RowMajor；Normal 区（S1–S23）TransB=0 存 [N,K]、TransB=1 存 [K,N]；Right 区（S24–S31）存 [N,K] 且 K 连续，不支持 TransB |
 | D | Local CUBE_M16/M32 |
 
 下列别名模板参数均为 `<Element, Rows, Cols, ValidRows=Rows, ValidCols=Cols>`：

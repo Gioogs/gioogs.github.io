@@ -439,7 +439,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | Local A | CUBE_M16 或 CUBE_M32，与输出同 M 布局，逻辑 M×K |
 | Local B | CUBE_N8，逻辑 K×N，不允许 TransB |
 | Shared A | 非 boxed RowMajor；TransA=0 为 groupM×K，TransA=1 为 K×groupM |
-| Shared B | 非 boxed RowMajor；固定按 N×K 存储于 Right 区（S24–S31），不再支持 TransB |
+| Shared B | 非 boxed RowMajor；Normal 区（S1–S23）TransB=0 存 [N,K]、TransB=1 存 [K,N]；Right 区（S24–S31）存 [N,K] 且 K 连续，不支持 TransB |
 | A 侧 scale | Local CUBE_M32，有效形状 M×G_A；或与 A 同为 Shared |
 | B 侧 scale | Local CUBE_M32，有效形状 N×G_B；或与 B 同为 Shared |
 | bias | Local CUBE_N8，逻辑 1×N，沿 M 广播 |
@@ -449,7 +449,7 @@ A/B 有效 K 必须相同。Local M16 最多 16 行，M32 最多 32 行；N/K �
 
 - MX 的 FP16/BF16 路径不带 scale；E4M3/E5M2/E2M1/E1M2 需要 UE8M0 scale，每 32 个 K 元素一组。Matrix-MX 的 HiF4 需要 U32 scale，每 64 个 K 元素一组；HiF4 不因此加入普通 Matrix 或 GEMV 类型集合。两侧独立计算 G=ceil(K/group_size)，尾组合法。
 - 需要 Local scale 时，该 scale 的 M/N 主维度须不超过 32；Shared scale 按其普通 Shared 容量和形状校验。
-- scale 的 Local/Shared 存储必须与对应 primary 相同。Shared scale 不随 TransA 转置，转置只影响 primary；Shared B 本身不再支持转置。B scale 的语义索引是 [g,n]，物理索引是 [n,g]。UE8M0 一个 CELL 为 32×4，U32 为 32×1；先重复 K-group，再重复行/N 块。
+- scale 的 Local/Shared 存储必须与对应 primary 相同。Shared scale 不随 TransA/TransB 转置，转置只影响 primary；TransB 仅对 Normal 区 Shared B 有效。B scale 的语义索引是 [g,n]，物理索引是 [n,g]。UE8M0 一个 CELL 为 32×4，U32 为 32×1；先重复 K-group，再重复行/N 块。
 - 普通矩阵的浮点输入产生 FP32 累加；有符号输入产生 S32，无符号输入产生 U32。完整 dtype 配对见 [TMATMUL_ACC dtype 配对](TMATMUL_ACC.md#类型布局与容量)。
 - A/B 可以取同一行内的不同类型，不能跨行混合；S8×U8 不合法。
 - packed 低精度类型不能按 C++ 的 `sizeof` 推导逻辑元素数。

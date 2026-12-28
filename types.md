@@ -248,7 +248,7 @@ using SharedMatrixRight =
          ValidRows, ValidCols>;
 ```
 
-这些别名定义带Left/Right角色的RowMajor形状；Shared存储对象写为 `SharedTile<SharedMatrixLeft<...>>` 或 `SharedTile<SharedMatrixRight<...>>`。Rows/Cols描述存储轴。A的未转置有效形状为groupM×K；B的未转置有效形状为N×K。转置时分别按K×groupM和K×N准备存储。动态有效维度沿用Tile的DYNAMIC和构造规则。
+这些别名定义带Left/Right角色的RowMajor形状；Shared存储对象写为 `SharedTile<SharedMatrixLeft<...>>` 或 `SharedTile<SharedMatrixRight<...>>`。Left/Right 是操作数角色标记，与运行时槽位无关：矩阵 B 无论位于 Normal 区（S1–S23）或 Right 区（S24–S31），都用 `SharedMatrixRight` 描述，能否转置按[矩阵公共规则](matrix-rules.md#布局与-dtype)的存储区域表区分。Rows/Cols描述存储轴。A的未转置有效形状为groupM×K；B的未转置有效形状为N×K。转置时分别按K×groupM和K×N准备存储。动态有效维度沿用Tile的DYNAMIC和构造规则。
 
 ```cpp
 using AShape = SharedMatrixLeft<__half, 32, 16, 20, 16>;

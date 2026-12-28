@@ -187,7 +187,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | Local A | CUBE_M16 或 CUBE_M32，与输出同 M 布局，逻辑 M×K |
 | Local B | CUBE_N8，逻辑 K×N，不允许 TransB |
 | Shared A | 非 boxed RowMajor；TransA=0 为 groupM×K，TransA=1 为 K×groupM |
-| Shared B | 非 boxed RowMajor；固定按 N×K 存储于 Right 区（S24–S31），不再支持 TransB |
+| Shared B | 非 boxed RowMajor；Normal 区（S1–S23）TransB=0 存 [N,K]、TransB=1 存 [K,N]；Right 区（S24–S31）存 [N,K] 且 K 连续，不支持 TransB |
 | bias | Local CUBE_N8，逻辑 1×N，沿 M 广播 |
 | `c` | Local CUBE_M16/M32，逻辑 M×N |
 
