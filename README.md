@@ -8,7 +8,7 @@
 
 | 入口 | 内容 |
 | --- | --- |
-| [操作索引](#操作索引) | 按功能查询 129 个操作页和 262 条重载。 |
+| [操作索引](#操作索引) | 按功能查询 129 个操作页和 261 条重载。 |
 | [Reader](reader.md) · [Writer](writer.md) | 公开声明、动态形状、迭代器和完整示例；Writer 支持的操作清单见 Writer 页。 |
 | [编程模型](programming-model.md) | 单线程算子、Bank 行分布、CUBE 矩阵乘和 FP4 Attention 分片。 |
 | [常用术语](terms.md) | Tile、GM、Bank、存储位置与操作数协议等术语速查。 |

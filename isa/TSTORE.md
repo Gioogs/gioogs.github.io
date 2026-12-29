@@ -2,7 +2,7 @@
 ---
 # TSTORE
 
-把已定义 Local 源的有效矩形写入 [GM](../terms.md#常用术语)；CUBE 源按逻辑元素转换为 GM ND 排列。Shared 源不可直接写回 GM，须先搬运到 Local。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
+把已定义 Local 源的有效矩形写入 [GM](../terms.md#常用术语)；CUBE 源按逻辑元素转换为 GM ND 排列。Shared 源不可直接写回 GM：Normal 区（S1–S23）先经 [TMOV](TMOV.md) 搬运到 Local；Right 区（S24–S31）仅由 FP16 TLOAD 直装、不参与 TMOV，需要写回 GM 的数据应保留在可写回的 Local 中。声明于 `<common/pto_tileop.hpp>`，命名空间 `pto`。
 
 ## 指令示意图
 
@@ -33,7 +33,7 @@ template <GlobalMemoryView G, Readable S>
 void TSTORE(G &dst, S &&src);
 ```
 
-仅此一个公开形式。Shared 源不参与重载解析，`SharedReadable` 实参匹配失败；需要写出 Shared 数据时先以 [TMOV](TMOV.md) 搬运到 Local。
+仅此一个公开形式。Shared 源不参与重载解析，`SharedReadable` 实参匹配失败；需要写出 Normal 区 Shared 数据时先以 [TMOV](TMOV.md) 搬运到 Local，Right 区数据无 TMOV 出口、写回 GM 应保留 Local 载体。
 
 ### 模板参数
 
@@ -49,7 +49,7 @@ void TSTORE(G &dst, S &&src);
 | `dst` | out（GM 内存） | 可写 GM 视图；其指向的 GM 内存接收结果 | 必填 |
 | `src` | in | 已定义的输入计算视图 | 必填 |
 
-该重载接收 Local 源；Shared 数据须先搬运到 Local。
+该重载接收 Local 源；Normal 区 Shared 数据须先搬运到 Local，Right 区无搬运出口。
 
 ## 示例
 
@@ -70,7 +70,7 @@ void example(float *output, V &src) {
 
 ### 故障边界
 
-Shared 值写回 GM 须先以 [TMOV](TMOV.md) 搬运到 Local，再调用本操作。
+Shared 值写回 GM：Normal 区（S1–S23）先以 [TMOV](TMOV.md) 搬运到 Local 再调用本操作；Right 区（S24–S31）不参与 TMOV，需要写回 GM 的数据应保留在 Local 中。
 
 ## 类型、布局与容量
 
@@ -91,7 +91,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | `dst` | 可写 GlobalMemoryView。目标 GM 必须可写，元素类型与存储源匹配 |
 | GM 范围 | GM dtype、可访问范围与源有效矩形必须匹配。GM 形状和步长约束仍按本页传输规则检查，不能仅凭满足类型协议省略地址、范围和权限要求 |
 | GM 视图 | 运行时构造的 rows/cols 必须与 Layout 的非 DYNAMIC 维度相等；行距不得小于 cols，视图跨度须有底层存储覆盖。`subview` 的矩形必须在父视图内 |
-| `src` 的来源 | Shared 值须经 `TMOV` 等入口先落到 Local，本操作不再接收 SharedReadable |
+| `src` 的来源 | Normal 区 Shared 值经 `TMOV` 落到 Local；Right 区（S24–S31）无 TMOV 出口。本操作不接收 SharedReadable |
 | 内存故障 | 普通 `TSTORE` 在首个内存故障处停止，先前完成的写入和事件可保留 |
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

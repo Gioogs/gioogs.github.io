@@ -79,7 +79,7 @@ void TLOAD(D &&dst, const G &src);
 
 `Pad` 为 Local CUBE 尾部填充值，取 Zero、Max、Min 或 Null，仅 CUBE 重载有效。返回值形式 `TLOAD<shp>(src)` 直接返回完整 SharedTile。
 
-Shared 加载由本线程一次调用发布完整目标。GM 直装矩阵 B 的 Right SREG（S24–S31）暂仅支持 FP16，非 FP16 须先加载到 Local 或 Normal 区再搬运。
+Shared 加载由本线程一次调用发布完整目标。矩阵 B 的 Right SREG（S24–S31）由 FP16 TLOAD 直装定义，仅接受 FP16，不参与 TMOV；其他 dtype 的矩阵 B 装载到 Normal 区（S1–S23）的 SharedMatrixRight，能否转置按矩阵操作的存储区域表执行。
 
 ## 示例
 
@@ -124,7 +124,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | 目标有效区域 | 正行列数且不超过物理形状，GM 对应地址可访问 |
 | `Pad` | 仅对 CUBE 转换重载有效 |
 | Shared 结果 | generation 必须完成发布才能被消费者使用 |
-| 直装 Right（S24–S31） | 暂仅支持 FP16；非 FP16 直装需规范裁决，先经 Local 或 Normal 区搬运 |
+| 直装 Right（S24–S31） | 由 FP16 TLOAD 直装定义，仅接受 FP16，不参与 TMOV；其他 dtype 的矩阵 B 装载到 Normal 区（S1–S23） |
 | GM 故障 | 普通加载在首个 GM 故障处停止；先前完成的读取事件及部分目标数据可能保留，部分 Local 结果或 Shared generation 尚未构成完整就绪结果 |
 
 编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同，见[类型与调用检查](../types.md#类型与调用检查)。

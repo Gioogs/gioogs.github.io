@@ -12,6 +12,8 @@
 | [Local](types.md#local-与-shared-分配容量) | 单对象分配容量 128 B～64 KiB；编码为 B.IOT SizeCode 1..10 |
 | [Shared](types.md#shared-与-gm) | `SharedTile<LocalTile>` 使用对应 Tile 的 dtype/几何描述 Shared 存储；Shared 数据由相应 producer 写入，必须由合法 producer 发布后才能读。单对象分配容量 128 B～256 KiB；编码为 B.IOS SizeCode 1..12 |
 | [GM](types.md#shared-与-gm) | 全局内存 |
+| [Normal 区 / Right 区](storage-boundaries.md#shared-与矩阵的存储合同) | Shared 槽位两区：Normal 为 S1–S23，可按 TMOV 与 Local 搬运；Right 为 S24–S31，仅矩阵右输入，由 FP16 TLOAD 直装，不参与 TMOV |
+| [组装（B.VIEW.DST）](writer.md#shared-writer目标身份与阶段透传) | Writer 提交输出片段的底层指令，编码为 B.VIEW.DST（旧称 B.ASSEMBLE）；Reader 选择输入片段对应 B.VIEW.SRC |
 | [GM 视图](types.md#globalmemoryview) | `GlobalMemoryView` 是 GM 内存视图的模板约束，`global_tensor<Element, Layout>` 属于该协议，用 GM 指针建立外部矩阵视图，不分配内存；`TLOAD`/`TSTORE` 使用它的形状和步长。`subview` 是内存视图操作，与 TileReader 的 CELL 分片不同 |
 | [CELL](types.md#单位padding-与掩码) | CELL 为 128 字节。Reader/Writer `cell_offset`：128 B CELL，字节偏移为 128×`cell_offset` |
 | [设备函数](programming-model.md#单线程计算一块数据) | 本手册所有示例为设备函数片段；完整调用模型见[编程模型](programming-model.md) |

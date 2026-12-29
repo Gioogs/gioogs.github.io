@@ -56,7 +56,7 @@ Shared TMATMUL 只接受 Local-A/Shared-B 或 Shared-A/Shared-B。只有 Normal 
 
 Shared A 在 TransA=0 时存 groupM×K，置位后存 K×groupM。打包四位的 Shared 输入要求 K、父 Tile 物理列数和存储有效列数均为偶数；四位 Shared A 转置时 groupM 须为偶数，四位 Shared B 转置时 N 须为偶数。groupM 的 Bank 行分布及尾行见 TMATMUL_ACC，不能将 groupM 当作单个 Bank 的行数。
 
-Shared 槽位按数据用途分配：普通值只使用 Normal 区 S1–S23；矩阵 A 只使用 Normal 区（S1–S23），矩阵 B 可用 S1–S31，其中 Right 区 S24–S31 仅作矩阵 B，按 [N,K] 存储且 K 连续、不可转置；Shared-A 形式下 Local A 用 S0 占位。两个主矩阵可在 Normal 区同名，读取同一版本并分别检查形状与转置。Shared ScaleA/ScaleB 均使用 Normal 区（S1–S23），即使 B 位于 Right 区；ScaleB 形状不随主矩阵转置。
+Shared 槽位按数据用途分配：普通值只使用 Normal 区 S1–S23；矩阵 A 只使用 Normal 区（S1–S23），矩阵 B 可用 S1–S31，其中 Right 区 S24–S31 仅作矩阵 B，由 FP16 TLOAD 直装、不参与 TMOV，按 [N,K] 存储且 K 连续、不可转置；Shared-A 形式下 Local A 用 S0 占位。两个主矩阵可在 Normal 区同名，读取同一版本并分别检查形状与转置。Shared ScaleA/ScaleB 均使用 Normal 区（S1–S23），即使 B 位于 Right 区；ScaleB 形状不随主矩阵转置。
 
 ## MX 重载约束
 

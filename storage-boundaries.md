@@ -4,6 +4,8 @@
 
 Local、Shared 分片都使用 Reader/Writer 选择片段；Shared 的 generation 发布另受本页约束。支持分片不免除每个操作的布局、物理行距和容量检查。
 
+Shared 槽位分两个区域：Normal 区（S1–S23）可按 TMOV 的布局和类型约束与 Local 搬运；Right 区（S24–S31）仅供矩阵右输入，由 FP16 TLOAD 直接装入，不参与 TMOV。需要写回 GM 的数据应保留在可写回的 Local 中，或先从 Normal 搬到 Local。
+
 | 操作 | Reader | Writer |
 | --- | --- | --- |
 | Local TLOAD / TSTORE | TSTORE 的 Local 源 | TLOAD 的 Local 目标 |
@@ -27,7 +29,7 @@ finish 仅交出该 Sx 的 SharedTile 句柄，不读取其他对象的 INIT 返
 
 整块 TMOV 由一次提交发布完整 parent；组装 TMOV 通过 Writer 的阶段描述完成。所有提交须一致地描述 parent、dtype、布局及 generation，写入不重叠并形成合法最终覆盖。各次提交的 CELL 偏移可以不同。
 
-Shared→Local 的 ND2M16/ND2M32 方向禁止 B.ASSEMBLE，输出只能是完整 Local CUBE Tile，不能使用 Writer 描述；源仍允许合法 Shared Reader 子视图。
+Shared→Local 的 ND2M16/ND2M32 方向禁止 B.VIEW.DST，输出只能是完整 Local CUBE Tile，不能使用 Writer 描述；源仍允许合法 Shared Reader 子视图。
 
 RowMajor TMOV 组装的各次提交使用一致的 parent 有效形状，Local 源物理容量及列数与 Shared parent 一致；实际片段从 Local 源第一行开始，按完整行写入。Writer Part 表达目标插入范围，不能强制它与 Local 源总容量相等。CUBE→ND 的源容量等于 Writer Part 容量；完整输出时才等于 parent。源物理列数由其 CUBE 容量精确推导，Shared parent 保持该列距；插入的字节范围为 [128*cell_offset, 128*cell_offset+PartBytes)。
 

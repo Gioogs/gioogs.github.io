@@ -49,7 +49,7 @@ Local Writer 状态为 Empty→first→Open→middle*→last→Complete→finish
 
 `TileWriter<SharedTile<Shape>>` 保存 Shared 目标身份、Parent 几何及输出描述所需的信息。同一 Shared 目标的各 Writer 对象须绑定同一个 Core-wide Sx；这是库与 lowering 的目标身份合同，不能各自独立分配成不同 Sx；各对象通过本地引用该共同身份。
 
-first/middle/last/single 构造阶段描述，由消费描述的 TileOP 透传到底层。first 生成分配目标的 B.IOS 与 INIT；middle/last 通过同一个 Sx 的 source-form B.IOS（保留 .reuse）和紧邻的 B.ASSEMBLE 选择正在组装的 generation。合法性由整个 generation 的阶段、覆盖及发布规则决定，不要求单个 Writer 对象独立经历 first 到 last。
+first/middle/last/single 构造阶段描述，由消费描述的 TileOP 透传到底层。first 生成分配目标的 B.IOS 与 INIT；middle/last 通过同一个 Sx 的 source-form B.IOS（保留 .reuse）和紧邻的 B.VIEW.DST（旧称 B.ASSEMBLE）选择正在组装的 generation。合法性由整个 generation 的阶段、覆盖及发布规则决定，不要求单个 Writer 对象独立经历 first 到 last。
 
 因此，一次调用可以只消费 middle 或 last，而 first 由更早的调用执行。描述仍只能消费一次，不能遗漏协议要求的参与阶段；single 表示 INIT_LAST，是否允许由具体操作及 generation 合同决定，不能解释为“每个提交各写一次”。
 
@@ -101,12 +101,12 @@ auto result = output.finish();
 | 信息 | 来源与用途 |
 | --- | --- |
 | Parent | 构造时确定的 dtype、布局、物理容量与最终有效形状；INIT 分配、后续阶段引用同一个目标 |
-| Part 物理几何 | Part 类型决定本次输出布局、行距与物理容量；容量编码为 B.ASSEMBLE 的 WriterSizeCode |
+| Part 物理几何 | Part 类型决定本次输出布局、行距与物理容量；容量编码为 B.VIEW.DST 的 WriterSizeCode |
 | 插入位置与阶段 | cell_offset 按 128 B 换算，first/middle/last/single 选择组装阶段 |
 | Part 有效维度 | 描述中显式传入的 rows/cols，或 Part 静态默认值；供按目标区域工作的操作选择维度 |
 | 本次结果区域 | 由消费操作的维度来源和结果形状公式确定，按该操作绑定 B.DIM 或专用参数 |
 
-TADD 等按输入选择计算维度的操作使用输入视图及 UserValidCol/Row；Local TLOAD 等按目标选择区域的操作使用输出描述的 Part 有效维度；Shared TLOAD 按 parent 有效形状和列距绑定维度，Part 提供输出范围容量；归约、转换、TIMG2COL 等使用各自的结果形状规则。每次计算的实际结果须满足 Part 的物理几何、容量和该操作的写入规则。Part 的有效维度元数据与计算结果允许不同；padding 和实际写入范围按消费操作及 assemble 合同处理。最终 parent 的覆盖与发布还须通过整个组装序列的检查。
+TADD 等按输入选择计算维度的操作使用输入视图及 UserValidCol/Row；Local TLOAD 等按目标选择区域的操作使用输出描述的 Part 有效维度；Shared TLOAD 按 parent 有效形状和列距绑定维度，Part 提供输出范围容量；归约、转换、TIMG2COL 等使用各自的结果形状规则。每次计算的实际结果须满足 Part 的物理几何、容量和该操作的写入规则。Part 的有效维度元数据与计算结果允许不同；padding 和实际写入范围按消费操作及组装合同处理。最终 parent 的覆盖与发布还须通过整个组装序列的检查。
 
 例如 `Part = VecTileM16<float, 16, 2, BankDistribution::Contiguous>`，`first<Part>(0,4,2)` 保存有效形状 4×2。若 TADD 的两个输入视图有效形状均为 16×2，省略维度实参时计算 16×2；传入 `UserValidCol=2, UserValidRow=4` 时计算 4×2。两种调用的 WriterSizeCode 均来自相同 Part 物理容量。换成按目标选区的 Local TLOAD 时，输出描述提供 4×2 的目标区域。整个序列的其他片段仍须满足对应操作的覆盖与发布条件。
 

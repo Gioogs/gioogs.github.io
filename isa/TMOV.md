@@ -13,7 +13,7 @@
 `TMOV` 将源操作数 `src` 的数据复制至目标操作数 `dst`，返回 `void`。源和目标的类型分别独立推导。搬运过程保持元素类型不变，不执行算术转换。
 
 - **Local → Local**：源和目标的存储位置、物理形状、有效形状、布局及容量须一致。复制保留数据的定义状态，不会使未定义的填充区变为可读数据。
-- **涉及 Shared 的搬运**：布局、形状及容量要求由搬运方向决定。支持 Local 与 Shared 之间的 RowMajor 数据搬运，以及 Local CUBE 与 Shared ND 之间的布局转换。
+- **涉及 Shared 的搬运**：布局、形状及容量要求由搬运方向决定。支持 Local 与 Shared 之间的 RowMajor 数据搬运，以及 Local CUBE 与 Shared ND 之间的布局转换。TMOV 的 Shared 源/目标均为 Normal 区（S1–S23）；Right 区（S24–S31）仅由 FP16 TLOAD 直装，不参与 TMOV。
 
 不能仅凭引用别名假定搬运无需分配存储。
 

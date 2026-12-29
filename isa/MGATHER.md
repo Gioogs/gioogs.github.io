@@ -103,7 +103,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 - payload、offset 的布局类应相同（RowMajor、CUBE_M16 或 CUBE_M32），物理列数和容量分别满足各自 dtype 的布局约束，不要求相同。
 - 普通 gather 按位搬运全部已分配的数值 dtype，包括 packed 4-bit；每种 dtype 仍须满足其布局合法性，M16 排除 b64，N8 不属于本族布局。
-- packed 4-bit 的 `offset[r,c]` 指向一个完整字节，按该 dtype 的低/高 nibble 顺序对应 payload 的 `[r,2c]` 和 `[r,2c+1]`。payload 有效列数必须为偶数；不能访问半对元素。
+- packed 4-bit 的 `offset[r,c]` 指向一个完整字节，按该 dtype 的低/高 nibble 顺序对应 payload 的 `[r,2c]` 和 `[r,2c+1]`。payload 有效列数必须为偶数；不能访问半对元素。例如 payload 有效形状 1×4 的 packed S4：一行四个逻辑元素由两个字节承载，offset 有效形状为 1×2，`offset[0,0]` 的字节对应 `[0,0]`/`[0,1]`，`offset[0,1]` 对应 `[0,2]`/`[0,3]`；1×3 的奇数列尾部无法配对，该形状非法。
 - 每个实际地址须满足非 packed payload 元素自然对齐；packed 对按一个字节访问。地址空间必须可访问且地址运算不溢出。
 - Local 单对象[分配容量](../types.md#local-与-shared-分配容量) 128 B～64 KiB。
 
