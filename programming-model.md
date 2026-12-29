@@ -128,7 +128,7 @@ A 的有效形状为 64×32。B 的数学形状为 K×N，在默认转置设置�
 
 尾部 M=20 时，使用动态有效行数的输出类型，A 按 Contiguous 放置时 D 的 20 个有效行按 Bank 依次为 16、4、0、0。零行 Bank 没有可读的有效元素。完整类型及 Local A/Shared B 的显式 groupM 重载见 [TMATMUL](isa/TMATMUL.md)。
 
-在 LinxISA 汇编中，两种形式都从 BSTART.TMATMUL 开始。Shared 形式用 B.IOS 绑定 Shared 矩阵输入：矩阵 B 可使用 Right 区（S24–S31）或 Normal 区（S1–S23），矩阵 A 使用 Normal 区，Local A 形式下 A 路以 S0 占位；TransB 仅对 Normal 区 B 有效，Right 区 B 按 [N,K] 存储且 K 连续、不可转置。B.IOT 绑定不再携带旧 PEMask 参数。B.DIM 的 LB0 表示核级的 groupM。判断 Shared 形式可直接看这个矩阵 bundle 中的 B.IOS。[LinxISA 指令定义](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/docs/block/execution/BSTART.TMATMUL.md#L83)
+在 LinxISA 汇编中，两种形式都从 BSTART.TMATMUL 开始。Shared 形式用 B.IOS 绑定 Shared 矩阵输入：矩阵 B 可使用 Right 区（S24–S31）或 Normal 区（S1–S23），矩阵 A 使用 Normal 区，Local A 形式下 A 路以 S0 占位；TransB 仅对 Normal 区 B 有效，Right 区 B 按 [N,K] 存储且 K 连续、不可转置。B.IOT 绑定不再携带旧 PEMask 参数。B.DIM 的 LB0 表示核级的 groupM。判断 Shared 形式可直接看这个矩阵 bundle 中的 B.IOS。Shared 角色与转置规则见 [矩阵绑定约束](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/docs/reader/tile-paragraphs.md#L260-L266) 和 [矩阵 Shared 约束](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/docs/reader/tile-paragraphs.md#L286-L292)。
 
 ## 从已有 Tile 读一片，把多个结果组装为一个 Tile
 

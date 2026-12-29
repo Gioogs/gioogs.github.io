@@ -268,7 +268,7 @@ REQ/DEQ/SHIFT 和 QS322 类接受 S32 accumulator；QF322 类接受 FP32。U32 �
 | Shared B | 非 boxed RowMajor；Normal 区（S1–S23）TransB=0 存 [N,K]、TransB=1 存 [K,N]；Right 区（S24–S31）存 [N,K] 且 K 连续，不支持 TransB |
 | D | Local CUBE_M16/M32 |
 
-下列别名模板参数均为 `<Element, Rows, Cols, ValidRows=Rows, ValidCols=Cols>`：
+下列别名模板参数均为 `<Element, Rows, Cols, BankDistribution Distribution, ValidRows=Rows, ValidCols=Cols>`，定义见[公共类型页](../types.md#常用-cube-别名)：
 
 | 别名 | 角色 | 布局 |
 | --- | --- | --- |

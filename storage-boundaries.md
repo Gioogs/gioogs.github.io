@@ -9,7 +9,7 @@ Shared 槽位分两个区域：Normal 区（S1–S23）可按 TMOV 的布局和�
 | 操作 | Reader | Writer |
 | --- | --- | --- |
 | Local TLOAD / TSTORE | TSTORE 的 Local 源 | TLOAD 的 Local 目标 |
-| Shared TLOAD / TSTORE | TSTORE 的已发布 Shared ND 子区间 | TLOAD 的 Shared 组装目标 |
+| Shared TLOAD | — | TLOAD 的 Shared 组装目标 |
 | TMOV Local→Shared | 按源布局检查 | Shared 分段插入，全部完成后发布 |
 | TMOV Shared ND→Local ND | 已发布 Shared ND 完整对象或合法 Reader 子视图 | 支持 Local Writer；先读取为完整 Local Part 临时值，再用 Local TMOV 写入 Writer 片段 |
 | TMOV Shared ND→Local CUBE | 已发布 Shared ND 完整对象或覆盖完整物理行的合法 Reader 子视图 | 目标为完整 Local CUBE Tile |
@@ -17,7 +17,7 @@ Shared 槽位分两个区域：Normal 区（S1–S23）可按 TMOV 的布局和�
 
 ## Shared Reader
 
-`TileReader<SharedTile<Shape>>` 借用已发布的 Shared generation，`read<Part>(cell_offset)` 使用 128 B 单位，Part 描述 ND 子区域的物理容量和有效形状。范围不得越界，保持 parent 行距；不能通过改变 Part 列数伪装紧密排列的子列。TSTORE 按视图与 parent 有效区域的交集写 GM，GM 地址由调用者另行选择；Reader 不自动分段或移动 GM 地址。
+`TileReader<SharedTile<Shape>>` 借用已发布的 Shared generation，`read<Part>(cell_offset)` 使用 128 B 单位，Part 描述 ND 子区域的物理容量和有效形状。范围不得越界，保持 parent 行距；不能通过改变 Part 列数伪装紧密排列的子列。Normal 区的 Shared 数据需要先通过 TMOV 搬到 Local，再用 TSTORE 写回 GM。Right 区不能参与 TMOV。如需写回，请保留可写回的 Local 数据。
 
 Shared ND→Local CUBE 读取必须覆盖连续 16/32 个完整物理行，起点为物理行边界，源行距不变；起始行不要求为 16/32 倍数。有效行数为 min(M,max(0,parent.ValidRow-origin_row))，有效列数沿用 parent，均须为正。目标精确容量推导的物理列数与源相等。目标有效形状按上述转换规则确定；不额外施加 C++ 静态模板逐轴相等的限制。
 

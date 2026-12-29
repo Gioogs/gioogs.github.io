@@ -102,7 +102,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 接口 | 每个活动位置以旧 GM 值 `old` 执行 | `src` dtype（GM dtype 相同） |
 | --- | --- | --- |
-| `TSTORE_ATOMIC_ADD` | `new = old + src` | FP16/BF16/FP32/FP64/S32/U32/U64 |
+| `TSTORE_ATOMIC_ADD` | `new = old + src` | FP16/BF16/FP32/S32/U32/U64 |
 | `TSTORE_ATOMIC_MIN` | `new = min(old, src)` | S32/S64/U32/U64 |
 | `TSTORE_ATOMIC_MAX` | `new = max(old, src)` | S32/S64/U32/U64 |
 | `TSTORE_ATOMIC_AND` | `new = old & src` | U32/U64 |

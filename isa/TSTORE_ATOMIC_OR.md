@@ -20,7 +20,7 @@ new = old | src
 
 每个 GM 元素独立提交原子更新；重复地址执行多次更新，先后次序不作 lane 顺序保证。输出 `void`，不产生 old Tile，不参与 Writer 组装。
 
-本操作由 BSTART.TSTORE Function1、Canonicalize=1、CMode=4 选择；RMode=0、Sat=0、Zero=0。有效行列来自源计算视图，GM 地址使用视图基址与元素行距换算后的字节 stride；CUBE 源转换到逻辑 ND 坐标后访问 GM。GM 元素类型与源相同，访问地址须满足该元素的读写权限和对齐。
+本操作采用 BSTART.TLS 的 TSTORE 形式（TLS Mode 0 Function 1），由 B.DATR 的 Canonicalize=1、CMode=4（OR）选择。有效行列来自源计算视图，GM 地址使用视图基址与元素行距换算后的字节 stride；CUBE 源转换到逻辑 ND 坐标后访问 GM。GM 元素类型与源相同，访问地址须满足该元素的读写权限和对齐。
 
 本请求先快照源并探测全部活动地址，成功后逐元素提交原子更新。谓词关闭的位置不访问 GM。一个请求的失败不撤回其他执行者已经提交的更新。GM 写入的跨执行者可见性遵守适用的内存顺序与同步规则。
 

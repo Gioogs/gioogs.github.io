@@ -20,7 +20,7 @@ Readable/Writable 是操作数协议。Reader 对象先通过 read 或迭代器�
 
 同一接口的重载接受不同类别的操作数时，优先用 Concepts 标明协议，即使参数数量或具体类型已经能区分重载。同一角色在各重载中使用一致的写法。
 
-- [TSTORE](isa/TSTORE.md) 只接收 `Readable` Local 源；Shared 值须先搬运到 Local。
+- [TSTORE](isa/TSTORE.md) 只接收 `Readable` Local 源。Normal 区的 Shared 数据需要先通过 TMOV 搬到 Local，再用 TSTORE 写回 GM。Right 区不能参与 TMOV。如需写回，请保留可写回的 Local 数据。
 - [TSEL](isa/TSEL.md) 的三个重载均用 `Writable` 标明目标、用 `Readable` 标明两个数值源。谓词输入使用 [PredicateReadable](predicate.md)，两种 GPR 掩码直接写出具体类型。
 
 普通接口以及仅增减范围、选项等参数的重载使用 `typename`，已有的专用约束仍然保留。标量、形状等无操作数协议的类型参数也使用 `typename`。省略协议名称时，参数方向、存储位置和各操作的约束仍然适用。例如，`TADD` 的 `dst` 须满足 Writable，`src0` 和 `src1` 须满足 Readable。

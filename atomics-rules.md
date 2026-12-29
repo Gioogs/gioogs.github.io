@@ -34,7 +34,7 @@ payload dtype：S32/S64/U32/U64。原子更新规则：`new = min(old,value)`。
 
 ## MGATHER_ADD / MSCATTER_ADD
 
-payload dtype：FP16/BF16/FP32/FP64/S32/U32/U64。原子更新规则：`new = old + value`。
+payload dtype：FP16/BF16/FP32/S32/U32/U64。原子更新规则：`new = old + value`。
 
 ## MGATHER_INC / MSCATTER_INC
 

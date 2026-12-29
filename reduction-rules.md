@@ -66,7 +66,7 @@ using Input = Tile<Location::Vec, float, 32, 32, BankDistribution::Contiguous>;
 using RowValue = Tile<Location::Vec, float, 32, 1, BankDistribution::Contiguous>;
 using ColValue = Tile<Location::Vec, float, 16, 32, BankDistribution::Contiguous, BLayout::RowMajor, 1, 32>;
 using RowIndex = Tile<Location::Vec, uint16_t, 32, 1, BankDistribution::Contiguous>;
-using ColIndex = Tile<Location::Vec, uint16_t, 1, 32, BankDistribution::Contiguous>;
+using ColIndex = Tile<Location::Vec, uint16_t, 16, 32, BankDistribution::Contiguous, BLayout::RowMajor, 1, 32>;
 void reduce(RowValue &row_max, ColValue &col_sum,
             RowIndex &row_index, ColIndex &col_index, Input &x) {
   TROWMAX(row_max, x);

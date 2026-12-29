@@ -100,7 +100,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 | 载体 | 约束 |
 | --- | --- |
-| payload dtype | FP16/BF16/FP32/FP64/S32/U32/U64 |
+| payload dtype | FP16/BF16/FP32/S32/U32/U64 |
 | `old` | MGATHER 独立 Local 结果，dtype 与 value 相同 |
 | `index` | Local S/U32 或 S/U64，不自动乘元素宽度 |
 | 布局 | 所有 Tile 为 Local，布局类一致，有效形状一致 |
