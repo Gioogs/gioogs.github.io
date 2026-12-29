@@ -33,9 +33,9 @@ Tile 模板以静态常量 `Distribution` 暴露该取值，算子读取该常�
 | Pad/Compact/ElementProfile | 存储 profile 参数，由类型定义固定 |
 | Distribution | Local Tile 的 Bank 行分布：Contiguous 连续填充或 Split 均分；没有默认值，声明 Tile 类型时必须显式指定 |
 
-### Bank 行分布
+### Local Tile 的 Bank 行分布
 
-第 5 个模板参数 Distribution 描述 Local Tile 的 Bank 行分布：Contiguous 按物理行连续填充，Split 将有效行按 Bank 均分。分布参数没有默认值，声明 Tile 类型时必须显式指定。视图、TileArray 和临时 Tile 从父 Tile 提取分布，引用同一份数据时保留原分布；读取已有源时不得覆盖其分布。
+`Tile` 的 `Rows`/`Cols` 之后是必填模板参数 `BankDistribution`，没有默认值。参数 `Distribution` 描述 Local Tile 的 Bank 行分布：Contiguous 按物理行连续填充，Split 将有效行按 Bank 均分。视图、TileArray 和临时 Tile 从父 Tile 提取分布，引用同一份数据时保留原分布；读取已有源时不得覆盖其分布。
 
 ```cpp
 using V = Tile<Location::Vec, float, 128, 64,
@@ -108,7 +108,7 @@ RowMajor 物理形状按以下规则匹配容量：
 - FP32、FP16、BF16 及架构允许按行成对存储的 packed 类型具有非二次幂物理列数路径，完整行存储须装入容量。各操作页进一步规定可用的类型配对。
 - packed 类型按各行的存储单元分别取整。例如 17 个四位元素的一行占 9 B；32 行占 288 B，选择 512 B 容量。
 
-CUBE 的物理几何按布局独立推导。M16/M32 使用其 CELL 映射和容量确定物理行列：名称中的 16/32 为每 Bank 物理行块，Tile 的物理行数为四个 Bank 合计（4×每 Bank 行块）；N8 使用对应矩阵角色的几何规则。有效行数按 [Bank 行分布](#bank-行分布) 落入各 Bank，可超过每 Bank 行块，上限为四个 Bank 合计。参见 [布局规则](layout-rules.md) 与 [矩阵规则](matrix-rules.md)。有效形状改变时，既有分配容量和物理映射保持不变。
+CUBE 的物理几何按布局独立推导。M16/M32 使用其 CELL 映射和容量确定物理行列：名称中的 16/32 为每 Bank 物理行块，Tile 的物理行数为四个 Bank 合计（4×每 Bank 行块）；N8 使用对应矩阵角色的几何规则。有效行数按 [Bank 行分布](#local-tile-的-bank-行分布) 落入各 Bank，可超过每 Bank 行块，上限为四个 Bank 合计。参见 [布局规则](layout-rules.md) 与 [矩阵规则](matrix-rules.md)。有效形状改变时，既有分配容量和物理映射保持不变。
 
 ### Local 与 Shared 分配容量
 

@@ -54,7 +54,7 @@ TADD(out, y, z);    // 两个源同分布，按片计算
 TSTORE(go, out);
 ```
 
-`gx`、`gy`、`gz` 为同形状 GM 输入视图，`go` 为可写视图。Split 只改变有效行在各 Bank 的落点，不改变元素坐标与总量；`TADD` 等双源算子按片检查两个源，结果继承主源分布。分布参数位于 Rows/Cols 之后、布局参数之前，指定 Split 时后续默认参数无需逐项手填；不能将已装入 `x` 的数据原地改成 Split，需要改变实际放置时应重新加载或经合法搬运重排。[TLOAD](isa/TLOAD.md) · [TADD](isa/TADD.md) · [TSTORE](isa/TSTORE.md) · [Bank 行分布](types.md#bank-行分布)
+`gx`、`gy`、`gz` 为同形状 GM 输入视图，`go` 为可写视图。Split 只改变有效行在各 Bank 的落点，不改变元素坐标与总量；`TADD` 等双源算子按片检查两个源，结果继承主源分布。分布参数位于 Rows/Cols 之后、布局参数之前，指定 Split 时后续默认参数无需逐项手填；不能将已装入 `x` 的数据原地改成 Split，需要改变实际放置时应重新加载或经合法搬运重排。[TLOAD](isa/TLOAD.md) · [TADD](isa/TADD.md) · [TSTORE](isa/TSTORE.md) · [Bank 行分布](types.md#local-tile-的-bank-行分布)
 
 ## 单线程依次提交一个 Shared Tile
 

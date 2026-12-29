@@ -10,7 +10,7 @@
 
 ## 数学语义
 
-从 peer_tid 选择的源 Bank 分片复制到 dst 的每个 Bank 分片，分片按 [Bank 行分布](../types.md#bank-行分布) 划分。dst 为 out，src 为 in，peer_tid 是架构源 Bank 选择值。源 payload 及 definedness 在调用点先快照后写入目标。
+从 peer_tid 选择的源 Bank 分片复制到 dst 的每个 Bank 分片，分片按 [Bank 行分布](../types.md#local-tile-的-bank-行分布) 划分。dst 为 out，src 为 in，peer_tid 是架构源 Bank 选择值。源 payload 及 definedness 在调用点先快照后写入目标。
 
 D/S 的计算视图必须为 Local Vec，dtype、物理/有效形状、布局、fractal、容量及 Bank 行分布完全相同。布局限 RowMajor、CUBE_M16/M32，接受架构已分配的非 packed 及 packed 类型；N8、Shared 不属于本入口。FP64/S64/U64 使用 RowMajor 或 CUBE_M32，M32 每逻辑列采用两个 CELL；CUBE_M16 使用非 b64 backing。
 

@@ -40,7 +40,7 @@ RowMajor 行结果的物理列数为1，物理行数由目标容量和目标dtyp
 
 ## 列规约的分片执行
 
-TCOLSUM、TCOLMAX 的列归约按源的 [Bank 行分布](types.md#bank-行分布) 分片执行：每个非空 Bank 在片内折叠出一行局部结果，空 Bank 不产生结果。源为 Contiguous 时，局部结果行数为 ceil(R / H)，其中 R 为源有效行数、H 为每 Bank 行块（物理行数 / 4）；源为 Split 时为 min(4, R)。多个非空 Bank 时，各局部结果行经 [TMOV](isa/TMOV.md) 收集到 Normal 区，再读回同一 Bank 二次规约，合成 1×C 的整列结果；只有一个非空 Bank 时一次完成。TCOLMIN 不按分片执行，保持整列单趟折叠。
+TCOLSUM、TCOLMAX 的列归约按源的 [Bank 行分布](types.md#local-tile-的-bank-行分布) 分片执行：每个非空 Bank 在片内折叠出一行局部结果，空 Bank 不产生结果。源为 Contiguous 时，局部结果行数为 ceil(R / H)，其中 R 为源有效行数、H 为每 Bank 行块（物理行数 / 4）；源为 Split 时为 min(4, R)。多个非空 Bank 时，各局部结果行经 [TMOV](isa/TMOV.md) 收集到 Normal 区，再读回同一 Bank 二次规约，合成 1×C 的整列结果；只有一个非空 Bank 时一次完成。TCOLMIN 不按分片执行，保持整列单趟折叠。
 
 SUM 的浮点结果与分片边界相关：分组固定时折叠顺序不变，改变源的行分布可能同时改变和与标志。
 
