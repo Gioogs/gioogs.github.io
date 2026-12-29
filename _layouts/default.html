@@ -167,50 +167,132 @@
           });
         }
 
+        var BASE = '{{ site.baseurl }}';
+        var ALIASES = [
+          { keys: ['矩阵乘法', '矩阵乘', 'matmul', 'gemm'], url: BASE + '/isa/TMATMUL.html', title: 'TMATMUL', snippet: '矩阵乘法与 TMATMUL' },
+          { keys: ['行求和', '按行求和'], url: BASE + '/isa/TROWSUM.html', title: 'TROWSUM', snippet: '行求和' },
+          { keys: ['列求和', '按列求和'], url: BASE + '/isa/TCOLSUM.html', title: 'TCOLSUM', snippet: '列求和' },
+          { keys: ['原子加'], url: BASE + '/isa/MGATHER_ADD.html', title: 'MGATHER_ADD', snippet: '原子加与旧值输出' },
+          { keys: ['原子加'], url: BASE + '/isa/MSCATTER_ADD.html', title: 'MSCATTER_ADD', snippet: '原子加，无旧值输出' },
+          { keys: ['原子加'], url: BASE + '/isa/TSTORE_ATOMIC_ADD.html', title: 'TSTORE_ATOMIC_ADD', snippet: '规则地址原子加' },
+          { keys: ['子视图', 'subview'], url: BASE + '/reader.html', title: 'TileReader', snippet: '片段选择与子视图' },
+          { keys: ['子视图', 'subview'], url: BASE + '/fragment-geometry.html', title: 'Reader/Writer 的片段位置与范围', snippet: '片段位置、范围与子视图' },
+          { keys: ['组装', '拼接', 'assemble'], url: BASE + '/writer.html', title: 'TileWriter', snippet: '输出片段组装与提交' },
+          { keys: ['clr', '按位清零'], url: BASE + '/atomics-rules.html#mgather_and--mscatter_and', title: 'GM 原子更新与归约：公共规则', snippet: 'CLR 原子更新规则' },
+          { keys: ['b.view.src'], url: BASE + '/reader.html', title: 'TileReader', snippet: 'B.VIEW.SRC 与 Reader' },
+          { keys: ['b.view.dst'], url: BASE + '/writer.html', title: 'TileWriter', snippet: 'B.VIEW.DST 与 Writer' },
+          { keys: ['tload shared'], url: BASE + '/isa/TLOAD.html', title: 'TLOAD', snippet: 'TLOAD 的 Shared 目标' },
+          { keys: ['tadd dtype'], url: BASE + '/isa/TADD.html#类型布局与容量', title: 'TADD', snippet: 'TADD 类型表（dtype）' },
+          { keys: ['tilewriter::finish', 'writer::finish', 'tilewriter finish'], url: BASE + '/writer.html#finish', title: 'TileWriter', snippet: 'finish 完成规则' },
+          { keys: ['bankdistribution'], url: BASE + '/types.html#local-tile-的-bank-行分布', title: '公共类型与单位', snippet: 'BankDistribution 与 Bank 行分布' }
+        ];
+
+        function normText(s) { return (s || '').toLowerCase(); }
+
+        function queryKey(q) {
+          return normText(q).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+        }
+
+        function queryTerms(q) {
+          var parts = normText(q).split(/\s+/);
+          var out = [];
+          for (var i = 0; i < parts.length; i++) {
+            var pieces = parts[i].split(/::+/);
+            for (var j = 0; j < pieces.length; j++) {
+              if (pieces[j]) out.push(pieces[j]);
+            }
+          }
+          return out;
+        }
+
         function snippet(text, q) {
-          var i = text.toLowerCase().indexOf(q);
-          if (i < 0) return '';
-          var s = Math.max(0, i - 26);
-          var e = Math.min(text.length, i + q.length + 72);
+          var low = text.toLowerCase();
+          var terms = queryTerms(q);
+          var pos = low.indexOf(normText(q));
+          if (pos < 0) {
+            for (var t = 0; t < terms.length; t++) {
+              pos = low.indexOf(terms[t]);
+              if (pos >= 0) break;
+            }
+          }
+          if (pos < 0) return '';
+          var len = q.length > 0 ? q.length : 1;
+          var s = Math.max(0, pos - 26);
+          var e = Math.min(text.length, pos + len + 72);
           return (s > 0 ? '…' : '') + text.slice(s, e) + (e < text.length ? '…' : '');
         }
 
         function render(q) {
           panel.textContent = '';
-          var lq = q.toLowerCase();
-          var titleHits = [], textHits = [];
+          var key = queryKey(q);
+          var terms = queryTerms(q);
+          if (!terms.length) { panel.hidden = true; return; }
+          var results = [];
+          var aliasUrls = {};
+          for (var a = 0; a < ALIASES.length; a++) {
+            var al = ALIASES[a];
+            var matched = false;
+            for (var k = 0; k < al.keys.length; k++) {
+              if (queryKey(al.keys[k]) === key) { matched = true; break; }
+            }
+            if (!matched) continue;
+            var baseUrl = al.url.split('#')[0];
+            if (aliasUrls[baseUrl]) continue;
+            aliasUrls[baseUrl] = true;
+            results.push({ url: al.url, title: al.title, snippet: al.snippet, score: 2000 - a });
+          }
           for (var i = 0; i < pages.length; i++) {
-            if ((pages[i].title || '').toLowerCase().indexOf(lq) >= 0) {
-              titleHits.push(pages[i]);
-              if (titleHits.length >= 30) break;
+            var p = pages[i];
+            if (aliasUrls[p.url.split('#')[0]]) continue;
+            var title = normText(p.title);
+            var text = normText(p.text);
+            var titleText = title + ' ' + text;
+            var ok = true;
+            for (var t = 0; t < terms.length; t++) {
+              if (titleText.indexOf(terms[t]) < 0) { ok = false; break; }
             }
-          }
-          for (var j = 0; j < pages.length; j++) {
-            if (titleHits.indexOf(pages[j]) < 0 && pages[j].text.toLowerCase().indexOf(lq) >= 0) {
-              textHits.push(pages[j]);
-              if (textHits.length >= 40) break;
+            if (!ok) continue;
+            var sc = 0;
+            if (title === key) sc += 1000;
+            else if (title.indexOf(key) === 0) sc += 600;
+            else if (title.indexOf(key) >= 0) sc += 350;
+            var titleHits = 0;
+            var firstPos = -1;
+            for (var u = 0; u < terms.length; u++) {
+              var tp = title.indexOf(terms[u]);
+              if (tp >= 0) {
+                titleHits++;
+                if (firstPos < 0) firstPos = tp;
+              } else {
+                var bp = text.indexOf(terms[u]);
+                if (bp >= 0 && firstPos < 0) firstPos = bp;
+              }
             }
+            sc += titleHits * 120;
+            if (firstPos >= 0) sc += Math.max(0, 80 - Math.floor(firstPos / 200));
+            results.push({ url: p.url, title: p.title || p.url, snippet: snippet(p.text, q), score: sc });
           }
-          var results = titleHits.concat(textHits).slice(0, 12);
+          results.sort(function (x, y) { return y.score - x.score; });
+          results = results.slice(0, 12);
           if (!results.length) {
             var empty = document.createElement('div');
             empty.className = 'pto-search-empty';
             empty.textContent = '无匹配页面。';
             panel.appendChild(empty);
           } else {
-            for (var k = 0; k < results.length; k++) {
-              var a = document.createElement('a');
-              a.className = 'pto-search-item';
-              a.href = results[k].url;
-              var t = document.createElement('span');
-              t.className = 'pto-search-title';
-              t.textContent = results[k].title || results[k].url;
+            for (var r = 0; r < results.length; r++) {
+              var aEl = document.createElement('a');
+              aEl.className = 'pto-search-item';
+              aEl.href = results[r].url;
+              var tEl = document.createElement('span');
+              tEl.className = 'pto-search-title';
+              tEl.textContent = results[r].title || results[r].url;
               var sn = document.createElement('span');
               sn.className = 'pto-search-snippet';
-              sn.textContent = snippet(results[k].text, q);
-              a.appendChild(t);
-              a.appendChild(sn);
-              panel.appendChild(a);
+              sn.textContent = results[r].snippet || '';
+              aEl.appendChild(tEl);
+              aEl.appendChild(sn);
+              panel.appendChild(aEl);
             }
           }
           panel.hidden = false;

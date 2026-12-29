@@ -26,9 +26,11 @@ D 为结果 Tile 类型，S 为源 Tile 类型。dst(out) 接收结果，不读�
 
 索引从 0 开始，单位为元素位置。索引归约只输出索引，既不额外输出极值，也不将其编码进输入 dtype。
 
+TCOLSUM、TCOLMAX 的输出有效行数由目标分布决定：目标为 Contiguous 时为 1×C，目标为 Split 时为 K×C，其中 K 为非空源 Bank 数，见[列规约的分片执行](#列规约的分片执行)。
+
 ## 合法组合
 
-值归约的源目标 dtype 相同；MAX/MIN 支持 S/U8、16、32、64、FP16、BF16、FP32，SUM 支持 S16、U16、S32、U32、S64、U64、FP16、BF16、FP32。SUM 的 S16 输入扩宽为 S32 输出，U16 输入扩宽为 U32 输出。ARG 的输入为 S/U8、16、32、64、FP16、BF16、FP32，输出固定 uint16_t；b64 的 CUBE 形式使用 M32。
+值归约的源目标 dtype 相同；MAX/MIN 的规范类型为 S/U8、16、32、64、FP16、BF16、FP32，SUM 的规范类型为 S16、U16、S32、U32、S64、U64、FP16、BF16、FP32。SUM 的 S16 输入扩宽为 S32 输出，U16 输入扩宽为 U32 输出。ARG 的输入为 S/U8、16、32、64、FP16、BF16、FP32，输出固定 uint16_t；b64 的 CUBE 形式使用 M32。四 Bank 源/目标的列归约库路径当前支持 S16、U16、S32、U32、FP16、BF16、FP32；S64、U64 仅在非四 Bank 的小 Tile 路径支持，此时目标须为 Contiguous 且与源布局类一致，不支持 Split 目标。TCOLSUM/TCOLMAX 共享列归约库路径不支持 S/U8；TCOLMIN 不经过该共享路径。
 
 输入为 Local Tile，输出使用可承载相应行/列结果的 Local 布局。逻辑 R×1 或 1×C 不要求物理载体恰好如此窄；尤其不足 128B 的结果仍需合法分配容量。保留布局时不得将输出 padding 当成有效元素。源容量没有专为归约设置的 2048B 上限。
 
@@ -40,7 +42,7 @@ D 为结果 Tile 类型，S 为源 Tile 类型。dst(out) 接收结果，不读�
 
 ## 列规约的分片执行
 
-TCOLSUM、TCOLMAX 的列归约按源的 [Bank 行分布](types.md#local-tile-的-bank-行分布) 分片执行：每个非空 Bank 在片内折叠出一行局部结果，空 Bank 不产生结果。源为 Contiguous 时，局部结果行数为 ceil(R / H)，其中 R 为源有效行数、H 为每 Bank 行块（物理行数 / 4）；源为 Split 时为 min(4, R)。多个非空 Bank 时，各局部结果行经 [TMOV](isa/TMOV.md) 收集到 Normal 区，再读回同一 Bank 二次规约，合成 1×C 的整列结果；只有一个非空 Bank 时一次完成。TCOLMIN 不按分片执行，保持整列单趟折叠。
+TCOLSUM、TCOLMAX 的列归约按源的 [Bank 行分布](types.md#local-tile-的-bank-行分布) 分片执行：每个非空 Bank 在片内折叠出一行局部结果，空 Bank 不产生结果，非空源 Bank 数记为 K。源为 Contiguous 时，局部结果行数为 ceil(R / H)，其中 R 为源有效行数、H 为每 Bank 行块（物理行数 / 4）；源为 Split 时为 min(4, R)。目标为 Contiguous 时，各局部结果行经 [TMOV](isa/TMOV.md) 收集到 Normal 区，再读回同一 Bank 二次规约，合并为 1×C 的整列结果（K=1 时无需合并）；目标为 Split 时保留 K×C，不做收集合并。此目标分布选择属于库接口。TCOLMIN 不按分片执行，保持整列单趟折叠。
 
 SUM 的浮点结果与分片边界相关：分组固定时折叠顺序不变，改变源的行分布可能同时改变和与标志。
 
@@ -53,7 +55,16 @@ SUM 的浮点结果与分片边界相关：分组固定时折叠顺序不变，�
 | Contiguous | 32 / 32 / 1 / 0 | 528、1552、65 | 32、64、65 |
 | Split | 17 / 16 / 16 / 16 | 153、408、664、920 | 17、33、49、65 |
 
-Split 源单次规约后，各局部结果行经 TMOV 收集到 Normal SREG，再读回同一 Bank 的 Contiguous Tile 后二次规约，得到整列结果 2145（SUM）与 65（MAX）；Contiguous 源仅前三片有结果，第二次规约只读这三行。空片不贡献一行。
+目标为 Contiguous 时，Split 源单次规约后，各局部结果行经 TMOV 收集到 Normal SREG，再读回同一 Bank 的 Contiguous Tile 后二次规约，得到整列结果 2145（SUM）与 65（MAX）；Contiguous 源仅前三片有结果，第二次规约只读这三行。空片不贡献一行。目标为 Split 时，直接保留上述局部结果行，不执行收集与二次规约。
+
+有效 65×64、每 Bank 容纳 32 行的四种组合如下：
+
+| 源分布 | 目标分布 | 库调用输出的有效行数 |
+| --- | --- | --- |
+| Contiguous（K=3） | Contiguous | 1 |
+| Contiguous（K=3） | Split | 3 |
+| Split（K=4） | Contiguous | 1 |
+| Split（K=4） | Split | 4 |
 
 FP32 舍入顺序示例：源物理 128×64、有效 32 行，第 0 列的行 0、8、9 依次为 2²⁶、−2²⁶、1，其余有效行为 +0，采用最近偶数舍入。Contiguous 分布在首片先将相反数相加再加 1，结果为 1；Split 每片 8 个有效行，第二片将 −2²⁶ + 1 舍入为 −2²⁶，按上例收集并再次规约得到 +0。同一输入因行分布不同而得到不同结果。
 

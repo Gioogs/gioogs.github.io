@@ -48,6 +48,8 @@ payload dtype：U32。原子更新规则：`new = (old == 0 || old > limit) ? li
 
 payload dtype：U32/U64。原子更新规则：`new = old & value`。
 
+0.60 的 MGATHER/MSCATTER 原子操作由 B.CATR 选择操作。ISA 仅提供 CLR，按 `old & ~value` 更新低元素位；库的 AND 兼容接口先按元素位宽对 `value` 取反，再以清位形式提交，调用者传入原始 `value`。U32 中 `old=0xF0`、`value=0xCC` 时 AND 得 `0xC0`，直接 CLR 得 `0x30`。
+
 ## MGATHER_OR / MSCATTER_OR
 
 payload dtype：U32/U64。原子更新规则：`new = old | value`。

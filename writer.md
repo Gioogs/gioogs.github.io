@@ -41,6 +41,8 @@ public:
 
 Reader 只借用已完成 parent；read 不复制数据，可重读、重叠读取，借用不可超出 parent 生命周期。未完成 Writer 无法构造 Reader，也不能转换为输入 Tile。
 
+<a id="finish"></a>
+
 Writer 的方法只产生输出描述，计算消费描述时才执行对应阶段。以下保存 INIT 结果及对象状态机的规则适用于 Local Writer。first 绑定 INIT 并保存唯一 parent；middle/last 引用该 parent，不产生新真实 Tile 输出；last 完成发布。single 绑定 INIT_LAST。finish 只交出已保存的 first/single 结果，不生成结束指令，也不为之前的计算补 LAST。
 
 Local Writer 状态为 Empty→first→Open→middle*→last→Complete→finish→Finished，single 从 Empty 直接到 Complete。描述仅消费一次；不允许重复 first、跳过未消费描述、提前/重复 finish、LAST 后写入。析构不隐式完成。

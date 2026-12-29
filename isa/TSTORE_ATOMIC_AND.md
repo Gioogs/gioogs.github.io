@@ -18,7 +18,7 @@ new = old & src
 
 位运算仅使用目标有效位。
 
-TSTORE_ATOMIC_AND 按元素执行按位与，结果为 `old & src`。0.60 使用 CLR 实现时，库先按元素位宽对 `src` 取反，再将结果作为清位掩码提交。调用者直接传入原始 `src`。
+TSTORE_ATOMIC_AND 按元素执行按位与，结果为 `old & src`。0.60 使用 CLR 实现时，库先按元素位宽对 `src` 取反，再将结果作为清位掩码提交。调用者直接传入原始 `src`。U32 中 `old=0xF0`、`src=0xCC` 时，按位与得 `0xC0`；直接把 `0xCC` 当作清位掩码提交时 CLR 得 `0x30`。
 
 每个 GM 元素独立提交原子更新；重复地址执行多次更新，先后次序不作 lane 顺序保证。输出 `void`，不产生 old Tile，不参与 Writer 组装。
 
@@ -108,7 +108,7 @@ void inverted_rows(uint32_t *memory, Cube &source, Cube &gate) {
 
 ### 边界核对
 
-INC 的 limit0 始终写 0，DEC 的 old0 写 limit；同一请求若最后一个活动地址不可写，在首个原子效果前拒绝。
+仅使用目标有效位；同一请求若最后一个活动地址不可写，在首个原子效果前拒绝。
 
 ## 类型、布局与容量
 

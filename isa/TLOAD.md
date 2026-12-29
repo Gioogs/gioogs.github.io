@@ -121,6 +121,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 | `src` | 可读 GM 视图。源 GM 必须可读，元素类型与加载目标匹配 |
 | GM 地址 | 覆盖实际访问的地址集合。实际映射的访问权限、地址有效性及对齐由调用者保证，违反架构访问规则可能触发 fault。不能仅凭满足类型协议省略地址、范围和权限要求 |
 | `global_tensor` 的 stride | 按元素表达，wrapper 的 `GetStrideBytes(3)` 换算为汇编所需字节跨度。传入 pitched 子矩阵时不能提前再乘一次元素字节数。行距不得小于 cols，视图跨度须有底层存储覆盖 |
+| Split 加载 | 目标为 `BankDistribution::Split` 的普通 Local 或 CUBE 时，GM 使用 RowMajor，列步长为 1 个元素；行步长可带额外间距。动态列步长由调用者保证为 1。静态列步长非 1 或 ColMajor 的 GM 在编译期被拒绝 |
 | 目标有效区域 | 正行列数且不超过物理形状，GM 对应地址可访问 |
 | `Pad` | 仅对 CUBE 转换重载有效 |
 | Shared 结果 | generation 必须完成发布才能被消费者使用 |

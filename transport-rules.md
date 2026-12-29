@@ -8,7 +8,7 @@
 
 ## TSTORE
 
-src 是已定义 Local/已发布 Shared 输入；dst 是 GM 内存写目标。写入有效矩形，GM 地址与行距来自 global_tensor，写入元素数由有效矩形确定。CUBE 形式按逻辑元素转换到 GM ND 布局；不能把 CUBE 原始 CELL 排列当作普通连续矩阵。GM dtype、可访问范围与源有效矩形必须匹配；不承诺把 padding 写入 GM。
+src 为已定义 Local 输入。Normal 区 Shared 数据先经 TMOV 转到 Local。Right 区仅供矩阵右输入，需要写回 GM 时保留可写回的 Local 数据。dst 是 GM 内存写目标。写入有效矩形，GM 地址与行距来自 global_tensor，写入元素数由有效矩形确定。CUBE 形式按逻辑元素转换到 GM ND 布局；不能把 CUBE 原始 CELL 排列当作普通连续矩阵。GM dtype、可访问范围与源有效矩形必须匹配；不承诺把 padding 写入 GM。
 
 ## TMOV
 
