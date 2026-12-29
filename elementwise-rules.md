@@ -84,7 +84,7 @@ M32 的 S64/U64 使用每逻辑列两个 CELL 的映射。三个源的全部有�
 
 浮点 signaling NaN、0×∞、∞×0，以及无限乘积加反号无穷，产生 quiet NaN 并记录 invalid。PadValue 控制有效区域外的 definedness；默认 Null。类型、维度、源 definedness 或编码不合法时在效果产生前拒绝；分配失败也在发布前拒绝。
 
-依据：固定 PTO 规范 [TFMA.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/elementwise-tile-tile/arithmetic/TFMA.asl) 的 legality、ordering、state_effects。
+依据：固定 PTO 规范 [TFMA.asl](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/elementwise-tile-tile/arithmetic/TFMA.asl) 的 legality、ordering、state_effects。
 
 ## TEXPDIF：差值的指数
 

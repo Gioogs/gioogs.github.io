@@ -71,4 +71,4 @@ RowMajor 只允许偏移 0，slot=0。CUBE_M16/M32 的偏移编码范围为 0..7
 
 该偏移只选择已绑定广播源的首个逻辑 CELL 组内的位置；读取更后面的组时先使用 Reader 的 CELL 偏移。两个偏移单位不同：Reader 偏移为 128 B，BroadcastByteOffset 为 CELL 组内每行的字节偏移。输入可用 Reader，输出可用 Writer，偏移规则作用于各自 Part。偏移非法的静态调用应诊断。
 
-依据：[TileOperandsLegal_ExecuteTileExpandAs 与 TileExpansionBroadcastSelectorLegal](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/reduction-and-expansion.asl)；[广播执行](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/execution/expansion.asl)。
+依据：[TileOperandsLegal_ExecuteTileExpandAs 与 TileExpansionBroadcastSelectorLegal](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/legality/reduction-and-expansion.asl)；[广播执行](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/execution/expansion.asl)。

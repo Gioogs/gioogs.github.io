@@ -35,4 +35,4 @@ RowMajor 比较结果是 packed predicate，CUBE 比较结果是 PredicateCell�
 
 ## 编码依据
 
-RowMajor的低位优先packed bit与CUBE的规范U8字节由固定 [comparison.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/execution/comparison.asl) 和 [predicate-carriers.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/predicate-carriers.asl) 定义。比较输出Zero/Min padding为0、Max为1、Null未定义。比较Mode为EQ=0、NE=1、LT=2、GT=3、LE=4、GE=5。
+RowMajor的低位优先packed bit与CUBE的规范U8字节由固定 [comparison.asl](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/execution/comparison.asl) 和 [predicate-carriers.asl](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/legality/predicate-carriers.asl) 定义。比较输出Zero/Min padding为0、Max为1、Null未定义。比较Mode为EQ=0、NE=1、LT=2、GT=3、LE=4、GE=5。

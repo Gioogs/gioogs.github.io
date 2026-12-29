@@ -84,4 +84,4 @@ src 只能为已完成的输入，dst 为新结果。Reader 分片改变归约�
 
 Writer 输出按归约结果的 Part 几何校验。Reader 输入的归约域就是 Part 的有效区域；ARG 的结果为 Part 内从 0 开始的索引，不自动加 parent 偏移。
 
-依据：[TileOperandsLegal_ExecuteTileReduction](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/reduction-and-expansion.asl)；[TileReductionInitialValue、TileReductionStepWithFlags、ExecuteTileReductionToValue](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/execution/reduction.asl)。
+依据：[TileOperandsLegal_ExecuteTileReduction](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/legality/reduction-and-expansion.asl)；[TileReductionInitialValue、TileReductionStepWithFlags、ExecuteTileReductionToValue](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/execution/reduction.asl)。

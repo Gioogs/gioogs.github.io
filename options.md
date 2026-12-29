@@ -99,7 +99,7 @@ scalar descriptor 是 uint64_t；vector 参数是 Local U64 CUBE_N8 Tile，有�
 | S16 19/20 | [31:13] FP19 scale；[53:37] 有符号 17 位 offset |
 | 其他参数化 mode | [31:13] FP19 scale |
 
-FP19 编码的 sign 位为 [18]，exponent 为 [17:10]（bias=127），fraction 为 [9:0]。正正规值为 `(1 + fraction/1024) * 2^(exponent-127)`。量化 scale 须为正正规数；激活 slope 可为正零或正正规数。scale=2 的编码为 `128 << 10`。编码按 [FP19 定义](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/arch/data-types/fp19.asl) 校验。
+FP19 编码的 sign 位为 [18]，exponent 为 [17:10]（bias=127），fraction 为 [9:0]。正正规值为 `(1 + fraction/1024) * 2^(exponent-127)`。量化 scale 须为正正规数；激活 slope 可为正零或正正规数。scale=2 的编码为 `128 << 10`。编码按 [FP19 定义](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/arch/data-types/fp19.asl) 校验。
 
 ```cpp
 constexpr uint64_t s8_descriptor(uint32_t encoded_fp19, int16_t offset) {
@@ -128,11 +128,11 @@ constexpr uint64_t s8_descriptor(uint32_t encoded_fp19, int16_t offset) {
 | DEQF16 / QS322BF16 | S32 → FP16/BF16 | 对 y 执行目标浮点编码 |
 | 其他 QF322 浮点模式 | FP32 → 对应浮点格式 | 对 y 执行目标浮点编码；FP8 的目标为 E4M3 |
 
-本库现有 Options 声明采用 B.DATR 默认 RMode=NONE、Sat=0。固定浮点模式 1/16/26/32/33/34/36/37 使用 RNE；HiF8 模式 25/28 使用 RHB；其他可配置模式的默认 numeric control 使用 RNE。中间 S5/S9/S17 饱和始终执行，最终整数编码在 Sat=0 下保留目标低位。SHIFT 固定执行 S16 饱和。默认舍入依据 [ResolveTileNumericExecutionControl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/numeric-control.asl)。特殊值、浮点溢出与状态位按下列固定函数定义。
+本库现有 Options 声明采用 B.DATR 默认 RMode=NONE、Sat=0。固定浮点模式 1/16/26/32/33/34/36/37 使用 RNE；HiF8 模式 25/28 使用 RHB；其他可配置模式的默认 numeric control 使用 RNE。中间 S5/S9/S17 饱和始终执行，最终整数编码在 Sat=0 下保留目标低位。SHIFT 固定执行 S16 饱和。默认舍入依据 [ResolveTileNumericExecutionControl](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/block/model/dispatch/numeric-control.asl)。特殊值、浮点溢出与状态位按下列固定函数定义。
 
 例如 `fixp::s8((uint64_t{128 << 10} << 13) | (uint64_t{3} << 37))` 表示 scale=2、offset=3。x=10 时 y=20，中间 S9 为20，结果 S8 为23；x=200 时 y=400，中间饱和为255，加3后为258，默认最终 S8 编码为低8位 `0x02`。两个输入均为整数精确值，因此不依赖平局舍入。示例为规范推导，未编译运行。
 
-数值来源：[MatrixSelectedMultiplier、MatrixPostQuantBaseWithFlags](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/execution/matrix-postprocess.asl)、[MatrixQuantizedAffine、MatrixShiftS32ToS16](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/execution/matrix-quantization.asl)、[B.FPATR 模式与舍入控制](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/attributes/B.FPATR.asl)。辅助载体依据 [matrix-postprocess 合法性](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/matrix-postprocess.asl)。
+数值来源：[MatrixSelectedMultiplier、MatrixPostQuantBaseWithFlags](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/execution/matrix-postprocess.asl)、[MatrixQuantizedAffine、MatrixShiftS32ToS16](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/execution/matrix-quantization.asl)、[B.FPATR 模式与舍入控制](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/block/attributes/B.FPATR.asl)。辅助载体依据 [matrix-postprocess 合法性](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/legality/matrix-postprocess.asl)。
 
 ## 属性存储与错误
 
@@ -317,7 +317,7 @@ void scaled(D &dst, MXA &a, SA &sa, MXB &b, SB &sb) {
 
 primary全部为1；scale第0组为 `0x7f`、第1组为 `0x80` 时，ordinary每个有效结果为35，scaled的数学预期为32+3×2×2=44。MX 先缩放各侧输入，再按 K 顺序执行融合乘加。
 
-这些例子按[矩阵操作数合法性](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/matrix-operands.asl)、[辅助操作数合法性](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/matrix-postprocess.asl)及本页后处理规则逐参数推导。
+这些例子按[矩阵操作数合法性](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/legality/matrix-operands.asl)、[辅助操作数合法性](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/legality/matrix-postprocess.asl)及本页后处理规则逐参数推导。
 
 ## FixpAttr 与 Options 类型声明
 
@@ -359,4 +359,4 @@ FixpAttr::encoding() 只编码 B.FPATR：PreQuant[31:26]、Relu[25:23]、GroupNC
 
 Local源绑定顺序为数学输入（ACC先C，之后A及可选scaleA、B及可选scaleB，BIAS最后bias），随后可选CScale、RowMaxIn、vector quant、vector PReLU；Shared输入组从Local流移到独立Shared绑定流。输出顺序为D、RowMaxOut、GroupMaxOut。RowMax/GroupMax逐列归约最终D，并使用相同输出dtype；MaxAbs先对候选值取绝对值。
 
-依据：[后处理特殊值及SHIFT分支](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/execution/matrix-postprocess.asl)、[输出与归约执行](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/execution/postprocess.asl)、[完整输入schema](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/matrix-postprocess.asl)。
+依据：[后处理特殊值及SHIFT分支](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/execution/matrix-postprocess.asl)、[输出与归约执行](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/execution/postprocess.asl)、[完整输入schema](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/legality/matrix-postprocess.asl)。

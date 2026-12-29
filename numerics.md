@@ -2,7 +2,7 @@
 ---
 # 数值、舍入与编码参考
 
-数值行为采用锁定的 [pto-hardware-numeric-0.59.1-ieee-v1](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/spec/hardware-conformance-profile.json)。各操作的专用类型、布局和编码条款与公共数值规则共同构成接口合同。Reader/Writer 和便利重载属于库设计，其参数映射按各操作页说明。
+数值行为采用锁定的 [pto-hardware-numeric-0.60.0-ieee-v1](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/spec/hardware-conformance-profile.json)。各操作的专用类型、布局和编码条款与公共数值规则共同构成接口合同。Reader/Writer 和便利重载属于库设计，其参数映射按各操作页说明。
 
 ## TCVT 类型配对
 
@@ -16,7 +16,7 @@
 | E2M1/E1M2 | FP16/BF16/FP32 | 恰好一侧为 packed |
 | HiF4 | 无 | TCVT 排除此类型 |
 
-配对依据：[HardwareTCVTTypePairSupported](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/numeric/e8m0-conversion.asl)、[TCVT 类型与布局合同](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/elementwise-tile-tile/format-conversion/TCVT.asl)。数值按源格式解码、目标格式舍入和编码；HiF8 的数值 1 编码为 `0x08`，FP32 的数值 1 编码为 `0x3f800000`。
+配对依据：[HardwareTCVTTypePairSupported](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/numeric/e8m0-conversion.asl)、[TCVT 类型与布局合同](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/elementwise-tile-tile/format-conversion/TCVT.asl)。数值按源格式解码、目标格式舍入和编码；HiF8 的数值 1 编码为 `0x08`，FP32 的数值 1 编码为 `0x3f800000`。
 
 舍入模式编码、默认值及同类型 round-integral 行为见 [TCVT 参数与操作数角色](isa/TCVT.md#参数)。
 
@@ -40,9 +40,9 @@ TEXP/TLOG/TRECIP/TSQRT/TRSQRT 的近似精度、NaN 传播、浮点规约次序�
 
 ## 固定版本规范
 
-- [TCVT 类型、默认舍入、状态和错误](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/docs/tile/elementwise-tile-tile/format-conversion/TCVT.md)
-- [矩阵 scale、CScale 与后续修订](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/docs/status/decisions/ADR-CUBE-0012-matrix-scale-and-cscale.md)
-- [数值格式](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/docs/arch/data-types/numeric-formats.md)
+- [TCVT 类型、默认舍入、状态和错误](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/docs/tile/elementwise-tile-tile/format-conversion/TCVT.md)
+- [矩阵 scale、CScale 与后续修订](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/docs/status/decisions/ADR-CUBE-0012-matrix-scale-and-cscale.md)
+- [数值格式](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/docs/arch/data-types/numeric-formats.md)
 
 ## 逐元素执行合同
 
@@ -50,7 +50,7 @@ TEXP/TLOG/TRECIP/TSQRT/TRSQRT 的近似精度、NaN 传播、浮点规约次序�
 
 这些函数同时定义结果与状态位，具体 profile 的编码规则构成本接口的逐位数值依据。低精度计算逐元素使用其操作 dtype，不隐式提升为 FP32；TEXPDIF 的显式混合精度配对单独规定。
 
-依据：[TileProfileBinaryWithFlags、TileIntegerDivRemValue、TileSignedModulo](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/execution/elementwise.asl)；[TileFloatingMinMaxValue](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/execution/minmax.asl).
+依据：[TileProfileBinaryWithFlags、TileIntegerDivRemValue、TileSignedModulo](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/execution/elementwise.asl)；[TileFloatingMinMaxValue](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/execution/minmax.asl).
 
 ## 数学函数边界
 
@@ -65,12 +65,10 @@ TEXP/TLOG/TRECIP/TSQRT/TRSQRT 的近似精度、NaN 传播、浮点规约次序�
 
 无穷结果使用该格式可表示的编码；误差界和其余逐位规则由固定指令的numeric profile确定。状态在完整合法性预检后与结果一起发布。
 
-- [TRELU exceptions/state_effects](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/elementwise-tile-tile/logical/TRELU.asl)
-- [TEXP exceptions/state_effects](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/elementwise-tile-tile/transcendental/TEXP.asl)
-- [TLOG exceptions/state_effects](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/elementwise-tile-tile/transcendental/TLOG.asl)
-- [TRECIP exceptions/state_effects](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/elementwise-tile-tile/transcendental/TRECIP.asl)
-- [TRSQRT exceptions/state_effects](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/elementwise-tile-tile/transcendental/TRSQRT.asl)
-- [TSQRT exceptions/state_effects](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/elementwise-tile-tile/transcendental/TSQRT.asl)
+- [TRELU exceptions/state_effects](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/elementwise-tile-tile/logical/TRELU.asl)
+- [TRECIP exceptions/state_effects](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/elementwise-tile-tile/transcendental/TRECIP.asl)
+- [TRSQRT exceptions/state_effects](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/elementwise-tile-tile/transcendental/TRSQRT.asl)
+- [TSQRT exceptions/state_effects](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/elementwise-tile-tile/transcendental/TSQRT.asl)
 
 ## 浮点公共行为
 
@@ -78,4 +76,4 @@ TEXP/TLOG/TRECIP/TSQRT/TRSQRT 的近似精度、NaN 传播、浮点规约次序�
 
 结果格式具有 NaN 编码时，产生的 NaN 使用该格式的 canonical NaN。支持双符号零的格式保留 IEEE 符号零；HiF8 使用单一零编码。invalid、divide-by-zero、overflow、underflow、inexact 按操作规定汇总到架构状态。矩阵累加顺序见[矩阵公共规则](matrix-rules.md#数值规则)。
 
-依据：[硬件数值规范 arithmetic、subnormal_policy、b_datr](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/spec/hardware-conformance-profile.json)。
+依据：[硬件数值规范 arithmetic、subnormal_policy、b_datr](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/spec/hardware-conformance-profile.json)。

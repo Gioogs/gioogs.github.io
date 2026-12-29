@@ -84,6 +84,6 @@ offset 已初始化为 `4*i`，increment 全为 1，GM 原值全为 7 时，prev
 
 所有 Local 输入为 Readable；MGATHER 的旧值结果为 Writable，支持 Writer 组装。MSCATTER 没有 Local 输出。遵守 [索引操作分片合同](indexed-memory-rules.md#reader--writer-分片合同)，包括独立 Part 几何、字节索引、GM 更新与 finish 的关系。
 
-固定依据：[GMAtomicOperationDataTypeLegal、GMReductionOperationDataTypeLegal、GMIncValue、GMDecValue](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/memory/gm-atom-red.asl)、[旧值/输入类型和独立几何](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/memory/gm-atom-red-values.asl)。整数更新按 payload 位宽取模；浮点 ADD 按 `GMFloatingAddPTX` 使用相应格式的原子加法数值规则。
+固定依据：[GMAtomicOperationDataTypeLegal、GMReductionOperationDataTypeLegal、GMIncValue、GMDecValue](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/memory/gm-atom-red.asl)、[旧值/输入类型和独立几何](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/memory/gm-atom-red-values.asl)。整数更新按 payload 位宽取模；浮点 ADD 按 `GMFloatingAddPTX` 使用相应格式的原子加法数值规则。
 
 旧值输出以默认 Null 填充物理非有效区，写入已定义零位模式；源、索引和目标各自按 dtype 分配物理列及容量。B.DIM 的有效列/行描述本次元素域，B.IOR.RegSrc0 传入 base；带 range 时 RegSrc1/2 选择 Min/Max GPR，省略时两个 selector 为零。

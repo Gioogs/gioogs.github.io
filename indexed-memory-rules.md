@@ -46,7 +46,7 @@ packed 4-bit 的 `offset[r,c]` 指向一个完整字节，按该 dtype 的低/�
 struct IndexedByteRange { int64_t min; int64_t max; };
 ```
 
-LinxISA 0.59.1 已纳入可选范围操作数；本设计同时提供带 range 和不带 range 的重载。
+LinxISA 已纳入可选范围操作数；本设计同时提供带 range 和不带 range 的重载。
 
 `IndexedByteRange` 给出有符号 64 位的最小/最大**访问起点位移**，上下界均包含。若一次索引访问的宽度为 W 字节（packed 4-bit 对为 1 字节），涉及的完整字节包络为 `[base+min, base+max+W)`。例如访问三个 float，起点位移为 0、4、8，range 为 `{0,8}`。
 
@@ -86,6 +86,6 @@ Reader 的 CELL 偏移只选择存放索引或数据的 Local 片段，不参与
 
 对原子形式，每次调用独立完成其 GM 更新，Writer 仅组装返回的旧值。finish 不提交、合并或回滚 GM 更新；单 lane 原子性、重复地址顺序及故障边界保持各操作原有合同。GM 更新发生于各次原子调用。
 
-固定依据：[布局/类型/packed 形状](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/indexed-layout.asl)、[mask descriptor 与规范字节](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/predicate-carriers.asl)、[scatter 探测与提交](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/memory/gather-scatter.asl)、[gather 目标值构造](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/memory/gather-scatter-values.asl)。
+固定依据：[布局/类型/packed 形状](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/legality/indexed-layout.asl)、[mask descriptor 与规范字节](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/legality/predicate-carriers.asl)、[scatter 探测与提交](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/memory/gather-scatter.asl)、[gather 目标值构造](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/memory/gather-scatter-values.asl)。
 
-MGATHER 与 MGATHER_MASK 在成功后将完整物理目标标为已定义。Null 与 Zero 均填入零位模式，包括 MASK 为0的位置；UE8M0 的零位模式按该格式解释为 2^-127。依据 [TilePadValueForDataType](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/definedness/elements.asl) 与上述 gather 结果构造。
+MGATHER 与 MGATHER_MASK 在成功后将完整物理目标标为已定义。Null 与 Zero 均填入零位模式，包括 MASK 为0的位置；UE8M0 的零位模式按该格式解释为 2^-127。依据 [TilePadValueForDataType](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/definedness/elements.asl) 与上述 gather 结果构造。

@@ -180,7 +180,7 @@ K 分片通过完整 C→D 累加链表达：前一调用的 D 作为下一调�
 
 ## Shared packed primary
 
-Shared Matrix有任一4位primary时，K及该packed parent的物理列距均为偶数；TransA保持此条件。M、groupM和N按各自形状合同校验。此条件作用于Shared packed primary，Local packed A搭配非packed Shared B按原Local几何校验。依据[TMATMUL_ACC legality](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_ACC.asl)。
+Shared Matrix有任一4位primary时，K及该packed parent的物理列距均为偶数；TransA保持此条件。M、groupM和N按各自形状合同校验。此条件作用于Shared packed primary，Local packed A搭配非packed Shared B按原Local几何校验。依据[TMATMUL_ACC legality](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_ACC.asl)。
 
 ## 数值规则
 

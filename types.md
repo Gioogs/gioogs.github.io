@@ -140,7 +140,7 @@ CUBE 的物理几何按布局独立推导。M16/M32 使用其 CELL 映射和容�
 
 Layout 与 SubLayout 共同描述存储。外层 ColMajor 与内层 RowMajor 可组合为 boxed 矩阵布局。查询操作支持情况时使用完整布局组合与操作数角色。行归约的普通 RowMajor 结果使用物理单列；M16/M32 的结果按对应 CUBE 规则存储，见 [归约规则](reduction-rules.md)。
 
-容量和 RowMajor 形状依据：[B.IOT](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/docs/block/operands/B.IOT.md)、[B.IOS](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/docs/block/operands/B.IOS.md)、[物理行列规则](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/shape/rows-columns.asl)。
+容量和 RowMajor 形状依据：[B.IOT](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/docs/block/operands/B.IOT.md)、[B.IOS](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/docs/block/operands/B.IOS.md)、[物理行列规则](https://github.com/PTO-ISA/pto-spec/blob/v0.60.0.0/asl/tile/model/shape/rows-columns.asl)。
 
 ## reinterpret_tile
 
