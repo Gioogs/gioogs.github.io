@@ -27,8 +27,8 @@
 | [分配容量](types.md#形状与容量) | 根据元素类型、布局及物理形状选择可编码的容量，确定 Tile 占用的存储字节数。库根据 dtype、布局和物理形状计算所需存储，向上选择至少 128 B 的最小可用容量；容量按二次幂选择 |
 | [padding](types.md#单位padding-与掩码) | 有效区域外的物理元素。输出 padding 不属于数学结果。默认 Null padding 未定义；输入 padding 除非该操作明确允许，否则不可消费 |
 | [布局](types.md#tile) | 模板参数 `Layout` 与 `SubLayout` 共同描述存储。`Layout` 可取 RowMajor、ColMajor 或 CubeM16/CubeM32/CubeN8，操作逐项限制。CUBE 执行矩阵乘 |
-| [Bank 行分布](types.md#bank-行分布) | 模板参数 `Distribution`，取 `BankDistribution::Continuous` 或 `BankDistribution::Split`；视图、TileArray 和临时 Tile 从父 Tile 提取分布 |
-| [Continuous](types.md#bank-行分布) | 连续分布：行按每 Bank 行块连续填充 |
+| [Bank 行分布](types.md#bank-行分布) | 模板参数 `Distribution`，取 `BankDistribution::Contiguous` 或 `BankDistribution::Split`；视图、TileArray 和临时 Tile 从父 Tile 提取分布 |
+| [Contiguous](types.md#bank-行分布) | 连续分布：行按每 Bank 行块连续填充 |
 | [Split](types.md#bank-行分布) | 将有效行按 Bank 均分；只对支持该分布的 Local 创建路径开放 |
 | [操作数角色](types.md#常用-cube-别名) | 模板参数 `Loc`，取值为 Vec、Left、Right、Acc、Bias 等操作数角色。矩阵乘的 Local 输入分别用 Left 和 Right 角色指定存储布局 |
 

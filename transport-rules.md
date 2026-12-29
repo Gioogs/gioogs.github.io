@@ -44,7 +44,7 @@ GM 与当前 Core 的 Shared Memory 之间的按字节矩形搬运，入口与�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous, BLayout::RowMajor>;
+using V = Tile<Location::Vec, float, 32, 32, BankDistribution::Contiguous, BLayout::RowMajor>;
 using G = global_tensor<float, RowMajor<32, 32>>;
 using GInput = global_tensor<const float, RowMajor<32, 32>>;
 void copy_to_gm(float *output, V &initialized) {

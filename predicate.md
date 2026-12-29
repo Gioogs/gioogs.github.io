@@ -17,7 +17,7 @@ Predicate 的每个有效逻辑位置是一个布尔条件。TCMP/TCMPS 产生�
 比较要求源与谓词输出 Part 的逻辑形状、布局及 basis 匹配；选择仅要求谓词与 payload 的有效形状和布局匹配，比较 basis 不限制 payload 类型或元素位宽。Writer 的所有阶段保留同一 basis，finish 才交出可读 PredicateTile。谓词片段的完整 CELL 几何由 PredicateTile<NumericPart> 推导，不允许截断或仅修改 ValidCol 冒充另一种 packing。
 
 ```cpp
-using F = VecTileM32<float, 32, 8, BankDistribution::Continuous>;
+using F = VecTileM32<float, 32, 8, BankDistribution::Contiguous>;
 using P = PredicateTile<F>;
 // x、y 已定义；p 是新谓词结果。
 P p;

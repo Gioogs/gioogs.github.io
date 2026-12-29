@@ -54,7 +54,7 @@ void TCI_2D(D &&dst, T s);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = CubeTileM16<int32_t, 16, 8, BankDistribution::Continuous>;
+using V = CubeTileM16<int32_t, 16, 8, BankDistribution::Contiguous>;
 void example(V &dst) {
   TCI_2D<V &, int32_t, 1, 1>(dst, int32_t{10});
 }

@@ -74,7 +74,7 @@ uint64_t TCMPS(S &&src, element_type_t<S> s);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = VecTileM32<float, 32, 8, BankDistribution::Continuous>;
+using V = VecTileM32<float, 32, 8, BankDistribution::Contiguous>;
 using P = PredicateTile<V>;
 void example(P &dst, V &src) {
   TCMPS<CmpMode::LT>(dst, src, 2.0f);
@@ -90,7 +90,7 @@ void example(P &dst, V &src) {
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using U8 = VecTileM16<uint8_t, 16, 8, BankDistribution::Continuous>;
+using U8 = VecTileM16<uint8_t, 16, 8, BankDistribution::Contiguous>;
 void select_below(U8 &dst, U8 &src, U8 &fallback) {
   predicate::GPRMask mask{
       TCMPS<CmpMode::LT, false>(src, uint8_t{128}),

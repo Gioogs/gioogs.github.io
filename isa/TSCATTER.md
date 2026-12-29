@@ -52,7 +52,7 @@ void TSCATTER(D &&dst, S &&src, I &&off);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Continuous>;
+using V = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Contiguous>;
 void example(V &dst, V &src, V &rows) {
   TSCATTER(dst, src, rows);
 }
@@ -67,8 +67,8 @@ void example(V &dst, V &src, V &rows) {
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Source = Tile<Location::Vec, uint32_t, 2, 32, BankDistribution::Continuous>;
-using Output = Tile<Location::Vec, uint32_t, 4, 32, BankDistribution::Continuous>;
+using Source = Tile<Location::Vec, uint32_t, 2, 32, BankDistribution::Contiguous>;
+using Output = Tile<Location::Vec, uint32_t, 4, 32, BankDistribution::Contiguous>;
 void expand_rows(Output &dst, Source &src, Source &index) {
   TSCATTER(dst, src, index);
 }

@@ -53,7 +53,7 @@ D/S 独立推导目标与源计算视图；dst 为 out，src 为 in，s 为 in�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Continuous>;
+using V = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Contiguous>;
 void example(V &dst, V &src) {
   TSHRS(dst, src, uint32_t{2});
 }

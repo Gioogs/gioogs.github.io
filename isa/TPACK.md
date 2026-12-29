@@ -47,7 +47,7 @@ void TPACK(D &&dst, A &&src0, B &&src1, uint64_t control);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = VecTileM16<uint32_t, 16, 32, BankDistribution::Continuous>;
+using V = VecTileM16<uint32_t, 16, 32, BankDistribution::Contiguous>;
 void example(V &dst, V &a, V &b) {
   TPACK(dst, a, b, uint64_t{0x0202});
 }

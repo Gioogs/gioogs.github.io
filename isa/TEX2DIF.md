@@ -54,7 +54,7 @@ D/A/B 分别是输出/左输入/右输入的计算视图；dst 为 out，src0/1 
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, float, 2, 2, BankDistribution::Continuous>;
+using V = Tile<Location::Vec, float, 2, 2, BankDistribution::Contiguous>;
 void example(V &dst, V &src0, V &src1) {
   TEX2DIF(dst, src0, src1);
 }

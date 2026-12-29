@@ -108,7 +108,7 @@ Options 还支持标量/向量量化、PReLU/LReLU、RowMax/GroupMax。量化模
 
 ### groupM 与 Bank 的行分布
 
-D 为 Local CUBE，物理 M 布局随 groupM 选择：groupM≤64 时为 M16，每 Bank 物理行块为 16；否则为 M32，每 Bank 物理行块为 32。主结果和已启用的 GroupMax 继承 Local A 的分片边界：下列公式描述 Local A 已按 Continuous 放置时的输出；使用 Shared A 时结果固定按 Continuous 分配。第 i 个 Bank 的实际有效行数为：
+D 为 Local CUBE，物理 M 布局随 groupM 选择：groupM≤64 时为 M16，每 Bank 物理行块为 16；否则为 M32，每 Bank 物理行块为 32。主结果和已启用的 GroupMax 继承 Local A 的分片边界：下列公式描述 Local A 已按 Contiguous 放置时的输出；使用 Shared A 时结果固定按 Contiguous 分配。第 i 个 Bank 的实际有效行数为：
 
 ```text
 validM(i) = clamp(groupM - i * rowsPerBank, 0, rowsPerBank)
@@ -129,9 +129,9 @@ C 与 D 必须绑定不同 Tile 索引；不要写 `TMATMUL_ACC(c,c,a,b)`。后�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Left = CubeTileM16<float, 16, 16, BankDistribution::Continuous>;
-using Right = CubeTileN8<float, 16, 8, BankDistribution::Continuous>;
-using Acc = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous>;
+using Left = CubeTileM16<float, 16, 16, BankDistribution::Contiguous>;
+using Right = CubeTileN8<float, 16, 8, BankDistribution::Contiguous>;
+using Acc = CubeAccumulatorM16<float, 16, 8, BankDistribution::Contiguous>;
 using AGM = global_tensor<const float, RowMajor<16, 16>>;
 using BGM = global_tensor<const float, RowMajor<16, 8>>;
 using CGM = global_tensor<const float, RowMajor<16, 8>>;
@@ -164,10 +164,10 @@ void two_k_parts(float *out, const float *initial_c,
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tmatmul_acc_local {
-using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, 16, 8>;
-using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, 16, 1>;
-using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Continuous, 16, 35>;
-using B16 = CubeTileN8<__half, 64, 8, BankDistribution::Continuous, 35, 8>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Contiguous, 16, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Contiguous, 16, 1>;
+using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Contiguous, 16, 35>;
+using B16 = CubeTileN8<__half, 64, 8, BankDistribution::Contiguous, 35, 8>;
 
 void product(D &by_attr, D &by_options, Row &row, D &c, A16 &a, B16 &b) {
   TMATMUL_ACC(by_attr, c, a, b);
@@ -196,10 +196,10 @@ void product(D &by_attr, D &by_options, Row &row, D &c, A16 &a, B16 &b) {
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tmatmul_acc_mixed {
-using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, DYNAMIC, 8>;
-using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, DYNAMIC, 1>;
-using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Continuous, DYNAMIC, 35>;
-using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Continuous, 8, 35>>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Contiguous, DYNAMIC, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Contiguous, DYNAMIC, 1>;
+using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Contiguous, DYNAMIC, 35>;
+using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Contiguous, 8, 35>>;
 
 void product(D &by_attr, D &by_options, Row &row, D &c, A16 &a, B16 &b) {
   TMATMUL_ACC(by_attr, c, a, b, size_t{20});
@@ -226,10 +226,10 @@ Shared B 按 N×K 存储，有效8×35、物理8×64；所有 primary 的有效�
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tmatmul_acc_shared {
-using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, DYNAMIC, 8>;
-using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, DYNAMIC, 1>;
-using A16 = SharedTile<SharedMatrixLeft<__half, 32, 64, BankDistribution::Continuous, 20, 35>>;
-using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Continuous, 8, 35>>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Contiguous, DYNAMIC, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Contiguous, DYNAMIC, 1>;
+using A16 = SharedTile<SharedMatrixLeft<__half, 32, 64, BankDistribution::Contiguous, 20, 35>>;
+using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Contiguous, 8, 35>>;
 
 void product(D &by_attr, D &by_options, Row &row, D &c, A16 &a, B16 &b) {
   TMATMUL_ACC(by_attr, c, a, b);

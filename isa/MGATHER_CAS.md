@@ -85,7 +85,7 @@ min/max 是访问**起点**的闭区间，单位为字节。若 payload 宽度�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Values = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous, BLayout::RowMajor>;
+using Values = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Contiguous, BLayout::RowMajor>;
 using GM = global_tensor<uint32_t, RowMajor<1, 32>>;
 using GMInput = global_tensor<const uint32_t, RowMajor<1, 32>>;
 
@@ -116,7 +116,7 @@ void cas32(uint32_t *memory, uint32_t *old_out,
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Values = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous, BLayout::RowMajor>;
+using Values = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Contiguous, BLayout::RowMajor>;
 using GM = global_tensor<uint32_t, RowMajor<1, 32>>;
 using GMInput = global_tensor<const uint32_t, RowMajor<1, 32>>;
 

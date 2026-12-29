@@ -58,7 +58,7 @@ void MSCATTER(G &dst, S &&src, I &&offset, IndexedByteRange range);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous>;
+using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Contiguous>;
 using G = global_tensor<uint32_t, RowMajor<1, 32>>;
 void example(uint32_t *memory, V &src, V &offset) {
   G gm(memory);
@@ -77,7 +77,7 @@ memory 指向对齐的 32 个可写 U32；offset 已按上述公式初始化；�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous>;
+using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Contiguous>;
 using G = global_tensor<uint32_t, RowMajor<1, 32>>;
 void example_with_range(uint32_t *memory, V &src, V &offset) {
   G gm(memory);

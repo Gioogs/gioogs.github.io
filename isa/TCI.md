@@ -52,7 +52,7 @@ void TCI(D &&dst, T s);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, int32_t, 1, 32, BankDistribution::Continuous>;
+using V = Tile<Location::Vec, int32_t, 1, 32, BankDistribution::Contiguous>;
 void example(V &dst) {
   TCI(dst, int32_t{10});
 }

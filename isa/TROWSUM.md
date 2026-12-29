@@ -48,8 +48,8 @@ void TROWSUM(tile_shape_out &&dst, tile_shape_in &&src);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Input = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous, BLayout::RowMajor>;
-using Output = Tile<Location::Vec, float, 32, 1, BankDistribution::Continuous, BLayout::RowMajor>;
+using Input = Tile<Location::Vec, float, 32, 32, BankDistribution::Contiguous, BLayout::RowMajor>;
+using Output = Tile<Location::Vec, float, 32, 1, BankDistribution::Contiguous, BLayout::RowMajor>;
 using InputGM = global_tensor<float, RowMajor<32, 32>>;
 using InputGMInput = global_tensor<const float, RowMajor<32, 32>>;
 using OutputGM = global_tensor<float, RowMajor<32, 1>>;
@@ -82,7 +82,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 - [RowMajor 行结果的物理列数为 1](../reduction-rules.md#合法组合)，物理行数由目标容量和目标 dtype 推导。CUBE 行结果的物理列数保持源物理列数，物理行为 M16 的 16 或 M32 的 32。目标容量按这些物理形状计算。
 - 逻辑 R×1 或 1×C 不要求物理载体恰好如此窄；尤其不足 128 B 的结果仍需合法分配容量。保留布局时不得将输出 padding 当成有效元素。
-- 例如 `VecTileM32<float, 32, 256, BankDistribution::Continuous,32,1>` 可以承载 32 个行结果，有效输出列数为 1。后续消费者必须按有效列数 1 使用结果，不能将整个物理载体视为有效数据。
+- 例如 `VecTileM32<float, 32, 256, BankDistribution::Contiguous,32,1>` 可以承载 32 个行结果，有效输出列数为 1。后续消费者必须按有效列数 1 使用结果，不能将整个物理载体视为有效数据。
 - Local 为 128 B～64 KiB，归约按该编码容量校验。源容量没有专为归约设置的 2048B 上限。
 - 源可使用等宽非 packed 解释，RCPE6M2 不作为归约 backing。
 

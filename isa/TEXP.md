@@ -50,7 +50,7 @@ D/S 独立推导输出与输入视图类型；dst 为 out，src 为 in，均无�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous>;
+using V = Tile<Location::Vec, float, 32, 32, BankDistribution::Contiguous>;
 void example(V &dst, V &src) {
   TEXP(dst, src);
 }

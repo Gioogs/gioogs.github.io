@@ -59,8 +59,8 @@ range 向内存依赖分析提供访问包络；调用者负责分配内存并�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Values = Tile<Location::Vec, float, 1, 32, BankDistribution::Continuous, BLayout::RowMajor>;
-using Offsets = Tile<Location::Vec, int32_t, 1, 32, BankDistribution::Continuous, BLayout::RowMajor>;
+using Values = Tile<Location::Vec, float, 1, 32, BankDistribution::Contiguous, BLayout::RowMajor>;
+using Offsets = Tile<Location::Vec, int32_t, 1, 32, BankDistribution::Contiguous, BLayout::RowMajor>;
 using GM = global_tensor<float, RowMajor<1, 32>>;
 using GMInput = global_tensor<const float, RowMajor<1, 32>>;
 void indexed_copy(float *output, const float *input, Offsets &byte_offsets) {

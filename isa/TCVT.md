@@ -58,8 +58,8 @@ D/S 分别决定目标/源 dtype；dst(out) 接收转换结果，src(in) 提供�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using F32 = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous>;
-using F16 = Tile<Location::Vec, __half, 32, 32, BankDistribution::Continuous>;
+using F32 = Tile<Location::Vec, float, 32, 32, BankDistribution::Contiguous>;
+using F16 = Tile<Location::Vec, __half, 32, 32, BankDistribution::Contiguous>;
 void narrow(F16 &dst, F32 &src) { TCVT(dst, src); }
 void truncate(F32 &dst, F32 &src) { TCVT<LINX_RTZ>(dst, src); }
 ```
@@ -74,8 +74,8 @@ src 全为 1.75 时 narrow 输出 1.75，truncate 输出 1.0；源已定义，�
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tcvt_e8m0 {
-using F32 = VecTileM32<float, 32, 8, BankDistribution::Continuous>;
-using UE8M0 = VecTileM32<__fp8_e8m0, 32, 8, BankDistribution::Continuous>;
+using F32 = VecTileM32<float, 32, 8, BankDistribution::Contiguous>;
+using UE8M0 = VecTileM32<__fp8_e8m0, 32, 8, BankDistribution::Contiguous>;
 void encode(UE8M0 &dst, F32 &src) {
   TCVT<LINX_RNE>(dst, src);
 }
@@ -93,9 +93,9 @@ void decode(F32 &dst, UE8M0 &src) {
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tcvt_e6m2 {
-using F16 = VecTileM32<__half, 32, 8, BankDistribution::Continuous>;
-using E6M2 = VecTileM32<__fp8_e6m2, 32, 8, BankDistribution::Continuous>;
-using RcpE6M2 = VecTileM32<__fp8_rcpe6m2, 32, 8, BankDistribution::Continuous>;
+using F16 = VecTileM32<__half, 32, 8, BankDistribution::Contiguous>;
+using E6M2 = VecTileM32<__fp8_e6m2, 32, 8, BankDistribution::Contiguous>;
+using RcpE6M2 = VecTileM32<__fp8_rcpe6m2, 32, 8, BankDistribution::Contiguous>;
 void encode(E6M2 &dst, F16 &src) {
   TCVT<LINX_RNE>(dst, src);
 }
@@ -124,9 +124,9 @@ F16容量512B，两种scale载体容量均为256B，均为M32、有效32×8。E6
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tcvt_packed {
-using F32 = VecTileM32<float, 32, 8, BankDistribution::Continuous>;
-using E2M1 = VecTileM32<__fp4_e2m1x2, 32, 8, BankDistribution::Continuous>;
-using E1M2 = VecTileM32<__fp4_e1m2x2, 32, 8, BankDistribution::Continuous>;
+using F32 = VecTileM32<float, 32, 8, BankDistribution::Contiguous>;
+using E2M1 = VecTileM32<__fp4_e2m1x2, 32, 8, BankDistribution::Contiguous>;
+using E1M2 = VecTileM32<__fp4_e1m2x2, 32, 8, BankDistribution::Contiguous>;
 void encode_e2m1(E2M1 &dst, F32 &src) {
   TCVT<LINX_RNE>(dst, src);
 }
@@ -160,8 +160,8 @@ void decode_e1m2(F32 &dst, E1M2 &src) {
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tcvt_integer {
-using S4 = VecTileM32<__int4x2, 32, 8, BankDistribution::Continuous>;
-using S8 = VecTileM32<int8_t, 32, 8, BankDistribution::Continuous>;
+using S4 = VecTileM32<__int4x2, 32, 8, BankDistribution::Contiguous>;
+using S8 = VecTileM32<int8_t, 32, 8, BankDistribution::Contiguous>;
 void widen(S8 &dst, S4 &src) { TCVT(dst, src); }
 void narrow(S4 &dst, S8 &src) { TCVT(dst, src); }
 }

@@ -60,7 +60,7 @@ void MSCATTER_POPC(uint64_t base, I &&index,
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous>;
+using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Contiguous>;
 void example(uint64_t base, V &index) {
   MSCATTER_POPC(base, index, 32);
 }
@@ -77,7 +77,7 @@ base 指向对齐的 32 个可读写 U32，index[0,c]=4*c；所有输入已定�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous>;
+using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Contiguous>;
 void example_with_range(uint64_t base, V &index) {
   MSCATTER_POPC(base, index, 32, IndexedByteRange{0,124});
 }

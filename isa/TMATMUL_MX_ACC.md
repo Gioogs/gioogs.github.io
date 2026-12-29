@@ -193,14 +193,14 @@ A/B 可以取同一行内的不同类型，不能跨行混合。
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tmatmul_mx_acc_local {
-using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, 16, 8>;
-using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, 16, 1>;
-using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Continuous, 16, 35>;
-using B16 = CubeTileN8<__half, 64, 8, BankDistribution::Continuous, 35, 8>;
-using A8 = CubeTileM16<__fp8_e4m3, 16, 64, BankDistribution::Continuous, 16, 35>;
-using B8 = CubeTileN8<__fp8_e4m3, 64, 8, BankDistribution::Continuous, 35, 8>;
-using SA = VecTileM32<__fp8_e8m0, 32, 4, BankDistribution::Continuous, 16, 2>;
-using SB = VecTileM32<__fp8_e8m0, 32, 4, BankDistribution::Continuous, 8, 2>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Contiguous, 16, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Contiguous, 16, 1>;
+using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Contiguous, 16, 35>;
+using B16 = CubeTileN8<__half, 64, 8, BankDistribution::Contiguous, 35, 8>;
+using A8 = CubeTileM16<__fp8_e4m3, 16, 64, BankDistribution::Contiguous, 16, 35>;
+using B8 = CubeTileN8<__fp8_e4m3, 64, 8, BankDistribution::Contiguous, 35, 8>;
+using SA = VecTileM32<__fp8_e8m0, 32, 4, BankDistribution::Contiguous, 16, 2>;
+using SB = VecTileM32<__fp8_e8m0, 32, 4, BankDistribution::Contiguous, 8, 2>;
 
 void scale0(D &by_attr, D &by_options, Row &row, D &c, A16 &a, B16 &b) {
   TMATMUL_MX_ACC(by_attr, c, a, b);
@@ -272,14 +272,14 @@ void explicit_slots2(D &dst, D &c, A16 &a, B8 &b, SB &sb) {
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tmatmul_mx_acc_mixed {
-using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, DYNAMIC, 8>;
-using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, DYNAMIC, 1>;
-using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Continuous, DYNAMIC, 35>;
-using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Continuous, 8, 35>>;
-using A8 = CubeTileM16<__fp8_e4m3, 16, 64, BankDistribution::Continuous, DYNAMIC, 35>;
-using B8 = SharedTile<SharedMatrixRight<__fp8_e4m3, 8, 64, BankDistribution::Continuous, 8, 35>>;
-using SA = VecTileM32<__fp8_e8m0, 32, 4, BankDistribution::Continuous, DYNAMIC, 2>;
-using SB = SharedTile<Tile<Location::Vec, __fp8_e8m0, 8, 16, BankDistribution::Continuous, BLayout::RowMajor, 8, 2>>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Contiguous, DYNAMIC, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Contiguous, DYNAMIC, 1>;
+using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Contiguous, DYNAMIC, 35>;
+using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Contiguous, 8, 35>>;
+using A8 = CubeTileM16<__fp8_e4m3, 16, 64, BankDistribution::Contiguous, DYNAMIC, 35>;
+using B8 = SharedTile<SharedMatrixRight<__fp8_e4m3, 8, 64, BankDistribution::Contiguous, 8, 35>>;
+using SA = VecTileM32<__fp8_e8m0, 32, 4, BankDistribution::Contiguous, DYNAMIC, 2>;
+using SB = SharedTile<Tile<Location::Vec, __fp8_e8m0, 8, 16, BankDistribution::Contiguous, BLayout::RowMajor, 8, 2>>;
 
 void scale0(D &by_attr, D &by_options, Row &row, D &c, A16 &a, B16 &b) {
   TMATMUL_MX_ACC(by_attr, c, a, b, size_t{20});
@@ -349,14 +349,14 @@ Shared B 按 N×K 存储，有效8×35、物理8×64；所有 primary 的有效�
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tmatmul_mx_acc_shared {
-using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, DYNAMIC, 8>;
-using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, DYNAMIC, 1>;
-using A16 = SharedTile<SharedMatrixLeft<__half, 32, 64, BankDistribution::Continuous, 20, 35>>;
-using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Continuous, 8, 35>>;
-using A8 = SharedTile<SharedMatrixLeft<__fp8_e4m3, 32, 64, BankDistribution::Continuous, 20, 35>>;
-using B8 = SharedTile<SharedMatrixRight<__fp8_e4m3, 8, 64, BankDistribution::Continuous, 8, 35>>;
-using SA = SharedTile<Tile<Location::Vec, __fp8_e8m0, 32, 4, BankDistribution::Continuous, BLayout::RowMajor, 20, 2>>;
-using SB = SharedTile<Tile<Location::Vec, __fp8_e8m0, 8, 16, BankDistribution::Continuous, BLayout::RowMajor, 8, 2>>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Contiguous, DYNAMIC, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Contiguous, DYNAMIC, 1>;
+using A16 = SharedTile<SharedMatrixLeft<__half, 32, 64, BankDistribution::Contiguous, 20, 35>>;
+using B16 = SharedTile<SharedMatrixRight<__half, 8, 64, BankDistribution::Contiguous, 8, 35>>;
+using A8 = SharedTile<SharedMatrixLeft<__fp8_e4m3, 32, 64, BankDistribution::Contiguous, 20, 35>>;
+using B8 = SharedTile<SharedMatrixRight<__fp8_e4m3, 8, 64, BankDistribution::Contiguous, 8, 35>>;
+using SA = SharedTile<Tile<Location::Vec, __fp8_e8m0, 32, 4, BankDistribution::Contiguous, BLayout::RowMajor, 20, 2>>;
+using SB = SharedTile<Tile<Location::Vec, __fp8_e8m0, 8, 16, BankDistribution::Contiguous, BLayout::RowMajor, 8, 2>>;
 
 void scale0(D &by_attr, D &by_options, Row &row, D &c, A16 &a, B16 &b) {
   TMATMUL_MX_ACC(by_attr, c, a, b);

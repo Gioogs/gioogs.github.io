@@ -72,7 +72,7 @@ void TFMAS(D &&dst, D &&x, D &&y, E s);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, float, 8, 8, BankDistribution::Continuous>;
+using V = Tile<Location::Vec, float, 8, 8, BankDistribution::Contiguous>;
 void example(V &dst, V &x, V &y) {
   float s = 10.0f;
   TFMAS(dst, s, x, y);   // 10*2+3 = 23（槽位 0）

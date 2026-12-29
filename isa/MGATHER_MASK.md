@@ -64,8 +64,8 @@ void MGATHER_MASK(D &&dst, const G &src, I &&offset, M &&mask,
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous>;
-using Mask = Tile<Location::Vec, uint8_t, 1, 128, BankDistribution::Continuous, BLayout::RowMajor, 1, 32>;
+using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Contiguous>;
+using Mask = Tile<Location::Vec, uint8_t, 1, 128, BankDistribution::Contiguous, BLayout::RowMajor, 1, 32>;
 using G = global_tensor<const uint32_t, RowMajor<1, 32>>;
 void example(V &dst, const uint32_t *memory, V &offset, Mask &mask) {
   G gm(memory);
@@ -84,8 +84,8 @@ memory 指向对齐的 32 个可读 U32；offset 已按上述公式初始化，m
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Continuous>;
-using Mask = Tile<Location::Vec, uint8_t, 1, 128, BankDistribution::Continuous, BLayout::RowMajor, 1, 32>;
+using V = Tile<Location::Vec, uint32_t, 1, 32, BankDistribution::Contiguous>;
+using Mask = Tile<Location::Vec, uint8_t, 1, 128, BankDistribution::Contiguous, BLayout::RowMajor, 1, 32>;
 using G = global_tensor<const uint32_t, RowMajor<1, 32>>;
 void example_with_range(V &dst, const uint32_t *memory, V &offset, Mask &mask) {
   G gm(memory);
@@ -102,7 +102,7 @@ void example_with_range(V &dst, const uint32_t *memory, V &offset, Mask &mask) {
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = VecTileM32<uint32_t, 32, 4, BankDistribution::Continuous>;
+using V = VecTileM32<uint32_t, 32, 4, BankDistribution::Contiguous>;
 using P = PredicateTile<V>;
 using G = global_tensor<const uint32_t, RowMajor<32, 4>>;
 void cube_mask(V &dst, const uint32_t *memory, V &offset, V &selector) {

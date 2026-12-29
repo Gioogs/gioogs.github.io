@@ -50,7 +50,7 @@ void TCI_COL(D &&dst, T s);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = CubeTileM16<int32_t, 16, 8, BankDistribution::Continuous>;
+using V = CubeTileM16<int32_t, 16, 8, BankDistribution::Contiguous>;
 void example(V &dst) {
   TCI_COL(dst, int32_t{10});
 }

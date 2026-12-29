@@ -59,7 +59,7 @@ void TMIN(D &&dst, A &&src0, B &&src1,
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous>;
+using V = Tile<Location::Vec, float, 32, 32, BankDistribution::Contiguous>;
 void example(V &dst, V &src0, V &src1) {
   TMIN(dst, src0, src1);
 }

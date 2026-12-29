@@ -72,9 +72,9 @@ Reader count 可为 0，允许提前 break、continue、重复解引用和复制
 ## 示例：不同大小、非顺序写入
 
 ```cpp
-using Parent = VecTileM32<float, 32, 8, BankDistribution::Continuous>;
-using Large = VecTileM32<float, 32, 4, BankDistribution::Continuous>;
-using Small = VecTileM32<float, 32, 2, BankDistribution::Continuous>;
+using Parent = VecTileM32<float, 32, 8, BankDistribution::Contiguous>;
+using Large = VecTileM32<float, 32, 4, BankDistribution::Contiguous>;
+using Small = VecTileM32<float, 32, 2, BankDistribution::Contiguous>;
 // x/y 是已定义 Parent；以下使用新接口。
 TileReader<Parent> xr(x), yr(y);
 TileWriter<Parent> output;
@@ -108,7 +108,7 @@ auto result = output.finish();
 
 TADD 等按输入选择计算维度的操作使用输入视图及 UserValidCol/Row；Local TLOAD 等按目标选择区域的操作使用输出描述的 Part 有效维度；Shared TLOAD 按 parent 有效形状和列距绑定维度，Part 提供输出范围容量；归约、转换、TIMG2COL 等使用各自的结果形状规则。每次计算的实际结果须满足 Part 的物理几何、容量和该操作的写入规则。Part 的有效维度元数据与计算结果允许不同；padding 和实际写入范围按消费操作及 assemble 合同处理。最终 parent 的覆盖与发布还须通过整个组装序列的检查。
 
-例如 `Part = VecTileM16<float, 16, 2, BankDistribution::Continuous>`，`first<Part>(0,4,2)` 保存有效形状 4×2。若 TADD 的两个输入视图有效形状均为 16×2，省略维度实参时计算 16×2；传入 `UserValidCol=2, UserValidRow=4` 时计算 4×2。两种调用的 WriterSizeCode 均来自相同 Part 物理容量。换成按目标选区的 Local TLOAD 时，输出描述提供 4×2 的目标区域。整个序列的其他片段仍须满足对应操作的覆盖与发布条件。
+例如 `Part = VecTileM16<float, 16, 2, BankDistribution::Contiguous>`，`first<Part>(0,4,2)` 保存有效形状 4×2。若 TADD 的两个输入视图有效形状均为 16×2，省略维度实参时计算 16×2；传入 `UserValidCol=2, UserValidRow=4` 时计算 4×2。两种调用的 WriterSizeCode 均来自相同 Part 物理容量。换成按目标选区的 Local TLOAD 时，输出描述提供 4×2 的目标区域。整个序列的其他片段仍须满足对应操作的覆盖与发布条件。
 
 编译绑定与上述来源保持一致：有效计算维度进入操作参数；Part 容量与偏移进入范围修饰；Parent 身份由 INIT 保存并供后续阶段及 finish 使用。
 

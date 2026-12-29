@@ -61,10 +61,10 @@ void TGEMV(tile_shape_d &d, tile_shape_mtx &mtx,
 #include <common/pto_tileop.hpp>
 using namespace pto;
 namespace tgemv_local {
-using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous, 1, 8>;
-using Row = VecTileM16<float, 16, 2, BankDistribution::Continuous, 1, 1>;
-using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Continuous, 1, 35>;
-using B16 = CubeTileN8<__half, 64, 8, BankDistribution::Continuous, 35, 8>;
+using D = CubeAccumulatorM16<float, 16, 8, BankDistribution::Contiguous, 1, 8>;
+using Row = VecTileM16<float, 16, 2, BankDistribution::Contiguous, 1, 1>;
+using A16 = CubeTileM16<__half, 16, 64, BankDistribution::Contiguous, 1, 35>;
+using B16 = CubeTileN8<__half, 64, 8, BankDistribution::Contiguous, 35, 8>;
 
 void product(D &by_attr, D &by_options, Row &row, A16 &a, B16 &b) {
   TGEMV(by_attr, b, a);

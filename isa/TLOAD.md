@@ -86,7 +86,7 @@ Shared 加载由本线程一次调用发布完整目标。GM 直装矩阵 B 的 
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Matrix = VecTileM32<float, 32, 32, BankDistribution::Continuous>;
+using Matrix = VecTileM32<float, 32, 32, BankDistribution::Contiguous>;
 using GM = global_tensor<float, RowMajor<32, 32>>;
 using GMInput = global_tensor<const float, RowMajor<32, 32>>;
 
@@ -136,7 +136,7 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Shape = Tile<Location::Vec, __half, 8, 16, BankDistribution::Continuous>;
+using Shape = Tile<Location::Vec, __half, 8, 16, BankDistribution::Contiguous>;
 using Shared = SharedTile<Shape>;
 using GMInput = global_tensor<const __half, RowMajor<8, 16>>;
 Shared load_shared(const __half *input) {
@@ -205,7 +205,7 @@ C0 为 32 字节中的元素数，不以 128 B CELL 对齐代替。
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Tail = VecTileM32<float, 32, 8, BankDistribution::Continuous, 20, 5>;
+using Tail = VecTileM32<float, 32, 8, BankDistribution::Contiguous, 20, 5>;
 using Source = global_tensor<const float, RowMajor<20, 5>>;
 void load_tail(Tail &dst, const float *input) {
   Source src(input);

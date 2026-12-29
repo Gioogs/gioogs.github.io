@@ -52,8 +52,8 @@ dst 为 out，s 为 in。把目标有效区域每个元素设为 s，不读取�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using F = Tile<Location::Vec, float, 32, 32, BankDistribution::Continuous>;
-using U = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Continuous>;
+using F = Tile<Location::Vec, float, 32, 32, BankDistribution::Contiguous>;
+using U = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Contiguous>;
 void affine(F &scaled, F &result, F &input) {
   TMULS(scaled, input, 2.0f);
   TADDS(result, scaled, 1.0f);

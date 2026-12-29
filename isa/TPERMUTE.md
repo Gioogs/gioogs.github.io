@@ -48,8 +48,8 @@ D/A/B 为同 dtype、几何和布局的数值载体，I 为 U8 字节索引。ds
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = VecTileM16<uint32_t, 16, 32, BankDistribution::Continuous>;
-using I = VecTileM16<uint8_t, 16, 128, BankDistribution::Continuous>;
+using V = VecTileM16<uint32_t, 16, 32, BankDistribution::Contiguous>;
+using I = VecTileM16<uint8_t, 16, 128, BankDistribution::Contiguous>;
 void example(V &dst, V &a, V &b, I &indices) {
   TPERMUTE(dst, a, b, indices);
 }

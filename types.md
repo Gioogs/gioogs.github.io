@@ -7,7 +7,7 @@
 ## Tile
 
 ```cpp
-enum class BankDistribution { Continuous, Split };
+enum class BankDistribution { Contiguous, Split };
 
 template <Location Loc, typename Element, int Rows, int Cols,
           BankDistribution Distribution,
@@ -31,15 +31,15 @@ Tile 模板以静态常量 `Distribution` 暴露该取值，算子读取该常�
 | Layout | RowMajor、ColMajor 或 CubeM16/CubeM32/CubeN8，操作逐项限制 |
 | SubLayout/FractalSize | boxed 存储配置；不能凭默认 Tile 能构造就推定算子支持 boxed |
 | Pad/Compact/ElementProfile | 存储 profile 参数，由类型定义固定 |
-| Distribution | Local Tile 的 Bank 行分布：Continuous 连续填充或 Split 均分；没有默认值，声明 Tile 类型时必须显式指定 |
+| Distribution | Local Tile 的 Bank 行分布：Contiguous 连续填充或 Split 均分；没有默认值，声明 Tile 类型时必须显式指定 |
 
 ### Bank 行分布
 
-第 5 个模板参数 Distribution 描述 Local Tile 的 Bank 行分布：Continuous 按物理行连续填充，Split 将有效行按 Bank 均分。分布参数没有默认值，声明 Tile 类型时必须显式指定。视图、TileArray 和临时 Tile 从父 Tile 提取分布，引用同一份数据时保留原分布；读取已有源时不得覆盖其分布。
+第 5 个模板参数 Distribution 描述 Local Tile 的 Bank 行分布：Contiguous 按物理行连续填充，Split 将有效行按 Bank 均分。分布参数没有默认值，声明 Tile 类型时必须显式指定。视图、TileArray 和临时 Tile 从父 Tile 提取分布，引用同一份数据时保留原分布；读取已有源时不得覆盖其分布。
 
 ```cpp
 using V = Tile<Location::Vec, float, 128, 64,
-               BankDistribution::Continuous, BLayout::RowMajor, 65, 64>;
+               BankDistribution::Contiguous, BLayout::RowMajor, 65, 64>;
 
 using S = Tile<Location::Vec, float, 128, 64,
                BankDistribution::Split, BLayout::RowMajor, 65, 64>;
@@ -166,9 +166,9 @@ NewDType 须有合法类型编码，与 backing dtype 等位宽，并满足布�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Bits = VecTileM32<uint32_t, 32, 8, BankDistribution::Continuous>;
-using BitPart = VecTileM32<uint32_t, 32, 4, BankDistribution::Continuous>;
-using FloatPart = VecTileM32<float, 32, 4, BankDistribution::Continuous>;
+using Bits = VecTileM32<uint32_t, 32, 8, BankDistribution::Contiguous>;
+using BitPart = VecTileM32<uint32_t, 32, 4, BankDistribution::Contiguous>;
+using FloatPart = VecTileM32<float, 32, 4, BankDistribution::Contiguous>;
 void exp_difference(FloatPart &dst, Bits &a, Bits &b) {
   TileReader<Bits> ar(a), br(b);
   TEXPDIF(dst,
@@ -183,7 +183,7 @@ void exp_difference(FloatPart &dst, Bits &a, Bits &b) {
 
 ## 常用 CUBE 别名
 
-下列别名模板参数均为 `<Element, Rows, Cols, ValidRows=Rows, ValidCols=Cols>`。Rows 为每 Bank 物理行块，ValidRows 为跨四个 Bank 的有效行合计：默认等于 Rows（全部落入首个 Bank），显式指定或 DYNAMIC 时可到 4×Rows。
+下列别名模板参数均为 `<Element, Rows, Cols, BankDistribution Distribution, ValidRows=Rows, ValidCols=Cols>`。Rows 为每 Bank 物理行块，ValidRows 为跨四个 Bank 的有效行合计：默认等于 Rows（全部落入首个 Bank），显式指定或 DYNAMIC 时可到 4×Rows。
 
 | 别名 | 角色 | 布局 |
 | --- | --- | --- |
@@ -192,13 +192,13 @@ void exp_difference(FloatPart &dst, Bits &a, Bits &b) {
 | CubeTileN8 | Right | CubeN8 |
 | CubeAccumulatorM16 / CubeAccumulatorM32 | Acc | CubeM16 / CubeM32 |
 
-`CubeBias<Element, Cols, BankDistribution::Continuous, ValidCols=Cols>` 固定有效行数为 1、角色 Bias、布局 N8；物理行数由位宽决定，为 b64:2、b32:4、b16:8、b8:16、b4:32。
+`CubeBias<Element, Cols, BankDistribution Distribution, ValidCols=Cols>` 固定有效行数为 1、角色 Bias、布局 N8；物理行数由位宽决定，为 b64:2、b32:4、b16:8、b8:16、b4:32。
 
 ```cpp
-using Input = VecTileM32<float, 32, 8, BankDistribution::Continuous>;
-using Left = CubeTileM16<float, 16, 16, BankDistribution::Continuous>;
-using Right = CubeTileN8<float, 16, 8, BankDistribution::Continuous>;
-using Result = CubeAccumulatorM16<float, 16, 8, BankDistribution::Continuous>;
+using Input = VecTileM32<float, 32, 8, BankDistribution::Contiguous>;
+using Left = CubeTileM16<float, 16, 16, BankDistribution::Contiguous>;
+using Right = CubeTileN8<float, 16, 8, BankDistribution::Contiguous>;
+using Result = CubeAccumulatorM16<float, 16, 8, BankDistribution::Contiguous>;
 ```
 
 这些类型分别表达向量运算、矩阵左输入、矩阵右输入、累加结果，不能只因 float 相同就互换角色。
@@ -235,22 +235,24 @@ public:
 
 ```cpp
 template <typename Element, int Rows, int Cols,
+          BankDistribution Distribution,
           int ValidRows = Rows, int ValidCols = Cols>
 using SharedMatrixLeft =
-    Tile<Location::Left, Element, Rows, Cols, BankDistribution::Continuous, BLayout::RowMajor,
+    Tile<Location::Left, Element, Rows, Cols, Distribution, BLayout::RowMajor,
          ValidRows, ValidCols>;
 template <typename Element, int Rows, int Cols,
+          BankDistribution Distribution,
           int ValidRows = Rows, int ValidCols = Cols>
 using SharedMatrixRight =
-    Tile<Location::Right, Element, Rows, Cols, BankDistribution::Continuous, BLayout::RowMajor,
+    Tile<Location::Right, Element, Rows, Cols, Distribution, BLayout::RowMajor,
          ValidRows, ValidCols>;
 ```
 
 这些别名定义带Left/Right角色的RowMajor形状；Shared存储对象写为 `SharedTile<SharedMatrixLeft<...>>` 或 `SharedTile<SharedMatrixRight<...>>`。Left/Right 是操作数角色标记，与运行时槽位无关：矩阵 B 无论位于 Normal 区（S1–S23）或 Right 区（S24–S31），都用 `SharedMatrixRight` 描述，能否转置按[矩阵公共规则](matrix-rules.md#布局与-dtype)的存储区域表区分。Rows/Cols描述存储轴。A的未转置有效形状为groupM×K；B的未转置有效形状为N×K。转置时分别按K×groupM和K×N准备存储。动态有效维度沿用Tile的DYNAMIC和构造规则。
 
 ```cpp
-using AShape = SharedMatrixLeft<__half, 32, 16, BankDistribution::Continuous, 20, 16>;
-using BShape = SharedMatrixRight<__half, 8, 16, BankDistribution::Continuous>;
+using AShape = SharedMatrixLeft<__half, 32, 16, BankDistribution::Contiguous, 20, 16>;
+using BShape = SharedMatrixRight<__half, 8, 16, BankDistribution::Contiguous>;
 using AShared = SharedTile<AShape>;
 using BShared = SharedTile<BShape>;
 ```

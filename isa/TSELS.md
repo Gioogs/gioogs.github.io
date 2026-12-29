@@ -56,7 +56,7 @@ D/P/S 独立推导；谓词逻辑有效形状和布局与 payload 匹配；比�
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = VecTileM32<float, 32, 8, BankDistribution::Continuous>;
+using V = VecTileM32<float, 32, 8, BankDistribution::Contiguous>;
 using P = PredicateTile<V>;
 void example(V &dst, V &src, P &predicate) {
   TSELS(dst, predicate, 0.0f, src);

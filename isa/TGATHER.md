@@ -52,7 +52,7 @@ void TGATHER(D &&dst, S &&src, I &&off);
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Continuous>;
+using V = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Contiguous>;
 void example(V &dst, V &src, V &rows) {
   TGATHER(dst, src, rows);
 }
@@ -67,8 +67,8 @@ void example(V &dst, V &src, V &rows) {
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using Input = Tile<Location::Vec, uint32_t, 32, 4, BankDistribution::Continuous>;
-using Result = VecTileM32<uint32_t, 32, 4, BankDistribution::Continuous>;
+using Input = Tile<Location::Vec, uint32_t, 32, 4, BankDistribution::Contiguous>;
+using Result = VecTileM32<uint32_t, 32, 4, BankDistribution::Contiguous>;
 void gather_cube(Result &dst, Input &src, Input &index) {
   TGATHER(dst, src, index);
 }

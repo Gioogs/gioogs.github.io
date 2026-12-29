@@ -89,7 +89,7 @@ void TAND(D &&dst, A &&src0, B &&src1,
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using V = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Continuous>;
+using V = Tile<Location::Vec, uint32_t, 32, 32, BankDistribution::Contiguous>;
 void example(V &dst, V &src0, V &src1) {
   TAND(dst, src0, src1);
 }
@@ -104,8 +104,8 @@ void example(V &dst, V &src0, V &src1) {
 ```cpp
 #include <common/pto_tileop.hpp>
 using namespace pto;
-using N = VecTileM32<uint8_t, 32, 4, BankDistribution::Continuous>;
-using F = VecTileM32<float, 32, 4, BankDistribution::Continuous>;
+using N = VecTileM32<uint8_t, 32, 4, BankDistribution::Contiguous>;
+using F = VecTileM32<float, 32, 4, BankDistribution::Contiguous>;
 using InputPredicate = PredicateTile<F>;
 using OutputPredicate = PredicateTile<N>;
 void predicates(OutputPredicate &dst, InputPredicate &p, InputPredicate &q) {
@@ -158,4 +158,4 @@ Tile 类型与布局的编写（`Tile` 模板参数与 `BLayout` 取值、常用
 
 各计算视图须符合 U8 位运算的物理/有效几何与布局要求；谓词按自身 U8 存储几何校验，不能用其原数值 basis 的容量代替。有效维度按「C++ 接口」中的重载表选择，物理列覆写沿用本页数值重载的规则。Predicate 输出使用谓词 padding 合同，混合输出使用 Numeric U8 合同。
 
-谓词输出类型示例为 `PredicateTile<VecTileM32<uint8_t, 32, 4, BankDistribution::Continuous>>`；由 FP32 比较得到的谓词输入不会使输出变为 FP32 basis。
+谓词输出类型示例为 `PredicateTile<VecTileM32<uint8_t, 32, 4, BankDistribution::Contiguous>>`；由 FP32 比较得到的谓词输入不会使输出变为 FP32 basis。
