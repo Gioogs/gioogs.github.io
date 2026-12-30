@@ -200,7 +200,7 @@
 
 先看 [Tile / Readable / Writable 操作数协议](../operand-roles.md)。
 
-- [Reader · 分片输入](../reader.md)、[Writer · 组装输出](../writer.md)：定义分片及迭代器合同。
+- [Reader · 分片输入](../reader.md)、[Writer · 组装输出](../writer.md)：定义分片借用与组装合同。
 - [参数角色](../operand-roles.md)、[片段位置与范围](../fragment-geometry.md)、[存储与发布](../storage-boundaries.md)：逐类形状、谓词和发布合同。
 - [公共类型](../types.md)、[reinterpret_tile 输入视图](../types.md#reinterpret_tile)、[Options](../options.md)、[谓词](../predicate.md)、[数值规则](../numerics.md)。
 - [逐元素规则](../elementwise-rules.md)、[标量规则](../scalar-rules.md)、[归约规则](../reduction-rules.md)、[广播规则](../broadcast-rules.md)、[比较与转换规则](../compare-convert-rules.md)、[布局规则](../layout-rules.md)、[传输规则](../transport-rules.md)、[索引访存规则](../indexed-memory-rules.md)、[原子规则](../atomics-rules.md)、[矩阵规则](../matrix-rules.md)、[不规则操作规则](../irregular-rules.md)：各族共享参数、形状、类型、别名规则和示例；从算子页进入即可。

@@ -42,5 +42,5 @@
 | [`Writable`](operand-roles.md#三类参数) | 操作数协议。接受的值：普通目标 Tile；该操作支持的 Writer 输出描述。不接受的值：Reader、Reader 片段 |
 | [普通 Tile](operand-roles.md#三类参数) | 普通 Tile 可在不同调用中扮演输入或输出 |
 | [完整 Tile](operand-roles.md#三类参数) | 接受的值：满足角色、存储、发布和形状合同的实际 Tile。不接受的值：未明确开放的片段描述 |
-| [Reader 片段](reader.md#输入输出角色) | Reader.read 返回描述。Reader 只借用已完成 parent；read 不复制数据，可重读、重叠读取，借用不可超出 parent 生命周期。Readable 输入：是；Writable 输出：否 |
-| [Writer 输出描述](writer.md#声明) | Writer.first/middle/last/single 返回描述。Writer 的方法只产生输出描述，计算消费描述时才执行对应阶段。Readable 输入：否；Writable 输出：是。对 Local Writer，finish 只能在 LAST 或 SINGLE 完成后交出这个 parent |
+| [Reader 片段](reader.md#输入输出角色) | Reader.read 返回描述。Reader 只借用已完成 parent；read 不复制数据，可重读、重叠读取，借用不可超出 parent 生命周期。Local 描述为 Readable 输入，Shared 描述为 SharedReadable 输入；均不是 Writable 输出 |
+| [Writer 输出描述](writer.md#声明) | Writer.first/middle/last/single 返回描述。Writer 的方法只产生输出描述，计算消费描述时才执行对应阶段。Readable 输入：否；Local 描述为 Writable 输出，Shared 阶段描述为 SharedAssemblyOutput。对 Local Writer，finish 只能在 LAST 或 SINGLE 完成后交出这个 parent |

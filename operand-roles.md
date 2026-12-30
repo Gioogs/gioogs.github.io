@@ -12,7 +12,7 @@
 | Writable | 普通目标 Tile；该操作支持的 Writer 输出描述 | Reader、Reader 片段 |
 | 完整 Tile | 满足角色、存储、发布和形状合同的实际 Tile | 未明确开放的片段描述 |
 
-Readable/Writable 是操作数协议。Reader 对象先通过 read 或迭代器选择输入片段；Writer 对象先通过阶段方法或输出迭代器选择目标片段，二者本身均不直接作为计算参数。
+Readable/Writable 是操作数协议。Reader 对象先通过 `read` 选择输入片段；Writer 对象先通过 `first`/`middle`/`last`/`single` 阶段方法选择目标片段，二者本身均不直接作为计算参数。
 
 普通 Tile 可在不同调用中扮演输入或输出。TSEL 显式提供 true/false 两个 Readable 源，dst 为 Writable，不要求已有值。GM 描述遵守 [GlobalMemoryView](types.md#globalmemoryview) 协议，逐操作规定 GM 读写权限；它与标量、控制字、options 和 GPR 返回值均不属于这两类 Tile 协议。
 

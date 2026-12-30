@@ -159,7 +159,7 @@ auto reinterpret_tile(S &&src);
 
 NewDType 须有合法类型编码，与 backing dtype 等位宽，并满足布局及消费操作的 carrier 兼容条件。消费操作分别检查操作类型、backing 类型和源内容的编码合法性；例如 TEXPDIF 使用非 packed 的等宽 carrier，并按其类型配对表选择输出。此视图的用途是输入解释，输出仍由消费操作的 Writable 参数指定。
 
-普通 Tile 通过引用借用；Reader 片段通过保存其 parent 引用、CELL 偏移及本次几何借用。因而 `reinterpret_tile<float>(reader.read<Part>(offset))` 可以直接作为输入；临时片段描述的结束不影响其保存的 parent 引用。两种形式的借用均须在 parent 有效生命周期内使用。普通 Tile 临时值、Shared、Predicate 及 Writer 输出描述均不满足此接口的输入约束。
+普通 Tile 通过引用借用；Reader 片段通过保存其 parent 引用、CELL 偏移及本次几何借用。因而 `reinterpret_tile<float>(reader.read<Part>(offset))` 可以直接作为输入；需要保存片段描述时按值保存，不保存指向 `read` 返回临时对象的引用，否则临时对象结束会使该引用失效。描述所借用的 parent 仍须在每次使用时有效。两种形式的借用均须在 parent 有效生命周期内使用。普通 Tile 临时值、Shared、Predicate 及 Writer 输出描述均不满足此接口的输入约束。
 
 先由 Reader 选择 backing 类型的 Part，再对该片段调用 reinterpret_tile。视图保留原 CELL 偏移、容量和显式有效维度；消费时将这些信息绑定到同一个源操作数。
 
@@ -265,7 +265,6 @@ A物理1024B、有效20×16，B物理256B、有效8×16；发布后参与groupM=
 | --- | --- |
 | 有效行列、groupM、GroupN | 元素行数/列数 |
 | Reader/Writer cell_offset | 128 B CELL，字节偏移为128×cell_offset |
-| fragments(count) | 片段数量，每步推进 Part 的物理 CELL 数 |
 | GM index / IndexedByteRange | 字节位移；range 两端包含访问起点 |
 | TGATHER/TSCATTER index | 行号，保留当前列 |
 | MGATHER_MASK 的 mask | Numeric U8 或 CUBE PredicateCell 的逐元素 0/1 |
@@ -279,7 +278,7 @@ TmaPadValue 的枚举为 Zero=0、Max=1、Min=2、Null=3。具体操作对 Null 
 
 操作数角色与接口签名见 [Tile / Readable / Writable](operand-roles.md)。普通 Tile、只读片段和只写片段不能由一个同类型 `is_tile_data_v` 声明混同表达。
 
-完整签名、状态与迭代器见 [Reader](reader.md)/[Writer](writer.md) 参考。Reader/Writer 与普通 Tile 的可用角色由各算子定义；不提供旧 assemble range 或 `_ASS` 兼容接口。
+完整签名与阶段规则见 [Reader](reader.md)/[Writer](writer.md) 参考。Reader/Writer 与普通 Tile 的可用角色由各算子定义；不提供旧 assemble range 分片协议。`TADD_ASS` 仅接受 Writer 的非 INIT 阶段输出描述（middle、last），不属于旧 range 兼容接口，也不接受完整 Writer、first 或 single。
 
 ## GlobalMemoryView
 

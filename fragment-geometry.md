@@ -23,19 +23,21 @@ auto tail = reader.read<Part>(6, 32, 1);
 
 ## 偏移、范围与布局边界
 
-以 CELL 计数，起点加上 Part 的物理 CELL 数须小于等于 Parent 的 CELL 数。上例的 Parent 占 8 个 CELL，Part 占 2 个。偏移 6 刚好满足 `6 + 2 = 8`，偏移 7 会越界。将有效列数从 2 改为 1，片段仍占 2 个 CELL。运行时偏移遵守相同的范围要求，计算区间时须避免整数溢出。
+以 CELL 计数，起点加上 Part 的物理 CELL 数须小于等于 Parent 的 CELL 数。上例的 Parent 占 8 个 CELL，Part 占 2 个。偏移 6 刚好满足 `6 + 2 = 8`，偏移 7 会越界。将有效列数从 2 改为 1，片段仍占 2 个 CELL。运行时偏移遵守相同的范围要求，计算区间时须避免整数溢出；违反范围属于未定义行为，Clang 可在编译期诊断可静态判定的常量偏移错误。
 
-布局还决定片段可以从哪些 CELL 开始。例如 M32 的 64 位元素用两个 CELL 表示一列，片段的起点和跨度均须以两个 CELL 为单位。Reader 对 Parent 的借用条件及省略有效维度时的取值见 [Reader](reader.md)。
+Parent 与 Part 须具有相同 dtype；需要不同元素解释时，仅 Local Reader 片段可使用 [reinterpret_tile](types.md#reinterpret_tile)。Part 须为完整普通 Tile 形状，BFractal、SFractal 与 Parent 一致，容量须为 128 B～256 KiB 的精确二次幂且不超过 Parent 容量。
+
+布局还决定片段可以从哪些 CELL 开始。例如 M32 的 64 位元素用两个 CELL 表示一列，片段的起点和跨度均须以两个 CELL 为单位。CUBE Parent 的 Part 须保持与 Parent 相同的 `Rows`；RowMajor Parent 的 Part 行列不超出 Parent 物理行列，起点不得跨行折行，多行片段须保持 Parent 行距。Reader 对 Parent 的借用条件及省略有效维度时的取值见 [Reader](reader.md)。
 
 ## 写入同一位置
 
 对同类型的 Parent 和 Part，`writer.first<Part>(6, 32, 1)` 选择相同的 256 B 目的范围，并提供 32×1 的片段有效形状。将该描述传给支持 Writer 输出的生产操作，首笔操作执行 INIT 并写入偏移 6 处。本次计算的维度来源见生产操作页。后续写入和最终覆盖见 [Writer](writer.md)。
 
-顺序遍历 `fragments<Part>(count)` 时，从 CELL 0 开始，每次自增推进 Part 的物理 CELL 数。使用上例 Part 时，连续四项的起点依次为 0、2、4、6。
+当前接口不提供顺序片段迭代器；每个片段的 CELL 偏移由调用者显式传入。使用上例 Part 时，连续四项的起点可由调用者分别指定为 0、2、4、6。
 
 ## 单片容量
 
-Part 的存储类别决定可用的容量编码。Local 和 Shared 的容量表见[公共类型](types.md#local-与-shared-分配容量)。
+Part 的存储类别决定可用的容量编码。Local 和 Shared 的容量表见[公共类型](types.md#local-与-shared-分配容量)。Reader/Writer 片段的容量还须为精确的 SizeCode 1～12 二次幂容量（128 B～256 KiB），且不超过 Parent 容量。
 
 ## 序列和 Local 索引
 

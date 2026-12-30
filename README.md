@@ -1,6 +1,6 @@
 # PTO-C TileOP 接口规范
 
-本规范定义 TileOP 库接口：129 个操作页逐操作给出数学语义、C++ 接口、类型与约束。`TileReader` / `TileWriter` 分片接口及 `Readable` / `Writable` 操作数协议定义片段的借用与组装，为待实现设计；各页示例未经真实库编译、ASL 执行或硬件验证。
+本规范定义 TileOP 库接口：129 个操作页逐操作给出数学语义、C++ 接口、类型与约束。`TileReader` / `TileWriter` 分片接口及 `Readable` / `Writable` 操作数协议定义片段的借用与组装；当前库实现提供 Local TADD 的分片读写及非 INIT 阶段的 `TADD_ASS` 续接形式，不提供顺序片段迭代器，Shared 分片执行、运行期校验及其余操作的分片路径尚未实现；各页示例未经真实库编译、ASL 执行或硬件验证。
 
 {% if site.legacy_root %}替换前的旧版单页规范（0.59.1 基线）见[旧版归档](legacy/)，0.59 实现手册见[0.59 归档](0.59/)。旧版单页的页内锚点（如 `#TADD`）自动跳转到本站对应页面。{% endif %}
 
@@ -9,7 +9,7 @@
 | 入口 | 内容 |
 | --- | --- |
 | [操作索引](#操作索引) | 按功能查询 129 个操作页和 261 条重载。 |
-| [Reader](reader.md) · [Writer](writer.md) | 公开声明、动态形状、迭代器和完整示例；Writer 支持的操作清单见 Writer 页。 |
+| [Reader](reader.md) · [Writer](writer.md) | 公开声明、动态形状、阶段规则和完整示例；Writer 支持的操作清单见 Writer 页。 |
 | [编程模型](programming-model.md) | 单线程算子、Bank 行分布、CUBE 矩阵乘和 FP4 Attention 分片。 |
 | [常用术语](terms.md) | Tile、GM、Bank、存储位置与操作数协议等术语速查。 |
 | [公共类型与单位](types.md) · [片段位置与范围](fragment-geometry.md) | Tile 形状、存储容量、CELL 偏移和 Reader/Writer 范围。 |
@@ -17,7 +17,7 @@
 
 ## 公共参考
 
-- [Reader · 分片输入](reader.md)、[Writer · 组装输出](writer.md)：定义分片及迭代器合同。
+- [Reader · 分片输入](reader.md)、[Writer · 组装输出](writer.md)：定义分片借用与组装合同。
 - [参数角色](operand-roles.md)、[片段位置与范围](fragment-geometry.md)、[存储与发布](storage-boundaries.md)：逐类形状、谓词和发布合同。
 - [公共类型](types.md)、[Options](options.md)、[谓词](predicate.md)、[数值规则](numerics.md)。
 - [逐元素规则](elementwise-rules.md)、[标量规则](scalar-rules.md)、[归约规则](reduction-rules.md)、[广播规则](broadcast-rules.md)、[比较与转换规则](compare-convert-rules.md)、[布局规则](layout-rules.md)、[传输规则](transport-rules.md)、[索引访存规则](indexed-memory-rules.md)、[原子规则](atomics-rules.md)、[矩阵规则](matrix-rules.md)、[不规则操作规则](irregular-rules.md)：各族共享参数、形状、类型、别名规则和示例；从算子页进入即可。

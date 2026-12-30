@@ -23,7 +23,7 @@ Shared ND→Local CUBE 读取必须覆盖连续 16/32 个完整物理行，起�
 
 ## Shared Writer
 
-`TileWriter<SharedTile<Shape>>` 的对象保存同一 Core-wide Sx 的目标身份与几何，阶段描述透传给底层。INIT 建立 generation，后续提交可直接通过同一 Sx 执行 MIDDLE/LAST；不要求每个对象先 first 再 last。合法阶段、覆盖和发布按整个 generation 判断。single 表示 INIT_LAST，不能解释为多次提交各写一次。
+`TileWriter<SharedTile<Shape>>` 的对象保存同一 Core-wide Sx 的目标身份与几何，阶段描述透传给底层。INIT 建立 generation，后续提交可直接通过同一 Sx 执行 MIDDLE/LAST；不要求每个对象先 first 再 last。合法阶段、覆盖和发布按整个 generation 判断。single 表示 INIT_LAST，不能解释为多次提交各写一次。每个 Writer 只能绑定一次；绑定时须使用已定义的 Shared 身份，且 Writer 的有效形状须与目标匹配。
 
 finish 仅交出该 Sx 的 SharedTile 句柄，不读取其他对象的 INIT 返回值，不增加硬件结束指令，也不完成同步或发布。持有句柄不等于 payload 已就绪；消费者必须遵守 Shared generation 的发布和读取规则。Writer 和输出描述本身不能构造 Reader；finish 不允许绕过未完成 generation 的输入限制。目标身份仍是架构 Shared 句柄；本页不定义其序列化或跨调用 ABI。详见 [Writer](writer.md#shared-writer目标身份与阶段透传)。
 

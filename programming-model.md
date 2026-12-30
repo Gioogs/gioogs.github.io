@@ -143,4 +143,4 @@ A 的有效形状为 64×32。B 的数学形状为 K×N，在默认转置设置�
 | 取得 UE8M0 scale Tile | 使用 [TSTORE](isa/TSTORE.md) 通过 U32 视图将 `packedScaleWords` 的 128 B 数据写入 GM 临时区。随后为同一 GM 区域建立 UE8M0 读取视图，使用 [TLOAD](isa/TLOAD.md) 将数据加载至有效形状为 32×4 的 `pScale`，供后续 `TMATMUL_MX` 使用。整个过程保留缩放因子的原始字节，不执行数值转换。 |
 | 计算 P×V | TMATMUL_MX 读取 `p`、`pScale`，以及已加载的 V 数据 `v` 和对应 scale `vScale`，产生本轮矩阵乘结果。 |
 
-分片偏移使用 128 B CELL，有效行列使用元素数。输入和输出 dtype 不同时，两侧迭代器可以遍历相同数量的片段，每次按各自的物理容量推进。[Reader](reader.md) · [Writer](writer.md) · [片段位置与范围](fragment-geometry.md)
+分片偏移使用 128 B CELL，有效行列使用元素数。输入和输出 dtype 不同时，两侧仍可选择相同逻辑有效形状的片段，各自按对应 Part 的物理容量与布局读写。[Reader](reader.md) · [Writer](writer.md) · [片段位置与范围](fragment-geometry.md)
