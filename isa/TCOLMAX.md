@@ -10,10 +10,14 @@
 
 ## 数学语义
 
-输入[有效形状](../terms.md#常用术语)为 R×C：
+输入[有效形状](../terms.md#常用术语)为 R×C，输出有效行数由目标分布决定：
 
 ```
+目标为 Contiguous（输出 1×C）：
 dst[0,c] = max(src[r,c], r = 0..R-1),  c = 0..C-1
+
+目标为 Split（输出 K×C，K 为非空源 Bank 数）：
+dst[k,c] = max(src[r,c], r 取第 k 个非空源 Bank 的有效行),  c = 0..C-1,  k = 0..K-1
 ```
 
 逻辑输出在目标为 Contiguous 时为 1×C，在目标为 Split 时为 K×C，值归约的源目标 dtype 相同，不做广播、不读取旧 `dst`。归约范围由源的有效行数决定。[padding](../terms.md#常用术语) 不参与计算。
@@ -60,6 +64,20 @@ void example(Output &dst, Input &src) {
 输入 Tile 已初始化，输出与输入使用不同对象。 输入 src[r,c]=r+c 时，结果为 dst[0,c]=c+31。
 
 `Input`、`Output` 是[Local Tile](../terms.md#常用术语)类型。
+
+### 目标为 Split 时保留 K×C
+
+```cpp
+#include <common/pto_tileop.hpp>
+using namespace pto;
+using Input = Tile<Location::Vec, float, 128, 64, BankDistribution::Contiguous, BLayout::RowMajor, 65, 64>;
+using Output = Tile<Location::Vec, float, 16, 64, BankDistribution::Split, BLayout::RowMajor, 3, 64>;
+void example_split(Output &dst, Input &src) {
+  TCOLMAX(dst, src);
+}
+```
+
+输入 Tile 已初始化，输出与输入使用不同对象。源为 Contiguous 分布，各 Bank 的有效行数依次为 32 / 32 / 1 / 0，非空源 Bank 数 K = 3；第 0 列自上而下为 1 至 65 时，每个非空源 Bank 保留一行局部结果，结果为 dst[0,0]=32、dst[1,0]=64、dst[2,0]=65，Bank3 为空不产生结果行。同一源以 Contiguous 为目标时，各局部结果行收集后二次规约，dst[0,0]=65。数值取[列规约的分片执行](../reduction-rules.md#列规约的分片执行)的手册原例。
 
 ### 边界核对
 
